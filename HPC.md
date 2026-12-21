@@ -1,31 +1,28 @@
-# HPC Runbook: Running the Pipeline on Rāpoi
+# HPC Runbook: Running Work on Rāpoi
 
-For **democracy_v2**, use the [isolated array runbook](v2/README.md). The
-workflow below is for the earlier crew pipeline and its standard targets store.
+Work reaches VUW's Rāpoi cluster from this Windows machine by one of two routes. Both use the same Apptainer
+container, built from `renv.lock`.
 
-How to run the full targets pipeline on VUW's Rāpoi cluster from this Windows
-machine, using an Apptainer SIF container built from `renv.lock` and a
-`crew.cluster` Slurm backend.
+| Route | Used for | Submit with | Where it runs |
+|---|---|---|---|
+| **Pipeline** | the `targets` pipeline (`_targets.R`) | `slurm/deploy.ps1` | the scratch clone, `/nfs/scratch/marquexa/Demagogues` |
+| **Standalone study** | `v*/`, `penalty/` and the other study folders | that folder's own scripts | its own dated scratch folder |
 
-> **Status: VERIFIED END-TO-END (2026-07-07).** The full loop — deploy.ps1 →
-> sbatch coordinator (container) → crew workers via ssh shims → scratch store →
-> bundle → fetch_results.ps1 → local tar_read() — completed a green smoke run
-> (auth_glmnet_40/explore: 420 targets, 12 min, 5 workers). The first-shakedown
-> fixes are recorded in IMPROVEMENT_PLAN.md's progress log; the troubleshooting
-> table below covers every trap that was actually hit.
+All recent work has used the second route: see [Running a standalone study](#running-a-standalone-study) and
+[What the runs have used](#what-the-runs-have-used). Most of the rest of this file is about the pipeline.
 
-**December 2026** — The isolated [classifier pilot](PILOT.md) verified the
-July image with `/usr/bin/apptainer` on compute nodes. The July smoke result
-above predates the runtime and worker changes. Repeat the crew smoke test
-before the next full build. Keep the July SIF under its own name before
-pulling a replacement.
+> **Pipeline status.** The full loop from `deploy.ps1` to local `tar_read()` was verified on 7 July 2026, and a full
+> democracy run followed. The container runtime, worker counts and partitions were changed in December 2026 and have
+> **not been tested end to end**. Run the [smoke test](#smoke-test) before the next full build.
 
-For the [13 English worksets and EF 2.0 sync](worksets/README.md), use
-`./slurm/worksets-status.ps1` from the project root. Add `-Fetch` for a local
-checkpoint of the tables. This run operates independently of the targets
-store and shares the Rāpoi EF cache.
+The July image is still the one in use. Keep a copy under its own name before pulling a replacement, because the
+December studies depend on it.
 
-## Architecture
+For the [English worksets and EF 2.0 sync](worksets/README.md), use `./slurm/worksets-status.ps1` from the project
+root. Add `-Fetch` for a local checkpoint of the tables. That job is independent of the targets store and shares the
+Rāpoi EF cache.
+
+## Pipeline architecture
 
 ```
 WINDOWS (Dropbox project)                GITHUB                       GHCR
@@ -43,7 +40,7 @@ RĀPOI login node (ssh, VPN off-campus)                    /nfs/scratch/marquexa
     TARGETS_BACKEND=slurm -> crew controller group (std / bigmem)
         │  sbatch via slurm/shims/* (ssh back to login node)
         ▼
-  WORKER jobs (containers; std: parallel 2cpu×6G, bigmem: parallel 2cpu×40G)
+  WORKER jobs (containers; std: parallel 2cpu×6G, bigmem: parallel 2cpu×20G)
     each worker re-execs itself inside demagogues.sif, then runs crew_worker
         │
         ▼
@@ -78,7 +75,7 @@ Key design points:
   and never reaches the cluster, and `launch.sh` does not set `TAR_CONFIG`.
   Only the small headline objects + `meta` come back, as a tar.gz bundle.
 
-## One-time setup
+## One-time setup (both routes)
 
 1. **VPN** (off-campus only): connect to the VUW VPN.
 2. **SSH key to Rāpoi** — run this in **PowerShell**, not bash/WSL
@@ -141,7 +138,7 @@ Key design points:
    htids with dots in the local id (miun/miua Michigan ids): see
    `ef_remote_path()` in `R/fast_dfm_functions.R`.
 
-## Everyday workflow
+## Everyday pipeline workflow
 
 ```powershell
 # 1. edit -> commit -> push
@@ -181,6 +178,112 @@ to validate the whole chain (image, shims, worker re-exec, data paths, bundle)
 before any multi-day run. Expect workers in `squeue` within a couple of
 minutes of the coordinator starting.
 
+## Running a standalone study
+
+Each study's README has its exact steps. The newest, [`penalty/`](penalty/README.md), is the simplest to copy. They share
+this pattern:
+
+1. **Define the resources** in a function in `cluster_resources.R` and write them to the study's `resources.tsv`.
+   (`penalty/resources.tsv` was written by hand.)
+2. **Use a new, dated scratch folder.** Link to earlier studies' folders and only read from them. Shell scripts need LF
+   line endings.
+3. **Submit one or two tasks as a probe.** Pick the largest decade, and cover every kind of task. Check the log, the
+   result and the memory before submitting the rest.
+4. **Submit the array** with a concurrency limit (`--array=0-79%40`). Make tasks skip results that already exist, so
+   that a failed array can be resubmitted once the earlier job has ended.
+5. **Fetch the results** into `exports/`, check the SHA-256 checksum, and publish only aggregate tables to `data/`.
+6. **Check efficiency** on the probe and again at the end, with `seff JOB_ID` (or `seff JOB_ID_TASK` for one array task).
+   `/home/software/vuwrc/utils/vuw-job-report JOB_ID` gives the same with virtual memory.
+   Aim for at least 80% of CPU, and a memory request not far above the peak plus a margin.
+7. **Save the accounting** before the job records expire, then summarise it in the study's `accounting.csv`:
+
+   ```bash
+   sacct -nP -j JOB_IDS -o JobID,JobName,State,ElapsedRaw,AllocCPUS,TotalCPU,MaxRSS,MaxVMSize,Start,End,NodeList
+   ```
+
+**Don't change a script on scratch while jobs are using it.** R reads its script as it runs. In the penalty check,
+`run.R` was replaced a few seconds after the probes started, and four of them finished their fits and then died with
+`unexpected ')'`. Copy the scripts first, then submit.
+
+**Check what `mclapply()` returns.** A worker that fails gives only a warning, and the real error is easy to miss. The
+study scripts stop the task if either result is an error.
+
+## What the runs have used
+
+Rāpoi's support team now checks how much of each request is used. In September 2026 they flagged the July jobs for
+reserving far more CPU and memory than they needed. The December runs fixed most of the CPU problem. **Memory was still
+over-requested**, so three of the largest requests have since been lowered (see below).
+
+| Average per job | July 2026 | December 2026 |
+|---|---:|---:|
+| CPU time used, of time reserved | 10% | 76% |
+| Peak memory, of memory requested | 17% | 9% |
+| Peak memory, jobs of two minutes or more | 18% | 14% |
+
+These averages count every job equally, as the support team's do. They come from `sacct`, and won't match the team's
+figures exactly because the jobs and definitions differ.
+
+The next table is by run, and weights jobs by the CPU time they reserved. Failed tasks are included. Each study's
+`accounting.csv` in `data/` has the breakdown by stage.
+
+| Run | CPU-hours reserved | Efficiency |
+|---|---:|---:|
+| Pipeline, July 2026: standard workers | 384 | 13% |
+| Pipeline, July 2026: large-memory workers | 78 | 43% |
+| Pilot | 3.1 | 65% |
+| Confirmation | 4.0 | 77% |
+| Stability | 3.4 | 79% |
+| v2 | 22.7 | 73% |
+| v3 | 19.2 | 56% |
+| v4 | 28.0 | 85% |
+| v5 | 97.6 | 77% |
+| v6 | 11.0 | 87% |
+| Penalty check | 20.2 | 79% |
+
+**What made the difference**
+
+- **Two single-threaded processes per two-CPU task.** Asking for one CPU still reserves two. Full XGBoost fits rose from
+  about 48% in v3, with one process per task, to 88% in v4 with two. Set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and
+  `MKL_NUM_THREADS` to 1, with the `APPTAINERENV_` versions too.
+- **Idle workers were the pipeline's main waste.** In July there were up to 25 standard workers, each waiting five
+  minutes for more work before stopping. Of 782 worker jobs, 466 lasted under seven minutes. The limits are now 8 workers
+  and one minute, but the effect hasn't been measured.
+- **Some nodes are much slower at reading files.** In v5, extraction ran at 27% on `amd07n01`, against about 80% or more
+  on most nodes. `amd03n04` managed 22% in v3. Compare nodes in the probe, and use `--exclude` for that run only. Slow
+  nodes may be fine later.
+- **Preparing matrices is the least efficient stage** (46% in v5, 53% in v4), but it is a small share of the total.
+- **Many tasks last under a minute.** Putting several fits in one task would waste less time on starting up.
+
+**Memory requested in these runs, and the largest peak recorded**
+
+| Task | Requested | Peak |
+|---|---:|---:|
+| Page extraction (v2–v6) | 4–6 GB | 2.5 GB |
+| Matrix preparation (v5) | 32 GB | 9.9 GB |
+| Two elastic-net or linear fits (v2, v5, v6) | 16–24 GB | 10.1 GB |
+| Two XGBoost fits (v4, v5) | 7–12 GB | 5.4 GB |
+| Pipeline standard worker | 12 GB | 10.8 GB |
+| Pipeline large-memory worker | 80 GB | 24.0 GB |
+| Pipeline coordinator | 96 GB | 95.0 GB |
+
+**Lowered on 22 December 2026, not yet tried on the cluster**
+
+| Task | Was | Now | Peak so far |
+|---|---:|---:|---:|
+| Page extraction (v3–v6 settings) | 5–6 GB | 3 GB | under 1 GB |
+| Matrix preparation (v5 settings) | 32 GB | 16 GB | 9.9 GB |
+| Pipeline large-memory worker | 80 GB | 40 GB | 24.0 GB |
+
+- **Studies:** test one task from the largest decade first. The `resources.tsv` files already in the study folders still
+  hold the December values, as a record of those runs. Running a study's `schedule.R` replaces them with the new ones.
+- **Pipeline:** the smoke test is too small to test the 40 GB limit. Follow it with a tuning run
+  (`tuning_democracy_1940`) before a full build. If a worker runs out of memory (`OUT_OF_MEMORY` in `sacct`), go back to
+  40 GB per CPU for `bigmem` in `cluster_resources.R`.
+
+Slurm samples memory once a minute, so short tasks can peak higher than this, and very short ones record almost
+nothing. Leave a margin, and run a probe before lowering a request. The standard worker and the coordinator have no room
+to spare.
+
 ## Changing resources
 
 All Slurm tuning lives in `cluster_resources.R`:
@@ -188,26 +291,38 @@ All Slurm tuning lives in `cluster_resources.R`:
 | Knob | Where | Default |
 |---|---|---|
 | Worker fan-out (std / bigmem) | env `TARGET_WORKERS_STD` / `TARGET_WORKERS_BIGMEM` | 8 / 4 |
-| Partitions, mem/cpu, walltime per controller | `build_slurm_controller_group()` | std: parallel, 2 cpu × 6 GB, 600 min; bigmem: parallel, 2 cpu × 40 GB, 600 min |
+| Partitions, mem/cpu, walltime per controller | `build_slurm_controller_group()` | std: parallel, 2 cpu × 6 GB, 600 min; bigmem: parallel, 2 cpu × 20 GB, 600 min |
 | Extra controller (e.g. 10-cpu model fits) | commented `cpu10` block | — |
 | Container image path | env `DEMAGOGUES_SIF` | `/nfs/scratch/marquexa/containers/demagogues.sif` |
 | Scratch clone | env `DEMAGOGUES_SCRATCH` | `/nfs/scratch/marquexa/Demagogues` |
 | Coordinator walltime | `deploy.ps1 -Walltime` (sbatch `--time`) | 2-00:00:00 |
 
-Both controllers now retire after 60 idle seconds. The logical `bigmem`
-controller retains 80 GB on `parallel`. Preserve the coordinator's 96 GB
-for Quarto and V8 address space. For future failures log `ulimit -a`,
-`VmPeak`, `VmHWM`, Slurm state and elapsed CPU alongside the R traceback.
-A sampled MaxRSS alone cannot diagnose an address-space failure.
+Both controllers now stop idle workers after 60 seconds. The `bigmem` controller asks for 40 GB and runs on `parallel`,
+because the `bigmem` partition is meant for jobs of 125 GB or more.
+
+**Keep the coordinator at 96 GB.** In July, Quarto failed with less, because Slurm limited address space to the memory
+request and Quarto's V8 engine reserves about 66 GB. That limit seems to be gone: on 22 December 2026 Slurm reported
+`VSizeFactor = 0`, and December's extraction jobs ran with more address space than they had
+requested. But one July coordinator also reached 95 GB of real memory. Test Quarto and a full run before lowering it. For future failures log `ulimit -a`, `VmPeak`, `VmHWM`, Slurm state and elapsed CPU
+alongside the R traceback.
 
 Per-target routing lives in `_targets.R`:
 `resources = tar_resources(crew = tar_resources_crew(controller = "bigmem"))`
 on the DFM builds; everything else defaults to `"std"`. Targets with
-`deployment = "main"` run in the coordinator.
+`deployment = "main"` run in the coordinator, so a log showing idle workers can mean the coordinator is busy, not stuck.
 
-Rāpoi partitions (July 2026): quicktest ≤64 CPU/128 G/5 h (default), parallel
-≤256/512 G/10 d, bigmem ≤128/1 TB/10 d, longrun 30 d, gpu. Unspecified jobs
-default to quicktest, 2 CPU, 2 GB, 1 h.
+**Rāpoi limits, checked 22 December 2026** (`sinfo`, `sacctmgr`, `scontrol show config`):
+
+| Partition | Longest job | Nodes | Per node | Limit per user |
+|---|---|---:|---|---|
+| `quicktest` (default) | 5 hours | 4 | 256 CPUs, 503 GB | 616 CPUs, 1,232 GB |
+| `parallel` | 10 days | 25 | 128+ CPUs, 251+ GB | account limit only |
+| `bigmem` | 10 days | 4 | 128 CPUs, 1,007 GB | 308 CPUs, 2,414 GB |
+| `longrun` | 30 days | 2 | 256 CPUs, 503 GB | 256 CPUs, 512 GB |
+| `gpu` | 1 day | 3 | 256 CPUs, 503 GB | |
+
+The account can hold 1,024 CPUs and 2 TB of memory at once, and submit 2,000 jobs, counting each array task. The studies
+have peaked at about 200 CPUs. Jobs that don't ask for memory get 1,000 MB per CPU.
 
 ## Troubleshooting
 
@@ -219,23 +334,23 @@ default to quicktest, 2 CPU, 2 GB, 1 h.
 | R inside container can't find packages / renv activation messages | renv autoloader hijacked `.libPaths()` | Image sets `RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`; make sure you're not overriding it, and the image is current (`slurm/pull_image.sh`) |
 | Workers launch then die instantly, `logs/worker-*.err` empty | Worker script not readable from compute node | Worker scripts must be on scratch: check `logs/crew/` exists under `DEMAGOGUES_SCRATCH` (created by launch.sh) |
 | `Rscript: command not found` in worker logs | Re-exec into container didn't happen | Check the Apptainer binary path (`DEMAGOGUES_SINGULARITY`; default is `/usr/bin/apptainer`) and `DEMAGOGUES_SIF` in `logs/worker-*.out` |
-| `Oilpan: CagedHeap reservation` / `QUARTO_DENO` error | Quarto's deno/V8 needs ~66G of virtual ADDRESS SPACE; Slurm sets RLIMIT_AS = --mem (VSizeFactor), so small coordinators kill it | Keep coordinator `--mem=96G` (launch.sh/smoke.sh); do not "optimize" it down |
+| `Oilpan: CagedHeap reservation` / `QUARTO_DENO` error | Quarto's V8 engine couldn't reserve about 66 GB of address space, which July's Slurm limits capped at the memory request | Keep the coordinator at `--mem=96G`. See [Changing resources](#changing-resources) |
+| `unexpected ')'` or similar at the end of a job that had been working | The script on scratch was replaced while the job was running | Resubmit. Copy scripts before submitting, never during a run |
+| `scheduled core N encountered error in user code` | An `mclapply()` worker failed | Look further up the log for the real error, or run that one task alone |
+| Job is running but its CPU use is very low | A slow node, or waiting on files or downloads | Compare nodes with `sacct`; use `--exclude` for that run |
 | `module: command not found` in any job | Lmod init is unreliable in batch shells | Scripts call Apptainer by absolute path and need no modules |
 | EF download failures on workers | hathiTools encoding bug (dotted miun/miua ids) or stale container without `rsync` | `cache_ef_files()` retries with corrected paths (`ef_remote_path()`); ensure the image is current (`slurm/pull_image.sh`). Compute nodes DO have outbound network (verified 2026-07-07) |
 | `deploy.ps1` SSH check fails | VPN down / no key | Follow the printed key-setup guidance |
 | Container build fails on GitHub rate limits (GitHub-remote pkgs) | Unauthenticated API limit | Workflow already passes `GITHUB_TOKEN` as `GITHUB_PAT` build-arg; re-run the job |
 
-## Untested until the first real cluster run
+## Still untested
 
-1. `apptainer pull` of the GHCR image on Rāpoi (incl. package-visibility flip).
-2. The worker re-exec pattern (`script_lines` in `cluster_resources.R`) under
-   Singularity 3.10.2 on Rāpoi's compute nodes.
-3. The ssh shims: intra-cluster passwordless ssh from a compute-node container
-   back to the login node, and whether login-node policy allows it.
-4. ~~Whether Rāpoi compute nodes have outbound network for EF downloads.~~
-   Resolved 2026-07-07: they do (verified from a parallel-partition job).
-5. Memory/walltime adequacy of the std (6 GB/cpu) and bigmem (40 GB/cpu)
-   controller settings for the full 500-vols-per-decade run.
-6. Quarto renders (`run_graph_html`, Paper/Appendix) inside the container on
-   the coordinator.
-7. End-to-end `deploy.ps1` → `sbatch` → bundle → `fetch_results.ps1` round trip.
+1. The December 2026 pipeline settings: `/usr/bin/apptainer` with `crew` workers, 8 standard and 4 large-memory workers,
+   and large-memory jobs on `parallel` with 40 GB. Also the lower memory requests for extraction and preparation.
+2. Whether Quarto and the coordinator can run with less than 96 GB.
+3. Rendering the paper and appendices inside a pipeline run. They start before their inputs exist, so
+   `full_democracy.yml` leaves them out. Render them locally after fetching.
+4. LiblineaR 2.50-2 in the shared image. The studies use a separate copy.
+
+The July list of untested items (image pull, worker containers, ssh shims, outbound network, full-size run, round trip)
+was settled by the July runs. See the progress log in `IMPROVEMENT_PLAN.md`.
