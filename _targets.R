@@ -1,3 +1,7 @@
+if (identical(Sys.getenv("TARGET_RUN"), "democracy_v2")) {
+  # Independent file-backed book splits and isolated stores. See v2/README.md.
+  source("v2/pipeline.R", local = TRUE)$value
+} else {
 # Created by use_targets().
 # Updated to use {crew} and profile-aware parameter tables.
 
@@ -1427,3 +1431,4 @@ if (length(unknown_outputs)) {
 }
 
 target_groups[enabled_outputs]
+}

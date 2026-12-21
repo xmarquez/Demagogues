@@ -267,14 +267,16 @@ predictive_model <- function(dfm, initial_split, feat,
   weight <- match.arg(weight, c("ppmi", "tfidf", "none"))
   model_type <- match.arg(model_type, c("regression", "classification"))
   params <- if (is.null(params)) list() else as.list(params)
-  dfm_feat <- dfm_select(dfm, feat)
+  # Positive-page feature selection must never inspect test labels.
+  dfm <- get_training_sample(dfm, initial_split)
+  dfm_feat <- quanteda::dfm_select(dfm, feat)
   dfm <- compress_dfm_to_target_features(dfm, feat)
   dfm <- dfm %>%
     quanteda::dfm_remove(feat) %>%
     quanteda::dfm_select(pattern = pattern, valuetype = "regex") %>%
     quanteda:::cbind.dfm(dfm_feat)
 
-  training_dfm <- get_training_sample(dfm, initial_split)
+  training_dfm <- dfm
 
   switch(engine,
          LiblineaR = predictive_model.LiblineaR(training_dfm = training_dfm,
@@ -343,7 +345,7 @@ predictive_model.naivebayes <- function(training_dfm, feat, weight, model_type, 
 #' @param weight Weighting scheme passed to `get_x()`.
 #' @param model_type Modeling task (`"regression"` or `"classification"`).
 #' @param params Named list of hyperparameters merged over the defaults. For
-#'   classification the defaults are `list(type = 1, cost = <heuristic>)`; for
+#'   classification the defaults are `list(type = 1, cost = <heuristic>, epsilon = 0.01)`; for
 #'   regression `list(type = 11, cost = <heuristic>, svr_eps = 0.1)`. `cost`
 #'   defaults to `1 / mean(sqrt(rowSums(x_train^2)))`.
 #' @param ... Optional engine arguments (superseded by `params`).
@@ -369,7 +371,8 @@ predictive_model.LiblineaR <- function(training_dfm, feat, weight, model_type, p
     svm_model <- LiblineaR::LiblineaR(x_train, y_train, cost = params$cost,
                                       type = params$type, svr_eps = params$svr_eps)
   } else {
-    defaults <- list(type = 1, cost = cost_default)
+    # Pin the pre-2.10-25 tolerance when comparing LiblineaR releases.
+    defaults <- list(type = 1, cost = cost_default, epsilon = 0.01)
     params <- utils::modifyList(defaults, params)
     stopifnot(params$type %in% c(0:7))
 
@@ -377,7 +380,7 @@ predictive_model.LiblineaR <- function(training_dfm, feat, weight, model_type, p
     wi <- stats::setNames(as.numeric(sum(tab) / (length(tab) * tab)), names(tab))
 
     svm_model <- LiblineaR::LiblineaR(x_train, y_train, cost = params$cost,
-                                      type = params$type, wi = wi)
+                                      type = params$type, wi = wi, epsilon = params$epsilon)
   }
 
   svm_model

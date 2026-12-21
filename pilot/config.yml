@@ -1,0 +1,9 @@
+seed: 20261220
+periods: [1790, 1830, 1860, 1940, 1990]
+train: 2600
+calibrate: 60
+test: 100
+shards: 40
+caps: [500, 1000, 2000]
+repeats: 3
+vocabulary: 30000

@@ -1,0 +1,21 @@
+id: democracy_v2
+description: "Frozen English democracy workset with book-level evaluation and repeated draws"
+features: [democracy]
+outputs: [democracy_v2]
+v2:
+  years: [1700, 2010]
+  seed: 20261224
+  anchors: [1860, 1940, 1990]
+  test: 200
+  calibrate: 120
+  repeats: 5
+  train_caps: [10, 20, 40, 80, 150, 300, 500, 1000, 1500, 2000, 3000]
+  train_fraction: 0.8
+  vocabulary: 30000
+  negatives: 3
+  engines: [elastic, multinomial]
+  benchmark: xgboost
+  mask_family: true
+  alpha: 0.5
+  lambda_count: 35
+  lambda_ratio: 0.04

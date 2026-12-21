@@ -22,11 +22,13 @@
 #'   reference when `reference_dfm` is `NULL`.
 #' @param reference_dfm Optional `quanteda` `dfm` whose statistics define the
 #'   weighting; overrides the split-derived training reference.
+#' @param predictors Optional vector of fitted predictor names. Align both
+#'   matrices before computing the PPMI marginals.
 #'
 #' @return A `quanteda` `dfm` of predictors, weighted using reference statistics.
 #' @keywords internal
 get_x_eval <- function(testing_dfm, dfm, feat, weight = c("ppmi", "tfidf", "none"),
-                       initial_split = NULL, reference_dfm = NULL) {
+                       initial_split = NULL, reference_dfm = NULL, predictors = NULL) {
   weight <- match.arg(weight, c("ppmi", "tfidf", "none"))
   x <- get_x(testing_dfm, feat = feat, weight = "none")
   if(weight == "none") {
@@ -40,6 +42,7 @@ get_x_eval <- function(testing_dfm, dfm, feat, weight = c("ppmi", "tfidf", "none
     }
   }
   ref <- get_x(reference_dfm, feat = feat, weight = "none")
+  if (!is.null(predictors)) ref <- quanteda::dfm_match(ref, predictors)
   if(weight == "tfidf") {
     dfm_tfidf_apply(x, ref)
   } else {
@@ -83,6 +86,10 @@ model_performance_per_volume <- function(model, dfm, feat, weight = c("ppmi", "t
 #'
 #' @return A character vector of feature names, or `NULL` if unavailable.
 get_xgb_feature_names <- function(model) {
+  if (inherits(model, "xgb.Booster")) {
+    features <- xgboost::getinfo(model, "feature_name")
+    if (length(features)) return(features)
+  }
   feature_names <- model$feature_names
   if(is.null(feature_names)) {
     feature_names <- attr(model, "feature_names")
@@ -158,7 +165,8 @@ model_performance_per_volume.cv.glmnet <- function(model, dfm, feat, weight = c(
     model_type <- "regression"
   }
 
-  x_test <- get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm)
+  x_test <- get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm,
+                       predictors = rownames(model$glmnet.fit$beta))
 
   x_test <- quanteda::dfm_match(x_test, model$glmnet.fit$beta@Dimnames[[1]])
 
@@ -218,8 +226,10 @@ model_performance_per_volume.LiblineaR <- function(model, dfm, feat, weight = c(
   model_type <- ifelse(model$Type %in% c(0:7), "classification",
                        "regression")
 
-  x_test <- quanteda::dfm_match(get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm),
-                                colnames(model$W)[colnames(model$W) != "Bias"]) %>%
+  feature_names <- colnames(model$W)[colnames(model$W) != "Bias"]
+  x_test <- get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm,
+                       predictors = feature_names) %>%
+    quanteda::dfm_match(feature_names) %>%
     as("dgCMatrix") %>%
     as("RsparseMatrix") %>%
     as("dgRMatrix")
@@ -269,8 +279,9 @@ model_performance_per_volume.xgb.Booster <-  function(model, dfm, feat,
 
   model_type <- get_xgb_model_type(model)
 
-  x_test <- get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm)
   feature_names <- get_xgb_feature_names(model)
+  x_test <- get_x_eval(dfm, dfm, feat = feat, weight = weight, reference_dfm = reference_dfm,
+                       predictors = feature_names)
   if(is.null(feature_names)) {
     feature_names <- quanteda::featnames(x_test)
   }
@@ -383,7 +394,8 @@ model_performance.multinomial_naive_bayes <- function(model, dfm, initial_split,
   # features) allocates tens of GB and was the source of the out-of-memory
   # failures on the largest decades.
   x_test <- get_x_eval(testing_dfm, dfm, feat = feat, weight = weight,
-                       initial_split = initial_split, reference_dfm = reference_dfm) %>%
+                       initial_split = initial_split, reference_dfm = reference_dfm,
+                       predictors = rownames(model$params)) %>%
     quanteda::dfm_match(rownames(model$params)) %>%
     methods::as("dgCMatrix")
 
@@ -444,7 +456,8 @@ model_performance.LiblineaR <- function(model, dfm, initial_split, feat,
   # (see LiblineaR:::predict.LiblineaR).
   feature_names <- colnames(model$W)[colnames(model$W) != "Bias"]
   x_test <- get_x_eval(testing_dfm, dfm, feat = feat, weight = weight,
-                       initial_split = initial_split, reference_dfm = reference_dfm) %>%
+                       initial_split = initial_split, reference_dfm = reference_dfm,
+                       predictors = feature_names) %>%
     quanteda::dfm_match(feature_names) %>%
     as("dgCMatrix") %>%
     as("RsparseMatrix") %>%
@@ -515,10 +528,10 @@ model_performance.xgb.Booster <-  function(model, dfm, initial_split, feat,
   }
   model_type <- get_xgb_model_type(model)
 
-  x_test <- get_x_eval(testing_dfm, dfm, feat = feat, weight = weight,
-                       initial_split = initial_split, reference_dfm = reference_dfm)
-
   feature_names <- xgboost::getinfo(model, "feature_name")
+  x_test <- get_x_eval(testing_dfm, dfm, feat = feat, weight = weight,
+                       initial_split = initial_split, reference_dfm = reference_dfm,
+                       predictors = feature_names)
 
   x_test <- quanteda::dfm_match(x_test, feature_names)
 
@@ -594,7 +607,8 @@ model_performance.cv.glmnet <- function(model, dfm, initial_split, feat,
   }
 
   x_test <- get_x_eval(testing_dfm, dfm, feat = feat, weight = weight,
-                       initial_split = initial_split, reference_dfm = reference_dfm) %>%
+                       initial_split = initial_split, reference_dfm = reference_dfm,
+                       predictors = rownames(model$glmnet.fit$beta)) %>%
     quanteda::dfm_match(model$glmnet.fit$beta@Dimnames[[1]])
 
   y_test <- get_y(testing_dfm, feat, model_type = model_type)
@@ -635,17 +649,23 @@ model_performance.cv.glmnet <- function(model, dfm, initial_split, feat,
 #' Expected columns:
 #' - `truth`: factor with the true class labels
 #' - `class`: factor with predicted class labels
-#' - `estimate`: numeric score/probability used for ROC AUC
+#' - `estimate`: probability of the second factor level (TRUE or 1)
 #'
 #' @param preds A data frame/tibble of predictions with `truth`, `class`, and
 #'   `estimate` columns.
 #'
 #' @return A tibble of metrics with an added `conf_mat` list-column.
 binary_metrics <- function(preds) {
+  # A single probability column in mn_log_loss refers to the FIRST level.
+  # Invert only for log loss. The ranking metrics use the second level.
   res <- preds %>%
-    yardstick::metrics(truth = truth, estimate = class,
-                       estimate) %>%
-    dplyr::filter(.metric != "roc_auc") %>%
+    yardstick::metrics(truth = truth, estimate = class) %>%
+    dplyr::bind_rows(yardstick::mn_log_loss(
+      dplyr::mutate(preds, .negative = 1 - estimate),
+      truth = truth, .negative
+    )) %>%
+    dplyr::bind_rows(yardstick::pr_auc(preds, truth = truth, estimate,
+                                       event_level = "second")) %>%
     dplyr::bind_rows(yardstick::roc_auc(preds,
                                         estimate, truth = truth,
                                         event_level = "second")) %>%

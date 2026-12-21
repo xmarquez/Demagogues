@@ -104,7 +104,9 @@ rendered_document_files <- function(root, paper_dir = "Paper") {
     return(character(0))
   }
   all_paths <- normalizePath(all_paths, winslash = "/", mustWork = FALSE)
-  rel <- sub(paste0("^", root, "/"), "", all_paths)
+  # Windows sandbox paths can contain braces or other regex metacharacters.
+  prefix <- paste0(root, "/")
+  rel <- substring(all_paths[startsWith(all_paths, prefix)], nchar(prefix) + 1L)
   unique(rel)
 }
 

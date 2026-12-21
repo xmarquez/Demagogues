@@ -1,0 +1,16 @@
+# Democracy confirmation protocol
+
+Fixed before scoring the December 2026 confirmation sample. This is a project analysis plan, not an external preregistration.
+
+Use only the frozen democracy workset and cached EF plus the existing supplement. Exclude every pilot bibliographic record and volume globally. Draw one random volume per bibliographic record and sample records without replacement, reserving the earliest study decades first. No record crosses periods or roles. Seed 20261221. The draw SHA-256 is `8eb926f67adb0a8ea171e6ced038bc35ca74735e189c788036306b3bc17b6745`. This establishes independence from the pilot by key. It cannot rule out editions linked to other keys or overlap with pre-pilot historical analyses.
+
+Use 200 test and 120 calibration records in each decade. Training caps are 800 (1800s), 1,800 (1820s, 1830s) and 3,000 (1840s through 2000s every 20 years plus 1990s). Use nested prefixes of the frozen random order. Follow the pilot page definition and retain the natural page balance at evaluation. Fit the same PPMI elastic net, alpha .5, 35 lambdas down to .04 of the maximum. Select by calibration average precision (AP). Use calibration data for logistic probability correction and the F1 cutoff.
+
+## Decisions before evaluation
+
+- Primary contrast across ten decades supporting 3,000 training records, equal weight by decade. Compare 3,000 with up to three negative pages per positive against 500 with up to one. Average paired differences in test AP. Report a 95% percentile interval from resampling test records within decade, conditional on these fitted models. A positive lower bound supports the combined change.
+- Separate the contribution of more volumes at one negative per positive from the shift to three negatives at the full cap. Include an intermediate 2,000 at one negative where feasible. Repeat the full three-negative fit with all predictors starting with democra removed. Compare masked AP to full AP and to the held-out prevalence. These and the smaller decades are secondary. Keep a record of all scores regardless of direction.
+- Store the three-negative readers with and without family masking. Compare across periods on identical destination pages. Interpret changes descriptively, allowing for differences in publication mix and OCR.
+- Exploratory clustering uses a volume's positive-page profile minus its matched negative-page profile, excluding democra* and normalizing long s. Compare multiple values of k, including the pilot's five. Refit under record subsampling and evaluate stability on books held out from the refits. Examine sensitivity to publication/reference vocabulary and inspect metadata composition. Preserve weak results. Do not equate cluster numbers across periods or interpret clusters as verified word senses.
+
+Avoid nested threads. Use at most 12 allocated CPUs across stages. The probe revealed that a request for one CPU receives two, so pair single-threaded tasks in two-CPU jobs. Recheck Slurm CPU utilization and sampled memory after the probe and larger batches. Investigate sustained efficiency below 65% for compute stages, repeated failures or substantial memory pressure before expanding. The 65% trigger is a project choice.
