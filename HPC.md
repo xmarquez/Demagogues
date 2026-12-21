@@ -1,7 +1,10 @@
 # HPC Runbook: Running the Pipeline on Rāpoi
 
+For **democracy_v2**, use the [isolated array runbook](v2/README.md). The
+workflow below is for the earlier crew pipeline and its standard targets store.
+
 How to run the full targets pipeline on VUW's Rāpoi cluster from this Windows
-machine, using a Singularity container built from `renv.lock` and a
+machine, using an Apptainer SIF container built from `renv.lock` and a
 `crew.cluster` Slurm backend.
 
 > **Status: VERIFIED END-TO-END (2026-07-07).** The full loop — deploy.ps1 →
@@ -11,25 +14,36 @@ machine, using a Singularity container built from `renv.lock` and a
 > fixes are recorded in IMPROVEMENT_PLAN.md's progress log; the troubleshooting
 > table below covers every trap that was actually hit.
 
+**December 2026** — The isolated [classifier pilot](PILOT.md) verified the
+July image with `/usr/bin/apptainer` on compute nodes. The July smoke result
+above predates the runtime and worker changes. Repeat the crew smoke test
+before the next full build. Keep the July SIF under its own name before
+pulling a replacement.
+
+For the [13 English worksets and EF 2.0 sync](worksets/README.md), use
+`./slurm/worksets-status.ps1` from the project root. Add `-Fetch` for a local
+checkpoint of the tables. This run operates independently of the targets
+store and shares the Rāpoi EF cache.
+
 ## Architecture
 
 ```
 WINDOWS (Dropbox project)                GITHUB                       GHCR
   edit -> commit -> git push  ───────►  Actions: container.yml  ───► ghcr.io/xmarquez/demagogues
         │                                (on renv.lock / docker/ change)      │
-        │ .\slurm\deploy.ps1                                                  │ singularity pull
+        │ .\slurm\deploy.ps1                                                  │ apptainer pull
         ▼                                                                     ▼
 RĀPOI login node (ssh, VPN off-campus)                    /nfs/scratch/marquexa/containers/demagogues.sif
   git checkout <sha> in /nfs/scratch/marquexa/Demagogues
   sbatch slurm/launch.sh
         │
         ▼
-  COORDINATOR job (partition parallel, 4 CPU/16G)
-    singularity exec demagogues.sif Rscript -e 'targets::tar_make()'
+  COORDINATOR job (partition parallel, 4 CPU/96G)
+    apptainer exec demagogues.sif Rscript -e 'targets::tar_make()'
     TARGETS_BACKEND=slurm -> crew controller group (std / bigmem)
         │  sbatch via slurm/shims/* (ssh back to login node)
         ▼
-  WORKER jobs (containers; std: parallel 2cpu×6G, bigmem: bigmem 2cpu×40G)
+  WORKER jobs (containers; std: parallel 2cpu×6G, bigmem: parallel 2cpu×40G)
     each worker re-execs itself inside demagogues.sif, then runs crew_worker
         │
         ▼
@@ -50,14 +64,14 @@ Key design points:
 - **Worker container re-exec.** `crew.cluster` generates a worker script of
   `#SBATCH` directives + `script_lines` + `Rscript -e '<crew_worker call>'`
   (bare `Rscript`, PATH-resolved). Our `script_lines` (in
-  `cluster_resources.R`) load Singularity and `exec singularity exec ... /bin/bash "$0"`
-  unless already inside the container; on re-exec the `#SBATCH` lines are inert
-  comments and the final `Rscript` line resolves inside the container.
+  `cluster_resources.R`) define an `Rscript` shell function that switches to the
+  project directory and runs `apptainer exec ... /usr/local/bin/Rscript "$@"`.
+  The node-local Slurm spool script is unavailable inside the container.
 - **Slurm-from-inside-the-container.** The coordinator has no Slurm client;
-  `SINGULARITYENV_PREPEND_PATH` points at `slurm/shims/`, whose
+  `APPTAINERENV_PREPEND_PATH` points at `slurm/shims/`, whose
   `sbatch`/`squeue`/`scancel`/`sacct` are two-line ssh proxies to the login
   node (`openssh-client` is installed in the image; `$HOME/.ssh` is visible
-  because Singularity binds `$HOME`). Requires the intra-cluster key created
+  because Apptainer binds `$HOME`). Requires the intra-cluster key created
   by `setup_raapoi.sh`.
 - **Store stays on scratch.** The cluster clone uses the default `_targets/`
   store: `custom.yaml` (which points at the Windows Dropbox path) is gitignored
@@ -85,7 +99,7 @@ Key design points:
    or the workflow to `master` (or run the *Build container image* workflow
    manually from the Actions tab). **Then make the GHCR package public once**:
    github.com → your profile → *Packages* → *demagogues* → *Package settings* →
-   *Change visibility* → Public. Until you do, `singularity pull` on the
+   *Change visibility* → Public. Until you do, `apptainer pull` on the
    cluster fails with 403/unauthorized.
 4. **Cluster-side setup** (on Rāpoi):
    ```bash
@@ -173,12 +187,18 @@ All Slurm tuning lives in `cluster_resources.R`:
 
 | Knob | Where | Default |
 |---|---|---|
-| Worker fan-out (std / bigmem) | env `TARGET_WORKERS_STD` / `TARGET_WORKERS_BIGMEM` | 25 / 4 |
-| Partitions, mem/cpu, walltime per controller | `build_slurm_controller_group()` | std: parallel, 2 cpu × 6 GB, 600 min; bigmem: bigmem, 2 cpu × 40 GB, 600 min |
+| Worker fan-out (std / bigmem) | env `TARGET_WORKERS_STD` / `TARGET_WORKERS_BIGMEM` | 8 / 4 |
+| Partitions, mem/cpu, walltime per controller | `build_slurm_controller_group()` | std: parallel, 2 cpu × 6 GB, 600 min; bigmem: parallel, 2 cpu × 40 GB, 600 min |
 | Extra controller (e.g. 10-cpu model fits) | commented `cpu10` block | — |
 | Container image path | env `DEMAGOGUES_SIF` | `/nfs/scratch/marquexa/containers/demagogues.sif` |
 | Scratch clone | env `DEMAGOGUES_SCRATCH` | `/nfs/scratch/marquexa/Demagogues` |
 | Coordinator walltime | `deploy.ps1 -Walltime` (sbatch `--time`) | 2-00:00:00 |
+
+Both controllers now retire after 60 idle seconds. The logical `bigmem`
+controller retains 80 GB on `parallel`. Preserve the coordinator's 96 GB
+for Quarto and V8 address space. For future failures log `ulimit -a`,
+`VmPeak`, `VmHWM`, Slurm state and elapsed CPU alongside the R traceback.
+A sampled MaxRSS alone cannot diagnose an address-space failure.
 
 Per-target routing lives in `_targets.R`:
 `resources = tar_resources(crew = tar_resources_crew(controller = "bigmem"))`
@@ -193,21 +213,21 @@ default to quicktest, 2 CPU, 2 GB, 1 h.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `singularity pull` → 403 / unauthorized | GHCR package still private (first publish defaults to private) | Make the package public in GitHub package settings (one-time) |
+| `apptainer pull` → 403 / unauthorized | GHCR package still private (first publish defaults to private) | Make the package public in GitHub package settings (one-time) |
 | Workers stuck `PD` in squeue | Partition busy or per-user CPU limits | Lower `TARGET_WORKERS_STD`; check `squeue -u marquexa --start`; try off-peak |
 | Coordinator log: `sbatch: command not found` or shim auth failure | Intra-cluster ssh key missing / not authorized, or shims not executable | Re-run `slurm/setup_raapoi.sh`; test on a compute node: `ssh raapoi.vuw.ac.nz sbatch --version` |
 | R inside container can't find packages / renv activation messages | renv autoloader hijacked `.libPaths()` | Image sets `RENV_CONFIG_AUTOLOADER_ENABLED=FALSE`; make sure you're not overriding it, and the image is current (`slurm/pull_image.sh`) |
 | Workers launch then die instantly, `logs/worker-*.err` empty | Worker script not readable from compute node | Worker scripts must be on scratch: check `logs/crew/` exists under `DEMAGOGUES_SCRATCH` (created by launch.sh) |
-| `Rscript: command not found` in worker logs | Re-exec into container didn't happen | Check the singularity binary path (`DEMAGOGUES_SINGULARITY`; default is the EasyBuild absolute path) and `DEMAGOGUES_SIF` in `logs/worker-*.out` |
+| `Rscript: command not found` in worker logs | Re-exec into container didn't happen | Check the Apptainer binary path (`DEMAGOGUES_SINGULARITY`; default is `/usr/bin/apptainer`) and `DEMAGOGUES_SIF` in `logs/worker-*.out` |
 | `Oilpan: CagedHeap reservation` / `QUARTO_DENO` error | Quarto's deno/V8 needs ~66G of virtual ADDRESS SPACE; Slurm sets RLIMIT_AS = --mem (VSizeFactor), so small coordinators kill it | Keep coordinator `--mem=96G` (launch.sh/smoke.sh); do not "optimize" it down |
-| `module: command not found` in any job | Lmod init is unreliable in batch shells | Scripts call singularity by absolute path precisely to avoid this; only the fallback path needs Lmod |
+| `module: command not found` in any job | Lmod init is unreliable in batch shells | Scripts call Apptainer by absolute path and need no modules |
 | EF download failures on workers | hathiTools encoding bug (dotted miun/miua ids) or stale container without `rsync` | `cache_ef_files()` retries with corrected paths (`ef_remote_path()`); ensure the image is current (`slurm/pull_image.sh`). Compute nodes DO have outbound network (verified 2026-07-07) |
 | `deploy.ps1` SSH check fails | VPN down / no key | Follow the printed key-setup guidance |
 | Container build fails on GitHub rate limits (GitHub-remote pkgs) | Unauthenticated API limit | Workflow already passes `GITHUB_TOKEN` as `GITHUB_PAT` build-arg; re-run the job |
 
 ## Untested until the first real cluster run
 
-1. `singularity pull` of the GHCR image on Rāpoi (incl. package-visibility flip).
+1. `apptainer pull` of the GHCR image on Rāpoi (incl. package-visibility flip).
 2. The worker re-exec pattern (`script_lines` in `cluster_resources.R`) under
    Singularity 3.10.2 on Rāpoi's compute nodes.
 3. The ssh shims: intra-cluster passwordless ssh from a compute-node container

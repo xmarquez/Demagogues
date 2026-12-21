@@ -17,6 +17,51 @@
 
 # --- Environment-driven configuration ---------------------------------------
 
+#' Resource requests for the independent liberty and freedom worksets.
+#' @return Stage-specific paired task limits, memory and wall time.
+concept_reader_resources <- function() {
+  data.frame(stage=c("collect","design","extract","pack","prepare","linear","tree","archive"),
+             partition="parallel", cpus=2L, limit=c(1,1,44,24,12,20,56,1),
+             gib=c(5,6,5,6,32,16,12,2), minutes=c(240,180,35,45,50,50,75,15),
+             # Optional for a measured slow node on this run, never a global exclusion.
+             exclude=Sys.getenv("CONCEPT_EXCLUDE","none"))
+}
+
+#' Resources for four readers and the paired context comparisons on Rāpoi.
+#'
+#' @return Per-stage settings consumed by v4/schedule.R.
+democracy_v4_resources <- function() {
+  data.frame(stage = c("prepare", "linear", "tree", "extract", "pack", "conditional", "masked"),
+             partition = "parallel", cpus = 2L,
+             tasks = c(32, 80, 80, 96, 33, 30, 30),
+             limit = c(16, 15, 48, 32, 18, 12, 12),
+             gib = c(20, 10, 7, 5, 6, 23, 21),
+             minutes = c(40, 40, 40, 45, 40, 40, 40))
+}
+
+#' Resource envelope for the isolated democracy_v2 Slurm arrays.
+#'
+#' @param concurrent Number of simultaneous paired extraction tasks.
+#' @return Named resource settings used by v2/schedule.R.
+democracy_v2_resources <- function(concurrent = as.integer(Sys.getenv("V2_CONCURRENT", "28"))) {
+  stopifnot(length(concurrent) == 1L, is.finite(concurrent), concurrent >= 1L)
+  list(partition = "parallel", cpus = 2L, concurrent = concurrent,
+       extract_gib = 4L, matrix_gib = 4L, fit_gib = 16L, benchmark_gib = 24L,
+       minutes = 35L)
+}
+
+#' Resources for the standalone classifier and context feasibility studies.
+#'
+#' @return Per-stage array sizes, allocation limits and concurrency caps.
+democracy_v3_resources <- function() {
+  data.frame(stage = c("fresh", "matrix", "prepare", "census", "screenX", "screenS", "linear", "trees"),
+             partition = "parallel", cpus = 2L,
+             tasks = c(6, 3, 6, 72, 30, 30, 30, 6),
+             limit = c(6, 3, 6, 24, 16, 16, 16, 6),
+             gib = c(5, 4, 22, 5, 5, 5, 12, 8),
+             minutes = c(15, 10, 15, 30, 45, 45, 45, 120))
+}
+
 # Absolute path to the Singularity image on the cluster (pulled from GHCR by
 # slurm/setup_raapoi.sh). Resolved once here, at coordinator startup, and baked
 # literally into the worker script (see slurm_script_lines): the sbatch call is
@@ -34,9 +79,9 @@ demagogues_scratch <- Sys.getenv(
 )
 
 # Worker fan-out per controller (override via env for smoke tests).
-workers_std <- suppressWarnings(as.integer(Sys.getenv("TARGET_WORKERS_STD", "25")))
+workers_std <- suppressWarnings(as.integer(Sys.getenv("TARGET_WORKERS_STD", "8")))
 workers_bigmem <- suppressWarnings(as.integer(Sys.getenv("TARGET_WORKERS_BIGMEM", "4")))
-if (is.na(workers_std) || workers_std < 1L) workers_std <- 25L
+if (is.na(workers_std) || workers_std < 1L) workers_std <- 8L
 if (is.na(workers_bigmem) || workers_bigmem < 1L) workers_bigmem <- 4L
 
 # crew worker .sh scripts and Slurm logs MUST live on shared storage: the
@@ -55,19 +100,10 @@ demagogues_crew_dir <- file.path(demagogues_scratch, "logs", "crew")
 #     <script_lines>              <-- injected here
 #     Rscript -e '<crew_worker call>'
 #
-# `Rscript` is resolved from PATH (confirmed by reading
-# crew.cluster:::crew_class_launcher_cluster$launch_workers, v0.4.0). On a bare
-# compute node PATH has no suitable R, so before that line we re-exec the whole
-# script inside the container, where /usr/local/bin/Rscript exists. On re-exec
-# the guard variable short-circuits, the #SBATCH lines are inert comments, and
-# execution falls through to the Rscript line inside the container.
-# Singularity is invoked by ABSOLUTE PATH (EasyBuild tree, NFS-shared to all
-# nodes), not via `module load`: Lmod init is unreliable in non-interactive
-# batch shells (missing shell function, bare MODULEPATH, non-set-u-safe init
-# scripts - all observed on Raapoi during the first shakedown).
+# Use the system Apptainer binary directly in non-interactive batch shells.
 demagogues_singularity <- Sys.getenv(
   "DEMAGOGUES_SINGULARITY",
-  "/home/software/EasyBuild/software/Singularity/3.10.2-gompi-2020b/bin/singularity"
+  "/usr/bin/apptainer"
 )
 
 # A shell function named Rscript shadows PATH lookup in crew's generated
@@ -79,6 +115,7 @@ demagogues_singularity <- Sys.getenv(
 # starts the worker there, but targets' store paths (_targets/objects/...)
 # are relative to the project root.
 slurm_script_lines <- c(
+  "export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 XGBOOST_NTHREAD=2",
   # Workers do not inherit the coordinator's environment (submission goes
   # through the ssh shims), so pipeline env vars are baked in literally here.
   paste0(
@@ -120,7 +157,7 @@ build_slurm_controller_group <- function() {
     crew.cluster::crew_controller_slurm(
       name = "std",
       workers = workers_std,
-      seconds_idle = 300,
+      seconds_idle = 60,
       # Declare a launch lost (and relaunch) after 30 min without the worker
       # dialing in; the default grace is so long that a failed sbatch (e.g.
       # the exec-bit incident) stalls the pipeline for hours.
@@ -135,13 +172,14 @@ build_slurm_controller_group <- function() {
     crew.cluster::crew_controller_slurm(
       name = "bigmem",
       workers = workers_bigmem,
-      seconds_idle = 300,
+      seconds_idle = 60,
       # Declare a launch lost (and relaunch) after 30 min without the worker
       # dialing in; the default grace is so long that a failed sbatch (e.g.
       # the exec-bit incident) stalls the pipeline for hours.
       seconds_launch = 1800,
       options_cluster = slurm_options(
-        partition = "bigmem",
+        # Preserve 80 GiB aggregate headroom. Rāpoi reserves bigmem for >=125 GiB.
+        partition = "parallel",
         memory_gb_per_cpu = 40,
         cpus = 2,
         minutes = 600

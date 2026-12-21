@@ -34,33 +34,25 @@ export DEMAGOGUES_SUBMIT_HOST="${DEMAGOGUES_SUBMIT_HOST:-${SLURM_SUBMIT_HOST:-ra
 cd "$DEMAGOGUES_SCRATCH" || exit 1
 mkdir -p logs logs/crew exports
 
-# Singularity by absolute path (EasyBuild tree is NFS-shared to all nodes).
-# Lmod is deliberately avoided: batch shells proved unreliable at initializing
-# it (missing shell function, bare MODULEPATH, non-set-u-safe init scripts).
-SINGULARITY_BIN="${DEMAGOGUES_SINGULARITY:-/home/software/EasyBuild/software/Singularity/3.10.2-gompi-2020b/bin/singularity}"
+# Rāpoi now supplies Apptainer system-wide. The old EasyBuild tree was retired.
+SINGULARITY_BIN="${DEMAGOGUES_SINGULARITY:-/usr/bin/apptainer}"
 if [ ! -x "$SINGULARITY_BIN" ]; then
-  echo "WARNING: $SINGULARITY_BIN not found; falling back to module-loaded singularity" >&2
-  set +eu
-  if ! command -v module >/dev/null 2>&1; then
-    source /etc/profile.d/lmod.sh 2>/dev/null || source /opt/ohpc/admin/lmod/lmod/init/bash
-  fi
-  module use /home/software/tools/eb_modulefiles/all/Core 2>/dev/null || true
-  module load GCC/10.2.0 OpenMPI/4.0.5 Singularity/3.10.2
-  SINGULARITY_BIN=singularity
+  echo "Missing container runtime: $SINGULARITY_BIN. Set DEMAGOGUES_SINGULARITY." >&2
+  exit 1
 fi
 
-export SINGULARITYENV_PREPEND_PATH="$DEMAGOGUES_SCRATCH/slurm/shims"
-export SINGULARITYENV_TARGETS_BACKEND="$TARGETS_BACKEND"
-export SINGULARITYENV_TARGET_RUN="$TARGET_RUN"
-export SINGULARITYENV_TARGET_PROFILE="$TARGET_PROFILE"
-export SINGULARITYENV_RESEARCH_DATA_ROOT="$RESEARCH_DATA_ROOT"
-export SINGULARITYENV_DEMAGOGUES_SIF="$DEMAGOGUES_SIF"
-export SINGULARITYENV_DEMAGOGUES_SCRATCH="$DEMAGOGUES_SCRATCH"
+export APPTAINERENV_PREPEND_PATH="$DEMAGOGUES_SCRATCH/slurm/shims"
+export APPTAINERENV_TARGETS_BACKEND="$TARGETS_BACKEND"
+export APPTAINERENV_TARGET_RUN="$TARGET_RUN"
+export APPTAINERENV_TARGET_PROFILE="$TARGET_PROFILE"
+export APPTAINERENV_RESEARCH_DATA_ROOT="$RESEARCH_DATA_ROOT"
+export APPTAINERENV_DEMAGOGUES_SIF="$DEMAGOGUES_SIF"
+export APPTAINERENV_DEMAGOGUES_SCRATCH="$DEMAGOGUES_SCRATCH"
 export DEMAGOGUES_SINGULARITY="$SINGULARITY_BIN"
-export SINGULARITYENV_DEMAGOGUES_SINGULARITY="$SINGULARITY_BIN"
-export SINGULARITYENV_TARGET_WORKERS_STD="$TARGET_WORKERS_STD"
-export SINGULARITYENV_TARGET_WORKERS_BIGMEM="$TARGET_WORKERS_BIGMEM"
-export SINGULARITYENV_DEMAGOGUES_SUBMIT_HOST="$DEMAGOGUES_SUBMIT_HOST"
+export APPTAINERENV_DEMAGOGUES_SINGULARITY="$SINGULARITY_BIN"
+export APPTAINERENV_TARGET_WORKERS_STD="$TARGET_WORKERS_STD"
+export APPTAINERENV_TARGET_WORKERS_BIGMEM="$TARGET_WORKERS_BIGMEM"
+export APPTAINERENV_DEMAGOGUES_SUBMIT_HOST="$DEMAGOGUES_SUBMIT_HOST"
 
 echo "== demagogues SMOKE: run=$TARGET_RUN profile=$TARGET_PROFILE backend=$TARGETS_BACKEND"
 echo "== git HEAD: $(git rev-parse HEAD 2>/dev/null || echo unknown)"

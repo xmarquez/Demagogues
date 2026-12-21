@@ -1,0 +1,15 @@
+term,raw,eligible,cached_before,cached_after,missing
+democracy,121,78,78,78,0
+democratic,42,2,1,2,0
+liberty,1038,766,80,766,0
+freedom,850,621,76,621,0
+equality,451,332,59,332,0
+suffrage,193,143,36,143,0
+representation,323,174,21,174,0
+republic,144,56,19,56,0
+republican,157,82,19,82,0
+aristocracy,58,29,16,29,0
+monarchy,548,402,75,402,0
+dictatorship,12,6,4,6,0
+tyranny,605,467,75,467,0
+distinct,1099,807,81,807,0
