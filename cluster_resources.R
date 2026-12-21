@@ -15,14 +15,27 @@
 #
 # See HPC.md for the full architecture and the container re-exec rationale.
 
+# Memory requests for page extraction, v5 matrix preparation and the "bigmem"
+# workers were lowered on 22 December 2026 after comparing them with measured
+# peaks (see "What the runs have used" in HPC.md). The December studies ran with
+# the earlier, higher values. Memory does not affect results.
+
 # --- Environment-driven configuration ---------------------------------------
+
+#' Slurm resources for the six-decade shared-workset pilot.
+#' @return Tasks, array concurrency and per-task resource requests.
+shared_pilot_resources <- function() {
+  data.frame(stage=c("design","extract","pack","fit","cluster","pool","bundle","sensitivity"),
+             cpus=2L,limit=c(1,40,6,16,3,1,1,9),gib=c(7,3,10,24,14,16,3,24),
+             minutes=c(150,45,75,100,60,60,20,45),partition="parallel")
+}
 
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {
   data.frame(stage=c("collect","design","extract","pack","prepare","linear","tree","archive"),
              partition="parallel", cpus=2L, limit=c(1,1,44,24,12,20,56,1),
-             gib=c(5,6,5,6,32,16,12,2), minutes=c(240,180,35,45,50,50,75,15),
+             gib=c(5,6,3,6,16,16,12,2), minutes=c(240,180,35,45,50,50,75,15),
              # Optional for a measured slow node on this run, never a global exclusion.
              exclude=Sys.getenv("CONCEPT_EXCLUDE","none"))
 }
@@ -35,7 +48,7 @@ democracy_v4_resources <- function() {
              partition = "parallel", cpus = 2L,
              tasks = c(32, 80, 80, 96, 33, 30, 30),
              limit = c(16, 15, 48, 32, 18, 12, 12),
-             gib = c(20, 10, 7, 5, 6, 23, 21),
+             gib = c(20, 10, 7, 3, 6, 23, 21),
              minutes = c(40, 40, 40, 45, 40, 40, 40))
 }
 
@@ -58,8 +71,20 @@ democracy_v3_resources <- function() {
              partition = "parallel", cpus = 2L,
              tasks = c(6, 3, 6, 72, 30, 30, 30, 6),
              limit = c(6, 3, 6, 24, 16, 16, 16, 6),
-             gib = c(5, 4, 22, 5, 5, 5, 12, 8),
+             gib = c(5, 4, 22, 3, 5, 5, 12, 8),
              minutes = c(15, 10, 15, 30, 45, 45, 45, 120))
+}
+
+#' Resources for the longer penalty search and its repeat of the confirmation study.
+#'
+#' @return Per-stage settings written to penalty/ by penalty/schedule.R.
+penalty_resources <- function() {
+  data.frame(stage = c("democracy", "tuning", "concepts", "control", "context", "masked", "fit", "transfer"),
+             partition = "parallel", cpus = 2L,
+             tasks = c(80, 15, 160, 17, 30, 30, 13, 13),
+             limit = c(40, 15, 40, 17, 30, 30, 13, 13),
+             gib = c(10, 10, 10, 20, 16, 16, 16, 8),
+             minutes = c(30, 30, 20, 40, 30, 30, 30, 30))
 }
 
 # Absolute path to the Singularity image on the cluster (pulled from GHCR by
@@ -178,9 +203,10 @@ build_slurm_controller_group <- function() {
       # the exec-bit incident) stalls the pipeline for hours.
       seconds_launch = 1800,
       options_cluster = slurm_options(
-        # Preserve 80 GiB aggregate headroom. Rāpoi reserves bigmem for >=125 GiB.
+        # 40 GB in total. The July peak was 24 GB. If workers run out of memory,
+        # go back to 40 per CPU. Rāpoi reserves the bigmem partition for >=125 GiB.
         partition = "parallel",
-        memory_gb_per_cpu = 40,
+        memory_gb_per_cpu = 20,
         cpus = 2,
         minutes = 600
       )
