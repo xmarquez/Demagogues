@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>How the democracy study works</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">
+:root{--ink:#19373d;--teal:#00675e;--rule:#c9d7d1;--paper:#fffdf8;--gold:#d89c49}
+*{box-sizing:border-box}
+html{scroll-padding-top:1.4rem;background:var(--paper);color:var(--ink)}
+body{margin:0 auto;padding:2rem clamp(1rem,4vw,4rem) 5rem;max-width:66rem;
+font:1.025rem/1.62 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{padding:1.7rem 0 1.3rem;border-bottom:4px solid var(--gold)}
+h1,h2{font-family:Georgia,serif;line-height:1.15;text-wrap:balance}
+h1{margin:3.2rem 0 1.4rem;padding-top:1.3rem;border-top:1px solid var(--rule);font-size:2.25rem}
+header h1{margin:0;border:0;padding:0;font-size:clamp(2.4rem,4.2vw,3.7rem);letter-spacing:-.03em}
+header p{color:var(--teal);margin:.7rem 0 0;font-weight:600}
+h2{margin:2.4rem 0 .9rem;font-size:1.55rem}
+h1:target,h2:target{box-shadow:-5px 0 var(--gold);padding-left:.7rem}
+a{color:var(--teal);text-underline-offset:.18em;text-decoration-thickness:.06em}
+a:hover,a:focus-visible{color:#943812;background:#ffefd9}
+nav{font-size:.88rem;line-height:1.37;padding:1rem 0}
+nav::before{content:"Contents";font-size:.77rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em;color:#596a70}
+nav ul{list-style:none;padding:0}
+nav>ul>li>a{font-weight:680}
+nav ul ul{padding-left:.8rem;margin:.28rem 0 1rem;border-left:1px solid var(--rule)}
+nav li{margin:.32rem 0}
+nav a{text-decoration:none}
+li{margin-bottom:.65em}
+table{width:100%;margin:1.4rem 0 2rem;border-collapse:collapse;font-size:.9rem;line-height:1.43}
+th,td{padding:.68rem .7rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+th{background:#193f45;color:white;font-weight:630}
+tr:nth-child(even){background:#f0f5f2}
+code{font:.9em/1.4 Consolas,monospace;background:#edf2ee;border-radius:.15rem;padding:.06rem .18rem;overflow-wrap:anywhere}
+pre{padding:1rem;background:#edf2ee;max-width:100%;overflow:auto}
+pre code{padding:0}
+@media screen and (min-width:1140px){
+body{max-width:88rem;padding-left:22rem}
+nav{position:fixed;left:max(2rem,calc(50% - 42rem));top:1.2rem;width:17rem;
+max-height:94vh;overflow:auto;padding-right:.8rem;border-right:1px solid var(--rule)}
+}
+@media screen and (max-width:760px){
+table{display:block;overflow-x:auto}
+th,td{min-width:6rem;overflow-wrap:normal}
+td{min-width:8rem}
+body{font-size:.97rem}
+h1{font-size:1.8rem}
+}
+@media print{
+@page{margin:16mm}
+body{font-size:10pt;padding:0}
+nav{display:none}
+h1,h2,header{break-after:avoid}
+tr{break-inside:avoid}
+table{font-size:8.5pt}
+a,th{color:inherit}
+th{background:#edf2ee}
+pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">How the democracy study works</h1>
+<p class="subtitle">Author’s notebook · December 2026 · Four readers and conditional prediction</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#start-here" id="toc-start-here">Start here</a></li>
+<li><a href="#sample" id="toc-sample">What is in the sample?</a>
+<ul>
+<li><a href="#from-an-index-hit-to-an-observation" id="toc-from-an-index-hit-to-an-observation">From an index hit to an observation</a></li>
+<li><a href="#denominators-to-keep-separate" id="toc-denominators-to-keep-separate">Denominators to keep separate</a></li>
+<li><a href="#how-the-records-were-drawn" id="toc-how-the-records-were-drawn">How the records were drawn</a></li>
+</ul></li>
+<li><a href="#pages" id="toc-pages">From a volume to a sparse matrix</a></li>
+<li><a href="#models" id="toc-models">How each reader works</a>
+<ul>
+<li><a href="#elastic-net-logistic-regression-elastic" id="toc-elastic-net-logistic-regression-elastic">Elastic-net logistic regression · <code>elastic</code></a></li>
+<li><a href="#linear-support-vector-machine-svm" id="toc-linear-support-vector-machine-svm">Linear support vector machine · <code>svm</code></a></li>
+<li><a href="#multinomial-style-naïve-bayes-bayes" id="toc-multinomial-style-naïve-bayes-bayes">Multinomial-style naïve Bayes · <code>bayes</code></a></li>
+<li><a href="#gradient-boosted-trees-tree" id="toc-gradient-boosted-trees-tree">Gradient-boosted trees · <code>tree</code></a></li>
+</ul></li>
+<li><a href="#tuning" id="toc-tuning">Where tuning took place</a></li>
+<li><a href="#evidence" id="toc-evidence">How to read the evidence</a>
+<ul>
+<li><a href="#from-a-score-to-a-performance-number" id="toc-from-a-score-to-a-performance-number">From a score to a performance number</a></li>
+<li><a href="#numbers-to-retrieve" id="toc-numbers-to-retrieve">Numbers to retrieve</a></li>
+<li><a href="#what-one-tile-measures" id="toc-what-one-tile-measures">What one tile measures</a></li>
+<li><a href="#example" id="toc-example">Trace a 1940s fit</a></li>
+</ul></li>
+<li><a href="#conditional" id="toc-conditional">Conditional prediction</a>
+<ul>
+<li><a href="#what-is-held-fixed" id="toc-what-is-held-fixed">What is held fixed?</a></li>
+<li><a href="#how-the-arms-are-built" id="toc-how-the-arms-are-built">How the arms are built</a></li>
+<li><a href="#the-four-specifications" id="toc-the-four-specifications">The four specifications</a></li>
+<li><a href="#marx" id="toc-marx">Trace Marx in the 1970s</a></li>
+<li><a href="#across-cases-and-masks" id="toc-across-cases-and-masks">Across cases and masks</a></li>
+</ul></li>
+<li><a href="#draft" id="toc-draft">Questions from the earlier draft</a>
+<ul>
+<li><a href="#variety-turnover-and-clusters-are-different-measurements" id="toc-variety-turnover-and-clusters-are-different-measurements">Variety, turnover and clusters are different measurements</a></li>
+</ul></li>
+<li><a href="#files" id="toc-files">File map and reproducibility</a>
+<ul>
+<li><a href="#which-parts-use-targets" id="toc-which-parts-use-targets">Which parts use targets?</a></li>
+<li><a href="#following-an-output-back-to-its-inputs" id="toc-following-an-output-back-to-its-inputs">Following an output back to its inputs</a></li>
+<li><a href="#small-checks-in-r" id="toc-small-checks-in-r">Small checks in R</a></li>
+</ul></li>
+<li><a href="#website" id="toc-website">Editing the website</a></li>
+<li><a href="#expansion" id="toc-expansion">Expanding to related words</a>
+<ul>
+<li><a href="#evidence-from-the-incoming-worksets" id="toc-evidence-from-the-incoming-worksets">Evidence from the incoming worksets</a></li>
+<li><a href="#two-research-designs" id="toc-two-research-designs">Two research designs</a></li>
+<li><a href="#changes-needed-before-fitting" id="toc-changes-needed-before-fitting">Changes needed before fitting</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="start-here">Start here</h1>
+<p><strong>22 December 2026 update.</strong> <a href="../data/v5_20261221/index.html">Explore democracy, liberty and freedom</a> · <a href="../DEMOCRACY_V5.md">Compare samples and results</a> · <a href="../v5/README.md">Edit the expanded site</a>. The original democracy scores, word rankings and conditional results are preserved. The examples below refer to that original study.</p>
+<p><a href="../data/v4_20261221/index.html">Open the interactive study</a> · <a href="decades.csv">Decade spreadsheet</a> · <a href="#website">Website editing guide</a> · <a href="#expansion">Related worksets</a> · <a href="audit.R">Audit script</a></p>
+<p><strong>The question the code can answer</strong> — Given the other words on a page of a volume retrieved for <em>democracy</em>, how high would a reader rank that page as a likely place to find the noun? A page can discuss popular government without using this word. A positive could come from a title, quotation or index. Nothing in the label records meaning, endorsement, or speaker.</p>
+<p><strong>A useful reading order</strong> — Trace <a href="#example">one 1940s fit</a>, then <a href="#marx">one Marx comparison</a>. The first varies the reader on the same set of pages. The second varies where a single kind of reader learns its weights. Both give a way to investigate the “models as readers” idea in the draft. Keep the two sets of results separate.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Which question?</th>
+<th>Evidence to use</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which reader predicts best, and which words recur?</td>
+<td><a href="../DEMOCRACY_V4.md">v4 four readers</a>, 32 decades × 5 draws × 4 readers</td>
+<td>640 evaluations. Same v2 assessment books in each decade, already examined.</td>
+</tr>
+<tr>
+<td>Why these settings?</td>
+<td><a href="../DEMOCRACY_V3.md">v3 study 3A</a>, six decades, 1,200 new assessment volumes</td>
+<td>Tuning evidence. Only some settings changed per draw in v4.</td>
+</tr>
+<tr>
+<td>Does a context-specific fit help?</td>
+<td><a href="../v4/contexts.md">v4 conditional study</a>, following the v3 feasibility census</td>
+<td>59 cases × 4 elastic-net specifications × 2 masks = 472 evaluations. Different splits and features.</td>
+</tr>
+<tr>
+<td>How stable is the vocabulary?</td>
+<td><a href="../STABILITY.md">Stability</a> and <a href="../DEMOCRACY_V2.md">v2</a></td>
+<td>Earlier elastic net with a different penalty mixture. Includes disjoint controls and adjacent decades.</td>
+</tr>
+<tr>
+<td>Can distinct usages coexist within a decade?</td>
+<td><a href="../CONFIRMATION.md">Confirmation and clustering</a></td>
+<td>Earlier volume-level analysis. No cluster labels enter v4.</td>
+</tr>
+</tbody>
+</table>
+<p>Use the saved CSVs as the numerical record. The interactive site rounds values. These notes are organized as checks, definitions and examples for drafting. The existing manuscript and its generated figures follow an earlier design.</p>
+<h1 id="sample">What is in the sample?</h1>
+<h2 id="from-an-index-hit-to-an-observation">From an index hit to an observation</h2>
+<ol type="1">
+<li><strong>Retrieval.</strong> Frozen July 2026 English <em>democracy</em> workset, 32 windows from 1700–09 through 2010–19. A year in a table is the start of a decade. The archived query objects have volume IDs and matching page counts. Summing the raw democracy counts across the 32 slices gives 2,224,143 volume–decade rows. No ranking by hit count in the v2 draws, no new Bookworm query, no added terms. See the <a href="../config/features/democracy.yml">search definition</a> and <a href="../worksets/democracy.R">archived slice exporter</a>.</li>
+<li><strong>Catalogue.</strong> Join by <code>htid</code> to <code>hathi_full_20230101.txt.gz</code>. Keep <code>lang == &quot;eng&quot;</code>, <code>rights_date_used</code> in the query decade and a first four-digit year in the imprint no later than that date. Missing imprint years fail. See <a href="../_targets.R">ingest in _targets.R</a> and the <a href="../worksets/catalog.py">independent filter</a>. The dating rule can admit reprints. A date here need not be the date of composition or the first edition.</li>
+<li><strong>Sampling unit.</strong> An HTID identifies a digitized volume. An <code>ht_bib_key</code> can cover several volumes. Keep a bibliographic record together across roles and decades. Different keys can still cover related editions, authors or similar text. A record is an imperfect guard against textual overlap.</li>
+<li><strong>Observation.</strong> One page, identified internally by volume and sequence. Read body token counts with part-of-speech (POS) tags from the March 2020 HathiTrust Extracted Features cache. The models have no sentence order or word distances. Page scores give more influence to volumes that contribute more pages.</li>
+</ol>
+<h2 id="denominators-to-keep-separate">Denominators to keep separate</h2>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Level</th>
+<th style="text-align: right;">Count</th>
+<th>What is counted once</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalogue-eligible frame</td>
+<td style="text-align: right;">1,560,224 volumes</td>
+<td>889,402 distinct bibliographic keys. All have a key in this snapshot.</td>
+</tr>
+<tr>
+<td>Selected across all roles</td>
+<td style="text-align: right;">236,183 volumes</td>
+<td>221,093 keys. Count the union over five draws.</td>
+</tr>
+<tr>
+<td>Training union</td>
+<td style="text-align: right;">228,472 volumes</td>
+<td>213,382 keys. Multiple volumes can represent one key across draws.</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td style="text-align: right;">2,890 volumes selected</td>
+<td>1,005,964 scorable pages, including 16,121 positives.</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">4,821 volumes scored</td>
+<td>1,657,275 scorable pages, including 26,108 positives (1.575%).</td>
+</tr>
+<tr>
+<td>All selected volumes before negative sampling and feature filtering</td>
+<td style="text-align: right;">77,059,018 eligible pages</td>
+<td>1,488,442 positive pages. Includes all three roles.</td>
+</tr>
+<tr>
+<td>Rows written to main matrices</td>
+<td style="text-align: right;">8,264,907 pages</td>
+<td>Training after sampling, plus calibration and test after feature filtering.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What kind of “books”?</strong> I matched the selected HTIDs back to the catalogue. Of 236,183 volumes, 222,318 are coded <code>BK</code> (94.1%), 13,733 <code>SE</code> (serials, 5.8%) and 132 other (<code>MP</code> 42, <code>MU</code> 87, <code>VM</code> 3). The test set contains 4,566 BK and 255 SE. The full frame has 347,176 SE volumes (22.3%). Grouping and sampling by record changes the mix substantially. The design also gives different periods different sampling fractions. Avoid describing the draw as a uniform sample of English books or a census of political writing.</p>
+<p><strong>Two useful checks on composition.</strong> Compare <code>selected_SE / selected_vols</code> across decades in the <a href="decades.csv">ledger</a>. For a country comparison, decode the catalogue place fields first. The two most frequent raw place codes are <code>nyu</code> (56,730) and <code>enk</code> (46,041), with <code>xx</code> (18,380) also common. Publication place is not author nationality. The main models have no genre, place, serial or OCR-quality controls.</p>
+<h2 id="how-the-records-were-drawn">How the records were drawn</h2>
+<ul>
+<li><strong>Three inherited decades.</strong> 1860s, 1940s, 1990s. <a href="../confirm/draw.R">Confirmation</a> excluded pilot IDs and keys, took one random representative per key and assigned 200 test and 120 calibration volumes per period (seed 20261221). <a href="../stability/draw.R">Stability</a> kept those held-out sets, excluded all confirmation holdouts and pilot records from its training pool, assigned cross-period keys to the earliest eligible anchor and drew five sets of 3,000 (seed 20261222). V2 reserved all selected anchor keys before making other draws. Earlier confirmation training records could recur.</li>
+<li><strong>Other 29 decades.</strong> <a href="../v2/design.R">v2_design()</a> uses <a href="../config/runs/democracy_v2.yml">settings</a> with seed 20261224. Drop empty keys and reserved anchor keys. Allocate remaining cross-decade keys to their earliest eligible non-anchor period. For <code>n</code> available keys reserve <code>min(200, max(1, floor(n/5)))</code> for test and <code>min(120, max(1, floor(.12*n)))</code> for calibration. Randomly sample these keys without replacement, then one random volume per key.</li>
+<li><strong>Cap.</strong> Choose the largest of 10, 20, 40, 80, 150, 300, 500, 1,000, 1,500, 2,000, 3,000 that fits within 80% of the remaining keys. In each draw, shuffle candidate volumes, take the first per key, then sample the required number of those representatives without replacement. A further draw can repeat the key or volume. Unequal numbers of volumes per key do not give a key extra slots within a draw.</li>
+<li><strong>Bookkeeping.</strong> <code>exports/v2-20261220/design/draw-YEAR.tsv</code> lists distinct selected volumes and roles. <code>members-YEAR.tsv</code> gives training membership and order within repetitions 1–5. The saved lists define the sample more precisely than seeds alone. The training draws overlap. Neither five independent test sets nor five folds are implied.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Decades</th>
+<th style="text-align: right;">Training volumes selected per draw</th>
+<th>Calibration / test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1700s–1720s</td>
+<td style="text-align: right;">20</td>
+<td>7 / 11–13</td>
+</tr>
+<tr>
+<td>1730s–1740s</td>
+<td style="text-align: right;">40</td>
+<td>10–11 / 16–19</td>
+</tr>
+<tr>
+<td>1750s–1770s</td>
+<td style="text-align: right;">80</td>
+<td>20–31 / 34–52</td>
+</tr>
+<tr>
+<td>1780s, 1790s</td>
+<td style="text-align: right;">150, 300</td>
+<td>37 / 63 and 99 / 166</td>
+</tr>
+<tr>
+<td>1800s, 1810s, 1820s</td>
+<td style="text-align: right;">500, 500, 1,500</td>
+<td>120 / 200</td>
+</tr>
+<tr>
+<td>1830s–2010s</td>
+<td style="text-align: right;">3,000</td>
+<td>120 / 200</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Selected versus contributing.</strong> Across the 95 large draws, 2,969–2,995 volumes supplied rows per draw (median 2,987). Training pages range from 42,121 to 114,847. Holding the volume cap fixed still leaves variation in information available to a reader. The 1700s have just 23 positives among 4,827 test pages from 11 volumes. The 1720s have 19 among 6,060.</p>
+<p><strong>Why 3,000?</strong> <a href="../CONFIRMATION.md">Confirmation</a> tested size and negative sampling. <a href="../STABILITY.md">Stability</a> compared nested 2,000 and 3,000 sets with up to three negatives per positive across ten decades. Average precision rose from .2713 to .2761. Disjoint training draws gave more consistent positive weight distributions at 3,000. That supports the cap for word comparisons. It does not establish an optimal sample size.</p>
+<h1 id="pages">From a volume to a sparse matrix</h1>
+<p>Read <a href="../pilot/extract.py">pages(), features(), extract()</a> first. V2 calls them from <a href="../v2/extract.py">its shard wrapper</a>. V4 reuses the resulting matrices for the four readers.</p>
+<ol type="1">
+<li>Find the compressed JSON by HTID and check the internal identifier. The analysis uses cached files only. Keep pages with <code>calculatedLanguage == &quot;en&quot;</code> and <code>sentenceCount &gt;= 3</code>. Read <code>body.tokenPosCount</code>. The language and sentence tests apply to the page, while the token test uses the body.</li>
+<li>Label <strong>1</strong> if a token lowercases to exactly <code>democracy</code> with positive count under <code>NN</code>, <code>NNP</code> or <code>NNS</code>. Otherwise label <strong>0</strong>. Multiple hits still make one positive. <em>Democracy</em> tagged NNP qualifies. <em>Democracies</em>, <em>democratic</em> and <em>democrat</em> alone do not. Mis-tagging can change the label.</li>
+<li>Within <strong>each training volume</strong>, retain all positive candidates. Shuffle negatives with the HTID as Python random seed and take at most three per positive. A volume with two positives and 100 negatives supplies at most eight pages. With no positives, it supplies none. A repeated volume gets the same negatives. Calibration and test retain both classes at their observed proportions, subject to the feature check.</li>
+<li>Strip exact <code>democracy</code> under <strong>every</strong> POS. Require an alphabetic token of at least two characters and a positive count under a tag starting <code>NN</code>, <code>VB</code> or <code>JJ</code>. Lowercase both spelling and tag, sum counts per pair. For example, <code>state_nn</code> and <code>state_vb</code> remain separate. No stemming, lemmatisation, stop list or broad family removal here. A related form such as <code>democratic_jj</code> can carry predictive signal.</li>
+<li>Discard a page with no such features, after sampling and before building the vocabulary. There is no replacement draw. A surviving page can still become all zeros after vocabulary restriction. <code>tier == 0</code> means positive. Both negative tiers enter v4.</li>
+<li><a href="../pilot/matrix.py">matrix.py</a> writes row metadata (<code>.tsv</code>), feature names (<code>.vocab</code>) and interleaved column IDs and counts (<code>.bin</code>). <a href="../pilot/read.R">read_period()</a> reconstructs the sparse matrix and joins roles. <a href="../v2/fit.R">v2_load()</a> checks page IDs and shard counts. A shared storage dictionary across roles does not select the modelling features.</li>
+<li><a href="../v4/run.R">v4/run.R</a> takes one training draw. <a href="../R/pilot_validation.R">pilot_vocab()</a> sorts features with nonzero training counts by total token count, breaking ties by name in radix order. Keep up to 60,000 in preparation, then up to 30,000 in all four fits. Hold the columns and order fixed for calibration and test. Each draw and decade can have a different vocabulary.</li>
+</ol>
+<p><strong>Selection consequence.</strong> The comparison is between pages within a set of volumes retrieved for the word. A catalogue hit can fail the body, POS or page tests. The observed test prevalence is conditional on this retrieval and filtering. It cannot estimate the proportion of all English-language pages mentioning democracy.</p>
+<h1 id="models">How each reader works</h1>
+<p>Each reader gets the same training page IDs, labels and initial feature columns for a given decade and draw. Input weighting differs. A comparison of predictive performance therefore compares the <strong>whole recipe</strong>, including representation. The implementation is in <a href="../v4/linear.R">linear.R</a>, <a href="../v4/tree.R">tree.R</a> and <a href="../v2/model.R">v2/model.R</a>. The v2 YAML alone gives the wrong alpha and tree settings for v4.</p>
+<h2 id="elastic-net-logistic-regression-elastic">Elastic-net logistic regression · <code>elastic</code></h2>
+<ul>
+<li><strong>Input.</strong> Positive pointwise mutual information (PPMI). Let <code>c</code> be the count of a word–tag pair, <code>L</code> the sum of retained counts on the page and <code>p</code> its relative token frequency over the retained training matrix. For a nonzero count, use <code>max(0, log10((c/L)/p))</code>. Otherwise use zero. A term ten times as frequent on this page as in training gets 1, a term no more frequent than expected gets 0. Calibration and test pages use their own lengths and the training frequencies. See <a href="../R/dfm_functions.R">dfm_ppmi_worker()</a>.</li>
+<li><strong>Fit.</strong> A weighted sum plus an intercept gives log odds. The logistic function converts it to a probability on the training scale. Penalizing the absolute sizes of coefficients can set some to zero. Penalizing their squares shrinks and shares weight among correlated predictors. In <code>glmnet</code>, alpha .1 gives more emphasis to the squared penalty. Default predictor standardization applies in this main study.</li>
+<li><strong>Choice in each draw.</strong> Request 35 values of penalty strength lambda down to .04 times the path maximum. Choose the first highest calibration AP along the path. There is no ten-fold cross-validation. The chosen lambda is <code>step</code> in the score file.</li>
+<li><strong>Word map.</strong> Positive coefficients on the PPMI scale. A positive weight raises the fitted log odds with other transformed features held fixed. A raw extra token also changes page length and potentially the other PPMI values.</li>
+</ul>
+<h2 id="linear-support-vector-machine-svm">Linear support vector machine · <code>svm</code></h2>
+<ul>
+<li><strong>Input.</strong> The same PPMI, with each nonzero page vector divided by its Euclidean length. A page’s relative mix matters. A zero vector remains zero.</li>
+<li><strong>Fit.</strong> Learn a separating hyperplane. Penalize large weights and squared shortfalls from the desired separation margin. LiblineaR 2.50-2, type 1 (L2-regularized, squared-hinge SVM, dual solver), cost .1, bias feature 1, tolerance .01, no class weights. Cost sets the weight given to margin violations.</li>
+<li><strong>Score and map.</strong> The signed margin is the weighted sum plus bias, oriented toward the positive class. The code checks its sign against solver classifications on calibration pages. Larger means more evidence for the positive class. The map keeps positive components of the normal vector. A margin is in solver units and requires a separate probability mapping.</li>
+</ul>
+<h2 id="multinomial-style-naïve-bayes-bayes">Multinomial-style naïve Bayes · <code>bayes</code></h2>
+<ul>
+<li><strong>Input.</strong> Replace each positive count by <code>1 + ln(count)</code>, leaving zero alone. Repetition within a page has diminishing weight. This is a custom sparse implementation.</li>
+<li><strong>Fit.</strong> Sum transformed counts separately on positive and negative pages. Add .1 to every feature in each class. Divide by that class’s smoothed total, yielding two distributions <code>p+</code> and <code>p−</code> over the feature vocabulary. The smoothing prevents infinite evidence for a feature seen in just one class.</li>
+<li><strong>Score.</strong> Begin with the log odds of a positive in the <strong>sampled training pages</strong>. Add the transformed count times <code>ln(p+/p−)</code> for each feature. Treating features as independent evidence given class can count correlated words several times.</li>
+<li><strong>Word map.</strong> Use positive values of <code>p+ − p−</code>. This gives more prominence to features with substantial mass. A very rare feature could have a huge ratio and tiny difference. The private result saves the log ratios separately in <code>nb_log</code>. These distributions concern weighted tokens within a class. They are distinct from the chance of a positive page given a word.</li>
+</ul>
+<h2 id="gradient-boosted-trees-tree">Gradient-boosted trees · <code>tree</code></h2>
+<ul>
+<li><strong>Input.</strong> Sparse raw counts, passed to XGBoost 3.1.2.1. Unstored entries follow learned default branches. No PPMI or row normalization.</li>
+<li><strong>Fit.</strong> Each successive tree makes a small correction to the ensemble’s log odds. A split can be useful only in the presence of another feature. Binary logistic objective, histogram tree method, depth limit 7, learning rate .025, row subsampling .8, columns per tree .3, L2 penalty .5, minimum child weight 1. The last quantity is a minimum sum of curvature weights in a child.</li>
+<li><strong>Stopping.</strong> At most 600 rounds, patience 35 on validation <code>aucpr</code>. Use trees 1 through the first maximum, inclusive. The chosen round appears in <code>step</code>. Median 372 rounds, range 5–600. Eighteen of 160 fits selected the ceiling. There could still be scope to improve those fits. XGBoost’s internal PR-area stopping statistic and the reported AP use different calculations.</li>
+<li><strong>Word map.</strong> Relative gain from splits on the feature, restricted to the selected trees. <strong>Unsigned.</strong> A word that helps identify negatives can rank highly. The map alone cannot show that <em>more</em> of that word favours a positive.</li>
+</ul>
+<h1 id="tuning">Where tuning took place</h1>
+<p><strong>Study 3A</strong> used the 1860s, 1900s, 1920s, 1940s, 1970s and 1990s. It reused the v2 training draws and 120 calibration volumes per decade. <a href="../v3/reserve.R">reserve.R</a> excluded the keys in the pilot, confirmation and v2 draws, shuffled the remaining volume rows, retained one per key, then took 200 per decade (seed 20261227). This reserve had 8,418 positives in 404,476 scorable pages. It is separate from the v4 assessment sets. Unlike the main draw, first appearance in that shuffled reserve can favor keys with more volumes.</p>
+<p><strong>Two levels of search.</strong> <a href="../v3/run.R">run.R</a> prepares a small screen using the first 500 volumes of draw 1 and 10,000 features for each decade. <a href="../v3/select.R">select.R</a> averages calibration AP equally over six periods for the SVM and tree screens. Full comparisons use five 3,000-volume draws in each of the six periods. All choices below concern this workset. Transporting them to other periods or terms is an empirical choice.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reader</th>
+<th>What was tried</th>
+<th>What carried through to the 32-decade study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elastic net</td>
+<td>At full size choose lambda separately for each alpha in .1, .5, .9, then compare calibration AP. <a href="../data/v3_20261220/choices.csv">90 paths</a></td>
+<td>.1 won all 30 draws. Fix alpha .1 and reselect lambda per draw. The best alpha was the lower edge tested.</td>
+</tr>
+<tr>
+<td>SVM</td>
+<td>4 row-normalized representations (raw, binary, TF–IDF, PPMI) × 2 types (1 and 5) × 2 balancing rules (none or inverse class frequency) × 5 costs (.001, .01, .1, 1, 10). <a href="../data/v3_20261220/screenS.csv">80 settings per decade</a></td>
+<td>The best of each type used PPMI and cost .1. L1 used class balancing. L2 did better on the full reserve comparison and became the single SVM in v4. No new cost search.</td>
+</tr>
+<tr>
+<td>Bayes</td>
+<td>Raw, binary or log counts × smoothing .001, .01, .1, .5, 1 or 5 × 5k, 15k, 30k or 60k features × ordinary or L1-normalized class log weights (the code’s complement option). <a href="../data/v3_20261220/nb.csv">144 settings per full draw</a></td>
+<td>16 binary and 14 log winners, 28 with smoothing at most .1. V4 deliberately fixes log counts, .1 smoothing, 30k cap and ordinary weights. That precise combination won <strong>once</strong> in 30. It keeps a common recipe across time.</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td><a href="../data/v3_20261220/screenX.csv">30 combinations</a> including two fixed recipes and 28 seeded combinations. For screening, cap 120, patience 15. Compare selected models by calibration AP.</td>
+<td>Setting 5 ranked first. Full runs also tested extending the old recipe to 600 rounds and patience 35. Carry the selected alternative and longer path to v4. Reselect round per draw.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where to inspect the search.</strong> <a href="../v3/methods.R">tree_grid()</a> uses seed 3531. Its randomized rows combine depths 3/5/7/9, rates .025/.05/.1, row fractions .5/.8/1, column fractions .3/.6/1, penalties .5/2/10 and child weights 1/5/20. The original depth-6 recipe and a depth-4 alternative are additional fixed rows. See <a href="../v3/tree.R">tree paths</a>, <a href="../v3/linear.R">SVM transformations</a> and <a href="../v3/full.R">full comparisons</a>.</p>
+<p><strong>Evidence from the <a href="../data/v3_20261220/performance.csv">v3 reserve</a>, mean AP.</strong> Original trees .2623, longer path .2768, selected recipe .2827. The old 180-round, patience-15 result was reconstructed on the longer baseline path. Elastic net .2724 at alpha .5 and .2758 after selection. SVM L1 .2499, L2 .2607. Raw add-one Bayes .1765, per-draw selected Bayes .1893. The latter is a different procedure from the fixed v4 Bayes recipe.</p>
+<p><strong>Independence check.</strong> Calibration books governed the search, then the reserve helped evaluate and choose recipes. V4 returned to the previously studied v2 test sets for a matched historical comparison. Neither comparison establishes independent prospective validation of every final v4 decision.</p>
+<h1 id="evidence">How to read the evidence</h1>
+<h2 id="from-a-score-to-a-performance-number">From a score to a performance number</h2>
+<p><a href="../v3/methods.R">Evaluation wrapper</a> · <a href="../v2/model.R">v2_score()</a> · <a href="../R/pilot_validation.R">pilot_cutoff()</a> · <a href="../v4/report.R">aggregation</a></p>
+<ul>
+<li><strong>Ranking.</strong> Rank all test pages for that draw, high score first. At each distinct score include all ties. Average precision (AP) sums precision at each such cutoff times the increase in recall there. A score that ties every page gives AP equal to prevalence. ROC AUC measures positive–negative ordering, counting a tie as half. Both use the original scores. AP .270 is neither 27% correct nor the fraction of all pages containing the noun.</li>
+<li><strong>Decisions.</strong> Precision is the fraction of predicted positives correct. Recall is the fraction of actual positives found. F1 is their harmonic mean, <code>2TP / (number predicted positive + number actually positive)</code>. Pick the <strong>highest</strong> raw cutoff among ties for best calibration F1. Apply <code>score &gt;= cutoff</code> on test. Thresholds use reader-specific units.</li>
+<li><strong>Probability quality.</strong> Fit a separate logistic regression of the label on one calibration score with intercept and slope. Use raw SVM margin and Bayes log odds, or take the logit of elastic/tree probabilities clipped to [0.0000001, 0.9999999]. Apply to test scores for Brier error (mean squared probability error) and log loss (mean negative natural log of the probability assigned to truth, floored at 1e−15). Lower is better. This corrects for sampled training prevalence and score scale. All 640 mapping fits reported convergence. Calibration also helped choose models and thresholds.</li>
+<li><strong>Aggregation.</strong> Average five scores per reader and decade, then average decades equally for a summary. Never stack the page counts from those fits to calculate sample size. The AP min–max is variability over five overlapping training draws on fixed test books. It is not a confidence interval.</li>
+</ul>
+<h2 id="numbers-to-retrieve">Numbers to retrieve</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reader</th>
+<th style="text-align: right;">AP, 19 large decades</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">ROC AUC</th>
+<th style="text-align: right;">Log loss</th>
+<th style="text-align: right;">AP leads out of 19</th>
+<th style="text-align: right;">AP, all 32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XGBoost</td>
+<td style="text-align: right;">.2700</td>
+<td style="text-align: right;">.3232</td>
+<td style="text-align: right;">.8941</td>
+<td style="text-align: right;">.0699</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">.2375</td>
+</tr>
+<tr>
+<td>Linear SVM</td>
+<td style="text-align: right;">.2584</td>
+<td style="text-align: right;">.3189</td>
+<td style="text-align: right;">.8903</td>
+<td style="text-align: right;">.0707</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">.2516</td>
+</tr>
+<tr>
+<td>Elastic net</td>
+<td style="text-align: right;">.2578</td>
+<td style="text-align: right;">.3159</td>
+<td style="text-align: right;">.8972</td>
+<td style="text-align: right;">.0707</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">.2364</td>
+</tr>
+<tr>
+<td>Naïve Bayes</td>
+<td style="text-align: right;">.1598</td>
+<td style="text-align: right;">.2335</td>
+<td style="text-align: right;">.8445</td>
+<td style="text-align: right;">.0806</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">.1803</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The F1, ROC AUC, loss and win counts above refer to <strong>1830s–2010s</strong>. These 19 periods include 23,093 positives on 1,228,618 test pages. Equal weighting over 32 gives the small early periods considerable influence and changes the AP leader. Report the choice of weighting alongside any claim about the best reader.</li>
+<li>Always predicting absence would give 98.42% accuracy over all test pages. The overall pooled positive fraction is 1.575%. A decade-specific benchmark is better for reading the plot. Prevalence ranges from .314% in the 1720s to 4.047% in the 2000s. Even if reader quality were stable, changing prevalence could move AP.</li>
+<li>Start with matched differences by decade. Inspect the spread of the five paired per-draw differences in <a href="../data/v4_20261221/scores.csv">scores.csv</a>, particularly when means are close. Treat these as descriptive. The website has no paired test-book intervals for the four readers.</li>
+</ul>
+<h2 id="what-one-tile-measures">What one tile measures</h2>
+<ol type="1">
+<li>For a reader and draw, keep positive feature weights (all split gain for trees). Drop negative components <strong>before</strong> combining POS variants. In the combined view, a +.6 noun and a −.3 verb add .6 to the spelling. Noun, verb and adjective views do the same operation within their own tag family.</li>
+<li>Divide by all retained mass in that view. Rank spellings descending, break ties lexically, keep up to 50. A POS-specific ranking is recomputed, so a verb outside the combined top 50 can lead the verbs. See <a href="../data/v4_20261221/rankings.csv">rankings.csv</a>.</li>
+<li>Across draws, <code>draws</code> counts listings, <code>median_rank</code> uses listed appearances only and <code>mass</code> sums the listed shares divided by <strong>five</strong>. An unlisted draw contributes zero to displayed share. Order by recurrence, lower median rank, larger mean share, then spelling. See <a href="../data/v4_20261221/support.csv">support.csv</a>.</li>
+<li>An empty tile means no top-50 appearance. Possibilities include a feature outside the vocabulary, a negative or zero weight, or rank 51. A blank cannot establish absence in the corpus. Weight shares from different readers have different denominators and meanings.</li>
+</ol>
+<h2 id="example">Trace a 1940s fit</h2>
+<ul>
+<li><strong>Identify the run.</strong> Year 1940, draw 1, reader <code>elastic</code>. From 77,381 frame volumes, 13,227 distinct training volumes were selected across draws. The first draw selected 3,000 and 2,987 supplied 102,376 training rows, 26,429 positive. Calibration had 1,134 positives in 36,184 pages. Locate these inputs in <a href="../data/v2_20261220/metrics.csv">v2 metrics</a> using <code>primary &amp; !mask &amp; engine == &quot;elastic&quot; &amp; year == 1940 &amp; rep == 1</code>. Use v4 for the new fit’s scores.</li>
+<li><strong>Selection and test.</strong> Lambda .04681, calibration AP .32405, F1 threshold .38967. The 200 test volumes supplied 54,521 pages, 1,709 positives (3.13%). AP .31742, precision .34002, recall .40667, F1 .37037. The <a href="../data/v4_20261221/performance.csv">website point</a> averages all five AP values, giving .32230.</li>
+<li><strong>Follow liberty.</strong> Select 1940s, Elastic net, All types. Its ranks in order are 24, 19, 29, 19, 39. The tile shows 5/5, median rank 24 and mean share .815% before display rounding. In the 1980s the same spelling appears in 0/5 elastic, 2/5 SVM, 1/5 Bayes and 5/5 tree lists. <em>Freedom</em> appears 5/5 for all four then. Check whether splits exploit absence, genre or proper names before giving these differences a semantic interpretation.</li>
+</ul>
+<h1 id="conditional">Conditional prediction</h1>
+<h2 id="what-is-held-fixed">What is held fixed?</h2>
+<p>For a term such as <em>Marx</em>, every reader in this comparison is evaluated <strong>only on unseen pages containing Marx</strong>. The outcome remains the noun <em>democracy</em>. The experiment varies the training context and the allowed coefficients. A page with Marx and no democracy is a negative here. This is a different question from predicting Marx or comparing ideological groups.</p>
+<ul>
+<li>The <a href="../v3/pages.py">v3 feasibility census</a> looked for <a href="../v3/terms.csv">30 terms</a> on all eligible pages of the six v2 decades, including negatives previously discarded. Its 77,708 volumes include the original calibration and test sets. <a href="../data/v3_20261220/feasibility.csv">Feasibility results</a> led to a new partition.</li>
+<li><a href="../v4/design.R">v4/design.R</a> keeps only the <strong>union of v2 training volumes</strong> in those decades. This leaves 75,788 volumes from 72,764 keys, 23,183,991 eligible pages and 506,161 noun-positive pages. Neither the v2 holdouts nor the v3 reserve enter. This is one repartition of the union, without the five repetitions of the main study.</li>
+<li>The ten terms actually fitted are <strong>Marx, Aristotle, Tocqueville, liberty, freedom, equality, class, socialism, education and church</strong>. Exact case-insensitive body token presence, any POS. A mention of <em>Marxist</em> alone does not qualify. Terms can overlap on a page. These are exploratory choices from the census.</li>
+<li>Assign entire records within a decade, seed <code>437 + year</code>. Floor one fifth each to calibration and test, remaining records to training. Across the six decades this gives 43,662 / 14,551 / 14,551 keys and 45,493 / 15,143 / 15,152 volumes, respectively. Reuse the allocation for all ten terms.</li>
+<li>In <a href="../data/v4_20261221/design.csv">design.csv</a>, role 1 is training, 2 calibration and 3 test. Each row partitions the same underlying role’s pages into <strong>A</strong> both, <strong>B</strong> context alone, <strong>C</strong> democracy alone and <strong>D</strong> neither. For totals, choose one term before adding A+B+C+D. A record can contribute to multiple cells.</li>
+<li>Require <strong>each</strong> cell to contain at least 100 pages from 50 keys in training and 20 pages from 10 keys in <strong>each</strong> held-out role. Up to 100 allocations were allowed. Split 1 worked for all 59 supported cases. Only two records had joint pages for Marx in the 1860s. No model was fitted there. The thresholds screen feasibility and do not guarantee statistical power.</li>
+</ul>
+<h2 id="how-the-arms-are-built">How the arms are built</h2>
+<p><a href="../v4/context.py">context.py</a> reopens the EF files. For each year it reads 32 shards and packs ten context pools plus a background pool. A bit per context marks all the terms present on the page. <a href="../v4/conditional.R">conditional.R</a> uses these flags to sample and fit.</p>
+<ol type="1">
+<li><strong>Context present.</strong> Keep all training A pages. To reduce storage, randomly retain B pages with probability <code>min(1, 4A/max(1,B))</code>, then sample without replacement up to 3A of the retained negatives. Here the cap is across the context arm, unlike the per-volume rule in the main study.</li>
+<li><strong>Context absent.</strong> Start with all training positives and a random 8% of training negatives. Exclude pages containing the chosen term. Sample C and D without replacement to match the <strong>numbers of positives and negatives</strong> in the first arm. The two arms may share books. There is no matching by author, book, genre or page length. Each pooled model sees twice the rows of either single arm.</li>
+<li><strong>Features.</strong> Presence/absence of alphabetic noun, verb and adjective spellings, length at least two, lowercase, POS variants combined. Drop exact democracy at extraction. Order by pooled training page frequency, take the first 10,000 spellings, then exclude the condition, terms on fewer than five pages and, in the masked pass, everything starting <code>democra</code>. No backfilling. A featureless page still gets an intercept score. The vocabulary sees both arms even for a single-arm fit.</li>
+<li><strong>Reproducibility.</strong> Python uses <code>&quot;v4-&quot; + HTID</code>. R uses <code>317100 + index</code> with a zero-based term index times six plus the zero-based decade index. Both masks reuse the extracted pools and seeds. Masking changes the predictors only. It leaves the outcome, eligibility and sample fixed. Related forms of the condition such as <em>Marxist</em> may remain.</li>
+</ol>
+<h2 id="the-four-specifications">The four specifications</h2>
+<p>All four use binomial elastic net with alpha .1, binary inputs, <code>standardize = FALSE</code>, up to 28 lambdas down to .025 times the maximum. Each fit selects the first best AP on the <strong>same context-present calibration pages</strong>, even the fit trained on context-absent pages. Rank by raw linear score on all A+B test pages.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID in output</th>
+<th>Training</th>
+<th>What to compare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>absent</code></td>
+<td>C and sampled D</td>
+<td>Can weights learned away from this context travel to it? The tuning stage still sees context pages.</td>
+</tr>
+<tr>
+<td><code>separate</code></td>
+<td>A and sampled B</td>
+<td>What if this reader learns only from pages like the test pages?</td>
+</tr>
+<tr>
+<td><code>pooled</code></td>
+<td>Both arms with shared slopes and an unpenalized context flag</td>
+<td>Reference for every delta. The flag permits a shift of intercept, constant across the test pages.</td>
+</tr>
+<tr>
+<td><code>interaction</code></td>
+<td>Pooled plus word × flag terms with penalty factor 2 relative to 1 on shared slopes</td>
+<td>Can selective changes improve ranking? For context pages the effective slope is the shared slope plus the adjustment within this fit.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretation of the four word lists.</strong> “With” and “Without” show the positive weights of the separate and absent fits. “Stronger” and “Weaker” give the signed adjustments from <em>one interaction model</em>. They are neither a subtraction of independently fitted coefficients nor a test of their significance. A positive adjustment could make a negative slope less negative. The exported <code>interaction</code> list reports effective slopes, <code>change</code> positive adjustments and <code>decrease</code> negative adjustments. Up to 30 per list are saved. The site displays 12.</p>
+<h2 id="marx">Trace Marx in the 1970s</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>Role before thinning</th>
+<th style="text-align: right;">A both</th>
+<th style="text-align: right;">B Marx only</th>
+<th style="text-align: right;">C democracy only</th>
+<th style="text-align: right;">D neither</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td style="text-align: right;">1,687</td>
+<td style="text-align: right;">19,981</td>
+<td style="text-align: right;">54,635</td>
+<td style="text-align: right;">2,356,278</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td style="text-align: right;">680</td>
+<td style="text-align: right;">5,842</td>
+<td style="text-align: right;">18,876</td>
+<td style="text-align: right;">772,868</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">613</td>
+<td style="text-align: right;">7,384</td>
+<td style="text-align: right;">18,783</td>
+<td style="text-align: right;">778,725</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each training arm ends up with 1,687 positives and 5,061 negatives. Calibration ranks 6,522 Marx pages. Test ranks 7,997 pages from 904 records, with 613 positive pages from 226 records. <code>train_records</code> in the scores counts the context-present training arm, repeated across methods.</li>
+<li>In <a href="../data/v4_20261221/conditional.csv">conditional.csv</a>, AP is .25546 absent, .27897 shared, .27953 interaction and .29470 separate. Separate minus shared is +.01573, about 1.57 AP percentage points. Interval +.00201 to +.02447. Interaction minus shared is +.00056 with interval −.00038 to +.00139.</li>
+<li>In <a href="../data/v4_20261221/masked.csv">masked.csv</a>, the vocabulary falls from 9,999 to 9,994 columns. Separate AP .27106, shared .25339, difference +.01766. A larger <em>difference</em> can coexist with worse <em>absolute</em> ranking. The strongest positive <a href="../data/v4_20261221/masked_words.csv">masked adjustments</a> are <em>dictatorship</em> (+.05537) and <em>socialism</em> (+.04822) in log-odds units. They do not quantify the change in AP.</li>
+</ul>
+<h2 id="across-cases-and-masks">Across cases and masks</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Exact AP</th>
+<th style="text-align: right;">Mean change from shared</th>
+<th style="text-align: right;">Family-masked AP</th>
+<th style="text-align: right;">Mean change from shared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared</td>
+<td style="text-align: right;">.36985</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">.34419</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Separate</td>
+<td style="text-align: right;">.38897</td>
+<td style="text-align: right;">+.01913</td>
+<td style="text-align: right;">.36696</td>
+<td style="text-align: right;">+.02277</td>
+</tr>
+<tr>
+<td>Interaction</td>
+<td style="text-align: right;">.37228</td>
+<td style="text-align: right;">+.00243</td>
+<td style="text-align: right;">.34632</td>
+<td style="text-align: right;">+.00212</td>
+</tr>
+<tr>
+<td>Absent</td>
+<td style="text-align: right;">.30562</td>
+<td style="text-align: right;">−.06423</td>
+<td style="text-align: right;">.27586</td>
+<td style="text-align: right;">−.06834</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Give each supported term–decade one vote. Marx has five, other terms six. Separate wins over shared in 56/59 with either mask. Interactions win 56/59 with exact removal and 47/59 with family removal. Count wins separately from effect sizes. Separate training can hurt, for example Aristotle in the 1860s.</li>
+<li>For each case, sample the test bibliographic keys with replacement 250 times. All pages from a key share its bootstrap multiplicity and all four models share those draws. Recalculate AP including score ties. Subtract shared AP <strong>within</strong> each resample. <code>lo</code> and <code>hi</code> are the 2.5th and 97.5th percentiles of that difference. There is no retraining. Of the 59 exact separate-model intervals, 34 are wholly positive and one wholly negative.</li>
+<li>Variability from estimation, term selection, partition choice and multiple comparisons is outside these intervals. Cases share pages and records. The two sets of intervals do not test the difference <em>between</em> masks. High AP for a name may reflect bibliographies or repeated titles. Compare within the same case, not directly to the four-reader scores.</li>
+</ul>
+<h1 id="draft">Questions from the earlier draft</h1>
+<p>Use the line references as search hints in <a href="../Paper/The_Vector_Space_of_Democracy.qmd">The Vector Space of Democracy</a>. No text, inline calculation or figure in that document was updated here.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Draft landmark</th>
+<th>What needs checking against the current analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Around 57–61, four interpretations and the page</td>
+<td>The page remains the observation. Record separation is now explicit. The trees supply unsigned importance.</td>
+</tr>
+<tr>
+<td>Around 195, imbalance and balanced samples</td>
+<td>V4 uses within-volume training subsampling, generally up to 3 negatives per positive. Held-out class proportions are observed. The old sample-size calculations read different objects.</td>
+</tr>
+<tr>
+<td>Around 225, Bayes package and posterior</td>
+<td>Cite the implementation actually used. V4 computes smoothed log-count distributions directly, distinguishes scoring from word display and uses a fitted probability correction.</td>
+</tr>
+<tr>
+<td>Around 255, Marxist authors and fiction</td>
+<td>Those corpus restrictions belong to a different experiment. A Marx token on a page does not classify its volume or author as Marxist.</td>
+</tr>
+<tr>
+<td>Around 270, defaults, ten folds, PPMI trees, decline after 1830</td>
+<td>Replace the underlying evidence before drawing on those claims. V4 has calibration-based selection, count trees, AP and a change in training cap at 1830. A trend in predictive performance is not a direct measure of variety.</td>
+</tr>
+<tr>
+<td>Around 332–334 and downstream plots</td>
+<td>Earlier normalization and model averaging need a specific justification. The v4 display retains only top lists and uses different importance definitions. Keep each reader’s results identifiable.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="variety-turnover-and-clusters-are-different-measurements">Variety, turnover and clusters are different measurements</h2>
+<ul>
+<li><strong>Concentration within a period.</strong> <a href="../R/coefficient_stability.R">coefficient_entropy()</a> computes Shannon entropy in bits, <code>−sum(p log2 p)</code> over a full normalized positive weight distribution. <code>2^H</code> is the effective number of equally weighted words. Look in <a href="../data/v2_20261220/metrics.csv">v2 metrics</a> for <code>entropy_bits</code>, specifying engine, primary cap and mask. More evenly spread weights can reflect weaker regularization or larger vocabularies. This does not count historical senses.</li>
+<li><strong>Turnover across periods.</strong> Jensen–Shannon divergence equals entropy of the mean distribution minus mean entropy. Align the full union of spellings including zeros. <a href="../data/v2_20261220/adjacent.csv">V2 adjacent comparisons</a> matched caps and averaged 25 cross-decade draw pairs. For the 16 transitions from 1850s→1860s onward with <a href="../v2/control.R">disjoint controls</a>, exact-removal mean between-decade divergence was .446 bits versus .389 within. The within reference averages the two endpoints, each with five disjoint pairs. A vocabulary can turn over completely with unchanged entropy.</li>
+<li><strong>Coexisting patterns among volumes.</strong> <a href="../confirm/groups.R">Confirmation</a> contrasted positive and comparison page vocabulary within volumes, filtered the democracy family, combined spellings, applied inverse volume frequency and normalization, then used 25 singular vectors and per-decade k-means (3–7 groups). <a href="../confirm/cluster.R">Stability analysis</a> repeated fits on 12 subsamples of 80%, compared assignments to held-out volumes and measured adjusted Rand agreement. At five groups with publication terms filtered, the median across decades was .432. <a href="../data/confirm_20261220/groups.csv">1860s profiles</a> distinguish classical and electoral vocabulary. Mixed volumes and unstable boundaries limit claims about discrete senses.</li>
+<li><strong>Family sensitivity.</strong> In <a href="../DEMOCRACY_V2.md">v2</a> with alpha .5, the 19-period elastic-net mean AP fell from about .256 to .232 after masking <code>democra*</code>. That result supports prediction from vocabulary beyond the obvious relatives. V4’s main four-reader site uses exact removal only. The family toggle belongs to the conditional tab. V2 filters before the vocabulary cap, v4 conditional after it.</li>
+</ul>
+<p><strong>Still open for the paper.</strong> To examine whether later usage is more varied, compare periods at matched information levels, repeat within BK and SE and comparable places or genres, and check sensitivity to rare spellings, bibliographies, weight sparsity and overlapping editions. Use full per-draw weights for entropy and divergence. The site’s truncated lists cannot recover them. Check page examples where access permits before assigning historical labels to clusters. These are proposed checks.</p>
+<h1 id="files">File map and reproducibility</h1>
+<h2 id="which-parts-use-targets">Which parts use targets?</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Where to look</th>
+<th>How it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Earlier production graph and manuscript</td>
+<td><a href="../_targets.R">_targets.R</a>, <a href="../object_parameters.R">object_parameters.R</a>, <a href="../config/README.md">config</a>, <a href="../HPC.md">HPC runbook</a></td>
+<td>Configured targets graph with local or Slurm workers. The old manuscript and Appendix read earlier products. A default run will not recreate the current site.</td>
+</tr>
+<tr>
+<td>V2 design</td>
+<td><a href="../v2/local.R">local.R</a>, <a href="../v2/prepare.R">prepare.R</a>, <a href="../v2/design.R">design.R</a></td>
+<td>Separate local targets store for archived inputs and TSVs.</td>
+</tr>
+<tr>
+<td>V2 extraction, fits, reporting</td>
+<td><a href="../slurm/v2.sh">Slurm wrapper</a>, <a href="../v2/pipeline.R">pipeline.R</a>, <a href="../v2/publish.R">publish.R</a></td>
+<td>Python stages files. <code>TARGET_RUN=democracy_v2</code> switches the project entry point to an opt-in graph for fits and controls with isolated stores. A separate local graph publishes v2. <a href="../v2/README.md">Runbook</a>.</td>
+</tr>
+<tr>
+<td>V3 tuning and feasibility</td>
+<td><a href="../v3/README.md">scripts</a>, <a href="../v3/census.R">census.R</a>, <a href="../v3/report.R">report.R</a></td>
+<td>Standalone scripts on frozen v2 inputs.</td>
+</tr>
+<tr>
+<td>V4 four readers</td>
+<td><a href="../v4/schedule.R">schedule.R</a>, <a href="../v4/job.sh">job.sh</a>, <a href="../v4/run.R">run.R</a>, <a href="../cluster_resources.R">resources</a></td>
+<td>Standalone Slurm arrays. Prepare by decade, then paired tree and linear fits. <code>frozen</code> links to v2, <code>prior</code> to v3, <code>lib-candidate</code> to the isolated LiblineaR installation.</td>
+</tr>
+<tr>
+<td>V4 conditional</td>
+<td><a href="../v4/design.R">design.R</a>, <a href="../v4/context.py">context.py</a>, <a href="../v4/conditional.R">conditional.R</a></td>
+<td>Separate extraction, packing, exact fit and masked fit stages. <code>V4_MASK=1</code> selects the second pass.</td>
+</tr>
+<tr>
+<td>V4 tables, accounts and site</td>
+<td><a href="../v4/report.R">report.R</a>, <a href="../v4/accounting.R">accounting.R</a>, <a href="../v4/view.R">view.R</a></td>
+<td>Ordinary local scripts. No live HTRC access or targets store needed for the site. <a href="../v4/README.md">Runbook</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>If moved into targets later.</strong> Start at the boundary between saved fits and published tables. Declare input files and the template, CSS and JavaScript as dependencies. Add checks before producing HTML. Next, branch by target term and decade with shared extraction and per-draw models. Branch separately for context and mask. Keep private files outside the publication tree and avoid simultaneous writers in one store. Let one scheduler own each fit. Preserve the archived v4 data as regression checks. This is a possible design only.</p>
+<h2 id="following-an-output-back-to-its-inputs">Following an output back to its inputs</h2>
+<ul>
+<li>V4 private archives live under <code>exports/v4-20261221</code>. For a main reader, compute the zero-based file index <code>5 * ((year - 1700) / 10) + draw - 1</code>. For 1940 draw 1, look in <code>results/linear-120.rds</code> or <code>results/tree-120.rds</code>. The former contains metrics, three sets of map weights, Bayes log ratios and input counts. The latter holds metrics, gain and validation history. They are summaries, insufficient to reconstruct arbitrary page predictions or retrain without the inputs.</li>
+<li>Conditional files are <code>results/context-YEAR-TERM.rds</code> and <code>results/masked-YEAR-TERM.rds</code>. Use <a href="../data/v4_20261221/design.csv">design.csv</a> for candidate counts and <a href="../data/v4_20261221/conditional.csv">conditional.csv</a> or <a href="../data/v4_20261221/masked.csv">masked.csv</a> for realized arm sizes and AP. Use <a href="../data/v4_20261221/context_words.csv">context_words.csv</a> or <a href="../data/v4_20261221/masked_words.csv">masked_words.csv</a> for signed coefficients.</li>
+<li>The <a href="decades.csv">decade ledger</a> joins the frame, volume assignments, <a href="../data/v2_20261220/coverage.csv">coverage</a>, primary v2 inputs and v4 scores. <code>frame_keys_in_decade</code> counts keys before assignment. Some occur in multiple decades, so do not sum that column for a global count. <code>train_union_*</code> deduplicates across draws. <code>*_min</code> and <code>*_max</code> are per-decade extrema across draws. <code>test_prevalence</code> is a fraction. <code>ap_*</code> are five-draw means.</li>
+<li><a href="audit.R">audit.R</a> regenerates both notebook CSVs from the private archived metadata and lists plus public aggregates. Run <code>Rscript --vanilla notes/audit.R</code> from the project root with the archived inputs present. It checks the recorded splits, roles, count consistency and score summaries. It does not re-extract pages or refit models. The author’s notebook is a dated snapshot. Review embedded numbers if inputs change.</li>
+<li>For reproducibility, preserve the private membership files, context split, raw and eligible lists, EF release information, image, package versions, scripts, result files and checksums. Rāpoi scratch is temporary. The <a href="../v2/README.md">v2 environment record</a> reports glmnet 4.1-10 and yardstick 1.3.2. V4 explicitly checks XGBoost 3.1.2.1 and LiblineaR 2.50-2. Main fit seed <code>100 * year + draw + 731</code>. Use the archived environment when exact floating-point replication matters.</li>
+<li><a href="../data/v4_20261221/accounting.csv">V4 Slurm accounting</a> covers 381 array elements including the conditional work, 23.82 CPU-hours used of 27.97 allocated (85.2%). Sum CPU time and divide by summed elapsed time × allocated CPUs, excluding job steps. Preparation 53.3%, tree fitting 88.3%. Two workers per job, single-thread math libraries. Earlier experiments, building the original matrices and the ongoing workset collection are outside this denominator. It gives no memory guarantee for older DFM workers.</li>
+</ul>
+<h2 id="small-checks-in-r">Small checks in R</h2>
+<p>These use CSVs alone. Run from the project root. The conditional change summary gives each supported case equal weight.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>folder <span class="ot">&lt;-</span> <span class="st">&quot;data/v4_20261221&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>get_csv <span class="ot">&lt;-</span> <span class="cf">function</span>(name) <span class="fu">read.csv</span>(<span class="fu">file.path</span>(folder, <span class="fu">paste0</span>(name, <span class="st">&quot;.csv&quot;</span>)),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">fileEncoding =</span> <span class="st">&quot;UTF-8&quot;</span>, <span class="at">na.strings =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">get_csv</span>(<span class="st">&quot;performance&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(ap, f1, roc, loss) <span class="sc">~</span> tag, <span class="fu">subset</span>(p, cap <span class="sc">==</span> <span class="dv">3000</span>), mean)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">unique</span>(p[<span class="fu">c</span>(<span class="st">&quot;year&quot;</span>, <span class="st">&quot;hits&quot;</span>)])<span class="sc">$</span>hits)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">get_csv</span>(<span class="st">&quot;scores&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(s, year <span class="sc">==</span> <span class="dv">1940</span> <span class="sc">&amp;</span> draw <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">get_csv</span>(<span class="st">&quot;rankings&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(r, year <span class="sc">==</span> <span class="dv">1940</span> <span class="sc">&amp;</span> tag <span class="sc">==</span> <span class="st">&quot;elastic&quot;</span> <span class="sc">&amp;</span> pos <span class="sc">==</span> <span class="st">&quot;all&quot;</span> <span class="sc">&amp;</span> word <span class="sc">==</span> <span class="st">&quot;liberty&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">get_csv</span>(<span class="st">&quot;conditional&quot;</span>), method <span class="sc">==</span> <span class="st">&quot;separate&quot;</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cases =</span> <span class="fu">nrow</span>(x), <span class="at">wins =</span> <span class="fu">sum</span>(x<span class="sc">$</span>delta <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">above =</span> <span class="fu">sum</span>(x<span class="sc">$</span>lo <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_difference =</span> <span class="fu">mean</span>(x<span class="sc">$</span>delta))</span></code></pre></div>
+<h1 id="website">Editing the website</h1>
+<p>The <a href="../data/v4_20261221/index.html">current page</a> is one offline HTML file. It embeds six tables’ worth of aggregate data, CSS and JavaScript. The generated file is covered by the repository’s HTML ignore rule. Keep edits in the source files so a rebuild preserves them.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>I want to change…</th>
+<th>Edit here</th>
+<th>Watch for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heading, explanatory copy, tabs, labels, Methods</td>
+<td><a href="../v4/page.html.in">page.html.in</a></td>
+<td>Keep element IDs and the three standalone placeholder lines. Some text changes when the tab or reader changes.</td>
+</tr>
+<tr>
+<td>Colours, typography, spacing, mobile width</td>
+<td><a href="../v4/site.css">site.css</a></td>
+<td>CSS variables at top. Reader colours also appear in <code>palette</code> in JS. Both desktop and mobile use a 32-column grid.</td>
+</tr>
+<tr>
+<td>Initial selections</td>
+<td><a href="../v4/site.js">site.js</a>, near the top</td>
+<td><code>options</code> selects 1940 and elastic, 1970 and Marx. <code>pins</code> starts with liberty and freedom, <code>limit</code> with 18 additional rows. The template controls first metric, POS, row mode, colour and mask.</td>
+</tr>
+<tr>
+<td>Performance plot</td>
+<td><code>chart()</code> in site.js</td>
+<td>Draws an SVG, one point per decade mean. Fixed coordinates assume 32 periods and shade 13. The year buttons move by ten. The displayed sample uses <code>test_n</code> and the selected cap.</td>
+</tr>
+<tr>
+<td>Word lists, search, shading and download</td>
+<td><code>lookup()</code>, <code>buildIndex()</code>, <code>heat()</code> and <code>download.onclick</code> in site.js</td>
+<td>Search covers the union of retained lists for that reader and POS. Share colours use square-root scaling relative to the largest displayed share. Changing visible rows can change the colour scale. The download covers visible rows and pinned words across all years.</td>
+</tr>
+<tr>
+<td>Historical peaks</td>
+<td><code>buildIndex()</code> and <code>heat()</code></td>
+<td>Start with recurrent words, select a subset, then order those by peak mean share. Earliest wins equal peaks. This is not a search for the biggest change.</td>
+</tr>
+<tr>
+<td>Conditional tables and labels</td>
+<td><code>contexts()</code> and <code>conditions</code> in site.js</td>
+<td>Looks up scores by term, period, mask and method. The insufficient-data message currently assumes 1860s Marx.</td>
+</tr>
+<tr>
+<td>What the browser receives</td>
+<td><a href="../v4/view.R">view.R</a></td>
+<td>It builds a JSON payload and substitutes <code>__DATA__</code>, <code>__STYLE__</code>, <code>__SCRIPT__</code>. Changing a column here often needs a matching JS edit.</td>
+</tr>
+<tr>
+<td>How scores or lists are aggregated</td>
+<td><a href="../v4/report.R">report.R</a></td>
+<td><code>read_main</code> validates inputs, <code>ranked</code> sets the 50-word rule, <code>publish_models</code> aggregates and <code>publish_context</code> exports conditional results. These changes need the private saved outputs.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Data structure.</strong> <code>db.models</code> is <a href="../data/v4_20261221/performance.csv">performance.csv</a>. <code>db.words[&quot;1940 elastic all&quot;]</code> packs <a href="../data/v4_20261221/support.csv">support.csv</a> into parallel arrays of spellings, draws, median ranks and shares. <code>db.context</code> joins the two conditional score tables with <code>mask</code> equal to <code>exact</code> or <code>family</code>. <code>db.terms[&quot;family 1970 marx change&quot;]</code> holds parallel spelling and weight arrays. The raw page data, book lists, per-draw scores and full feature weights are outside the HTML.</p>
+<p><strong>Smallest edit cycle</strong>, from the project root in PowerShell with project R packages and Node available. Only the first command rewrites the site.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Rscript v4<span class="op">/</span>view<span class="op">.</span><span class="fu">R</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Rscript v4<span class="op">/</span>check<span class="op">.</span><span class="fu">R</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>node v4<span class="op">/</span>check<span class="op">.</span><span class="fu">js</span></span></code></pre></div>
+<p>Open the regenerated file locally. Try <code>#view-atlas</code>, <code>#view-contexts</code> and <code>#view-notes</code>. Check narrow screens, pinned words, keyboard focus, the 1940s example, the missing Marx case and the CSV download. <a href="../v4/check.R">check.R</a> checks tables and packaging. <a href="../v4/check.js">check.js</a> exercises the distributed script with a simulated document. Neither inspects browser layout. If changing aggregation, run <code>Rscript v4/report.R main context masked</code> <strong>before</strong> rebuilding. There is no reason to run the full manuscript or submit jobs for a design edit.</p>
+<h1 id="expansion">Expanding to related words</h1>
+<p>The first design below is now implemented for liberty and freedom. See <a href="../DEMOCRACY_V5.md">the new study</a> for the verified exports and sample overlaps. The planning notes and 13-term checkpoint below describe the earlier state of the project.</p>
+<p><strong>Yes.</strong> The same four-reader design can be used for other outcomes. The website currently has a single target, <em>democracy</em>. Typing <em>liberty</em> into “Follow a word” looks up its importance for predicting democracy. Selecting it as a condition restricts the test pages. Neither operation trains a classifier to predict liberty.</p>
+<h2 id="evidence-from-the-incoming-worksets">Evidence from the incoming worksets</h2>
+<p>The <a href="../worksets/README.md">collection plan</a> covers <em>democracy, democratic, liberty, freedom, equality, suffrage, representation, republic, republican, aristocracy, monarchy, dictatorship</em> and <em>tyranny</em>. Thirteen queries × 32 decades = 416 slices. <a href="../worksets/collect.py">collect.py</a> retrieves Solr exports and checks the terminal response. <a href="../worksets/catalog.py">catalog.py</a> implements the catalogue rule. <a href="../worksets/sync.py">sync.py</a> stages missing EF files. <a href="../R/workset_functions.R">read_ef_workset()</a> reads a frozen slice with <code>eligible = TRUE</code> for filtered membership.</p>
+<p>The <strong>20 December 2026 local checkpoint</strong> records 89 processed slices, including all 13 in the 1700s, 1790s and 1830s. It is an earlier snapshot of job 3899497. Live Rāpoi status could not be verified when preparing these notes. An eligible list alone does not certify EF coverage. Check <code>.\slurm\worksets-status.ps1</code>, the final cache audit and any missing or unavailable IDs before declaring completeness. For an early pilot verify every required slice and selected EF path independently.</p>
+<p><a href="worksets-1830.csv">1830s overlap audit</a> from the local eligible lists, using HTIDs. The union across all 13 terms has 53,032 volumes. Presence in two worksets can reflect different pages.</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th style="text-align: right;">Eligible volumes</th>
+<th style="text-align: right;">Also in democracy</th>
+<th style="text-align: right;">Outside democracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>democracy</td>
+<td style="text-align: right;">10,501</td>
+<td style="text-align: right;">10,501</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>democratic</td>
+<td style="text-align: right;">9,484</td>
+<td style="text-align: right;">6,391</td>
+<td style="text-align: right;">3,093</td>
+</tr>
+<tr>
+<td>liberty</td>
+<td style="text-align: right;">48,383</td>
+<td style="text-align: right;">10,353</td>
+<td style="text-align: right;">38,030</td>
+</tr>
+<tr>
+<td>freedom</td>
+<td style="text-align: right;">42,932</td>
+<td style="text-align: right;">10,110</td>
+<td style="text-align: right;">32,822</td>
+</tr>
+<tr>
+<td>equality</td>
+<td style="text-align: right;">26,633</td>
+<td style="text-align: right;">8,599</td>
+<td style="text-align: right;">18,034</td>
+</tr>
+<tr>
+<td>suffrage</td>
+<td style="text-align: right;">11,239</td>
+<td style="text-align: right;">5,601</td>
+<td style="text-align: right;">5,638</td>
+</tr>
+</tbody>
+</table>
+<h2 id="two-research-designs">Two research designs</h2>
+<ol type="1">
+<li><strong>Each word in its own workset.</strong> Closest replication of the current study. Which vocabulary predicts <em>liberty</em> in volumes retrieved for <em>liberty</em>? Use the same record separation, cap rules, sampling, four recipes and calibration procedure. This includes uses beyond democracy books. Differences across targets also include differences in the sampled collections and outcome prevalence.</li>
+<li><strong>Several words in a shared collection.</strong> For direct comparison, deduplicate the union of chosen worksets, assign records once and evaluate every outcome on the same held-out pages. Publish the selection rule and each base rate. A common union is still conditioned on one or more search hits. To keep genuinely identical rows, set page eligibility once, define how empty pages are scored and keep all outcomes hidden in a common-predictor sensitivity analysis. Target-specific negative sampling will otherwise change the training pages even with identical volume assignments.</li>
+</ol>
+<p><strong>Suggested pilot.</strong> Start with <em>liberty</em> and <em>freedom</em> in the 1830s alongside democracy. Both are existing map examples and have large, verified local lists. Add the 1940s and 1990s after checking coverage. Keep one separate democracy benchmark that reproduces v4 unchanged. For a common sample, refit democracy alongside the new targets. Label it as a new comparison.</p>
+<h2 id="changes-needed-before-fitting">Changes needed before fitting</h2>
+<ul>
+<li><strong>Define each outcome explicitly.</strong> Store the retrieval token, accepted spelling(s), POS tags, exact exclusion, optional family exclusion and display name. A noun rule for <em>liberty</em> is a plausible start. An adjective rule for <em>democratic</em> requires a separate POS decision. <em>Republican</em> can be a party name, noun or adjective. Preview tagged counts and check hand-picked examples. A broad stem can remove historically interesting neighbours. Preserve an exact-only baseline.</li>
+<li><strong>Parameterize the code.</strong> Replace assumptions about democracy in <a href="../pilot/extract.py">extraction</a>, <a href="../R/pilot_validation.R">vocabulary filtering</a>, <a href="../v4/run.R">fit preparation</a>, <a href="../v4/report.R">ranking</a> and checks. Existing matrices omit democracy and subsample negatives according to the democracy label. They cannot recover the needed pages for another target. Re-read the cached EF, ideally once per selected volume for all labels. Assess conditional studies separately and exclude target–condition identities.</li>
+<li><strong>Protect comparisons.</strong> Keep the original artifacts read-only. Version by target, sample design, label and mask. Audit the number of keys, selected and contributing volumes, positive pages and positive records by role. Keep a reason for each unsupported case. Lock model settings for a first replication, recalibrate per target and draw, and label any later retuning separately. Benchmark CPU and memory on a few shards before scaling. Twelve additional full grids would imply up to 7,680 additional reader evaluations before conditional work.</li>
+<li><strong>Extend the browser.</strong> Add distinct selectors for “Predict” and “Page mentions”. Include target and sample design in data keys, cache invalidation and CSV filenames. Derive period selection, sample shading, grid width, valid contexts and empty messages from actual data. Do not draw a line through a missing result or equate it with zero. Separate offline pages per outcome with a shared index would preserve portability if a combined payload gets large.</li>
+<li><strong>Acceptance checks.</strong> Reproduce the frozen democracy counts, AP and ranks. Test a missing period, an unsupported context, a sparse adjective target and a word with more than one POS. Verify no exact target survives as a predictor, no record crosses roles, all readers see the same test pages within a case, and no IDs or private paths enter the site.</li>
+</ul>
+<p>The shared-sample alternative remains a proposal. The expanded study runs outside the production pipeline. It leaves the manuscript and its generated figures alone.</p>
+</body>
+</html>
