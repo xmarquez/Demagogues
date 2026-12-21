@@ -14,9 +14,9 @@ Words in `{braces}` are filled in by the charts. They can be moved or left out. 
 
 ## Preview and build
 
-`quarto preview site` shows edits as you save. Dropbox sometimes locks a file while Quarto works, giving "being used by another process". If a page shows an error because of that, reload it.
+`quarto run site/preview.ts` opens the site and refreshes it a few seconds after you save. Stop it with Ctrl+C.
 
-`Rscript site/render.R` builds the finished site into `docs/`. Use it rather than `quarto render site`, which often fails with that same message inside Dropbox.
+`Rscript site/render.R` builds the finished site into `docs/`. Use these two scripts rather than `quarto preview site` and `quarto render site`. Inside Dropbox those fail at random with "being used by another process", because Dropbox locks files while Quarto is replacing them. `quarto preview` also renders a page again on every click, which can cancel the click.
 
 New results: `prepare.R` picks up changed CSVs by itself. For a new dated folder, change the paths at the top of that file.
 

@@ -92,8 +92,8 @@ These are easy to get wrong, in code, captions and prose alike:
 - Shared functions: `Rscript -e "testthat::test_dir('tests/testthat')"`. The standalone studies have their own `test.R`
   or `check.R`, run from the project root. This is not a package, so there is no `devtools` workflow.
 - Give each function in `R/` a roxygen2 block, with the columns or document variables it expects.
-- **Website:** edit `site/`, never `docs/`. Preview with `quarto preview site`. Build with `Rscript site/render.R`, because
-  Dropbox locks files and breaks a direct `quarto render`.
+- **Website:** edit `site/`, never `docs/`. Preview with `quarto run site/preview.ts` and build with `Rscript site/render.R`,
+  because Dropbox locks files and breaks a direct `quarto preview` or `quarto render`.
 - Files marked as generated, such as `Paper/graph_appendix.rmd` and the `Paper/*graphs_*.qmd` reports, are rewritten by the
   pipeline. Change the code that writes them (`R/code_generation.R` and the corpus-specific files in `R/`).
 - `renv.lock` defines the cluster's container, and pushing a change to it triggers a rebuild. Don't call

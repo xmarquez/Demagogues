@@ -4,7 +4,7 @@
 #
 # Quarto deletes and recreates folders while it renders, and Dropbox often has them locked, which stops the render with
 # "The process cannot access the file". So this builds a copy outside Dropbox and brings back only the result.
-# While editing, `quarto preview site` is quicker and doesn't touch docs/.
+# While editing, use site/preview.ts, which doesn't touch docs/.
 site <- if (file.exists("_quarto.yml")) "." else "site"
 stopifnot("Run this from the project root or from site/" = file.exists(file.path(site, "_quarto.yml")))
 site <- normalizePath(site, "/")
@@ -12,10 +12,13 @@ docs <- file.path(dirname(site), "docs")
 
 build <- file.path(tempdir(), "site")
 dir.create(build)
-sources <- setdiff(list.files(site), c("_site", "site_libs"))
+sources <- grep("^_site$|^site_libs$|_files$|[.]html$", list.files(site), value = TRUE, invert = TRUE)
 stopifnot(file.copy(file.path(site, sources), build, recursive = TRUE, copy.date = TRUE))
 
-Sys.setenv(SITE_DATA = file.path(dirname(site), "data"))
+# Your own .Rprofile may load packages that this project's renv library lacks, and prepare.R doesn't need it
+no_profile <- tempfile()
+invisible(file.create(no_profile))
+Sys.setenv(SITE_DATA = file.path(dirname(site), "data"), R_PROFILE_USER = no_profile)
 old <- setwd(build)
 status <- system2("quarto", c("render", "."))
 setwd(old)
