@@ -1,10 +1,10 @@
 # Interactive site
 
-A Quarto website version of the v5 explorer and the v6 shared-books pilot. The original pages in `data/v5_20261221` and `data/v6_20261222` are untouched, and this site reads the same CSVs (plus the conditional results in `data/v4_20261221`).
+A Quarto website version of the v5 explorer. The original page in `data/v5_20261221` is untouched, and this site reads the same CSVs (plus the conditional results in `data/v4_20261221`).
 
 | To change | Edit |
 |---|---|
-| Any text, including sentences with changing numbers | `index.qmd`, `conditional.qmd`, `shared-books.qmd`, `methods.qmd` |
+| Any text, including sentences with changing numbers | `index.qmd`, `conditional.qmd`, `methods.qmd` |
 | Chart colours, names of the models and nouns | `defaults.R` |
 | Theme, navigation, footer | `_quarto.yml` |
 | Spacing and other styling | `styles.scss` |
@@ -14,7 +14,7 @@ Words in `{braces}` are filled in by the charts. They can be moved or left out. 
 
 ## Preview and build
 
-`quarto preview site` shows edits as you save. Warnings that a file "is being used by another process" are harmless here.
+`quarto preview site` shows edits as you save. Dropbox sometimes locks a file while Quarto works, giving "being used by another process". If a page shows an error because of that, reload it.
 
 `Rscript site/render.R` builds the finished site into `docs/`. Use it rather than `quarto render site`, which often fails with that same message inside Dropbox.
 

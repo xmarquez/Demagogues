@@ -17,8 +17,6 @@ website:
         href: index.qmd
       - text: "Conditional prediction"
         href: conditional.qmd
-      - text: "Shared books"
-        href: shared-books.qmd
       - text: "Methods"
         href: methods.qmd
     right:

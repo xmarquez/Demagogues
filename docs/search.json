@@ -33,12 +33,5 @@
     "title": "Four readers, one question",
     "section": "The conditional experiment",
     "text": "The conditional experiment\nTen terms, six decades and one unavailable pairing. Each decade uses a 60/20/20 split of the pooled training records. We compare two separately fitted classifiers against models with shared word weights, with or without context interactions. The training arms have the same positive and negative page counts. Records and page lengths can still differ. All four models are regularised logistic regressions. The context indicator can shift the intercept. Interactions have twice the penalty of shared coefficients.\nWords are case-insensitive tokens. Names may be ambiguous. These results are exploratory and the interval estimates are unadjusted for multiple comparisons. The paper’s methods report gives sample counts and limitations."
-  },
-  {
-    "objectID": "methods.html#the-shared-books-pilot",
-    "href": "methods.html#the-shared-books-pilot",
-    "title": "Four readers, one question",
-    "section": "The shared-books pilot",
-    "text": "The shared-books pilot\nThe shared books page uses a separate design, described at the end of that page."
   }
 ]

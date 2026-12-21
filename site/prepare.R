@@ -6,7 +6,6 @@ if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", ".UTF-8"
 root <- Sys.getenv("SITE_DATA", "../data")
 v4 <- file.path(root, "v4_20261221")
 v5 <- file.path(root, "v5_20261221")
-v6 <- file.path(root, "v6_20261222")
 dir.create("data", showWarnings = FALSE)
 
 read_table <- \(dir, name) read.csv(file.path(dir, paste0(name, ".csv")), fileEncoding = "UTF-8", na.strings = "")
@@ -63,17 +62,4 @@ if (is_stale("data/conditional.js", v4, c("conditional", "masked", "context_word
   stopifnot(nrow(context) > 0, nrow(terms) > 0)
   terms <- pack(terms, paste(terms$mask, terms$year, terms$term, terms$kind), c("word", "weight"))
   write_js(list(context = context, terms = terms), "DB", "data/conditional.js")
-}
-
-# Shared books
-tables <- c("design", "performance", "similarity", "transfer", "diversity", "shares", "groups", "stability")
-if (is_stale("data/shared-books.js", v6, c(tables, "support"))) {
-  shared <- setNames(lapply(tables, \(x) read_table(v6, x)), tables)
-  pairs <- subset(read_table(v6, "support"), mask == "pair")
-  shared$leaders <- lapply(
-    split(pairs, paste(pairs$frame, pairs$year, pairs$target, pairs$other)),
-    \(z) head(z[c("word", "draws", "median_rank")], 12)
-  )
-  stopifnot(length(shared$leaders) > 0)
-  write_js(shared, "DB", "data/shared-books.js")
 }
