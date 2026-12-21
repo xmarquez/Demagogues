@@ -1,0 +1,42 @@
+---
+title: "Four readers, one question"
+subtitle: "A guide to the data, the four classifiers and the limits of historical interpretation"
+---
+
+Each reader predicts one exact noun in its own workset. The same label rule (NN, NNP or NNS) and the same four model recipes apply to all three words. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. The conditional experiment covers democracy alone.
+
+## What is being predicted?
+
+The label is a body occurrence of the selected noun on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as *democratic* remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.
+
+Each decade has five training samples with one volume per bibliographic record in a draw, up to three negative pages per positive in a volume and a training vocabulary of up to 30,000 word and part-of-speech pairs. The charts show simple means on a fixed set of separate test books. Calibration books determine thresholds and model selection. Early decades have far fewer books. Draws can overlap.
+
+## How to read the word map
+
+Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks view orders recurring words by the decade of their largest share.
+
+These patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author's political commitments.
+
+## How the readers differ
+
+Elastic net
+: Positive logistic coefficients on PPMI-weighted words. Mixing parameter 0.1, with penalty chosen by calibration average precision.
+
+Linear SVM
+: Positive margin weights from LiblineaR, L2 penalty, cost 0.1, length-normalised PPMI inputs.
+
+Naïve Bayes
+: Logarithmic word counts with smoothing 0.1. Prediction uses log ratios. The map shows positive differences between the two class-conditional word probabilities.
+
+XGBoost
+: Split gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class.
+
+## The conditional experiment
+
+Ten terms, six decades and one unavailable pairing. Each decade uses a 60/20/20 split of the pooled training records. We compare two separately fitted classifiers against models with shared word weights, with or without context interactions. The training arms have the same positive and negative page counts. Records and page lengths can still differ. All four models are regularised logistic regressions. The context indicator can shift the intercept. Interactions have twice the penalty of shared coefficients.
+
+Words are case-insensitive tokens. Names may be ambiguous. These results are exploratory and the interval estimates are unadjusted for multiple comparisons. The paper's methods report gives sample counts and limitations.
+
+## The shared-books pilot
+
+The [shared books](shared-books.qmd) page uses a separate design, described at the end of that page.

@@ -1,0 +1,69 @@
+---
+title: "Conditional prediction"
+subtitle: "Does the vocabulary that predicts democracy change when a page also mentions Marx, Aristotle or another term?"
+page-layout: full
+toc: false
+search: false
+include-after-body:
+  - text: |
+      <script src="data/defaults.js"></script>
+      <script src="data/conditional.js"></script>
+      <script src="js/common.js"></script>
+      <script src="js/conditional.js"></script>
+---
+
+<!-- Words in {braces} are filled in by the charts. Move or delete them freely, but keep their spelling. -->
+
+Every test page here contains the chosen term. We hide that term and *democracy* before fitting the models. Can learning from this particular context improve prediction?
+
+```{=html}
+<div class="controls">
+<label>Page mentions <select id="condition" class="form-select form-select-sm"></select></label>
+<label>Decade <select id="period" class="form-select form-select-sm"></select></label>
+<label>Other words to hide <select id="mask" class="form-select form-select-sm">
+<option value="exact">None</option>
+<option value="family">All words beginning with democra</option>
+</select></label>
+</div>
+```
+
+## [Democracy with {term} · {decade}]{#ctitle .template}
+
+::: {#caseInfo}
+:::
+
+:::: {#caseBody}
+
+### Performance in this context
+
+::: {#caseScores .scroll}
+:::
+
+::: {.note}
+The interval shows uncertainty in the change in average precision relative to shared word weights. It resamples test records 250 times, keeping the fitted models fixed. A range spanning zero leaves the direction uncertain.
+:::
+
+### Which words distinguish these pages?
+
+::: {#clists .cards}
+:::
+
+::: {.note}
+The first two lists show positive coefficients. The last two show the largest changes to the shared coefficients when the chosen word is present. A decrease can weaken a positive association or strengthen a negative one. Words are binary features.
+:::
+
+::::
+
+## Does the pattern hold in other decades?
+
+::: {#ctable .scroll}
+:::
+
+::: {.note}
+Select a decade to explore its terms. Average precision is sensitive to the fraction of positive pages. Compare methods within each decade first.
+:::
+
+::: {.messages}
+[{test_pos} of {test_pages} unseen pages mentioning {term} contained democracy ({rate}), across {records} test records. Each training arm used {train_pos} positive and {train_neg} negative pages.]{key="case"}
+[Only two records had a joint page with Marx in the 1860s. No comparison was fitted. Choose a later decade.]{key="case-missing"}
+:::

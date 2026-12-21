@@ -1,0 +1,38 @@
+project:
+  type: website
+  output-dir: _site
+  pre-render: prepare.R
+  resources:
+    - "js/*.js"
+    - "data/*.js"
+
+website:
+  title: "The vector space of democracy"
+  description: "Democracy, liberty and freedom in English-language books, 1700-2019"
+  navbar:
+    background: primary
+    search: true
+    left:
+      - text: "Word explorer"
+        href: index.qmd
+      - text: "Conditional prediction"
+        href: conditional.qmd
+      - text: "Shared books"
+        href: shared-books.qmd
+      - text: "Methods"
+        href: methods.qmd
+    right:
+      - icon: github
+        href: https://github.com/xmarquez/Demagogues
+  page-footer:
+    left: "Xavier Márquez"
+    right: "Aggregate data from HathiTrust Extracted Features"
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles.scss
+    toc: true
+
+editor: source

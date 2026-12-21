@@ -84,3 +84,9 @@ slurm-*.out
 
 # Cluster results bundles (fetched by slurm/fetch_results.ps1)
 exports/
+
+# Interactive site (site/): the built copy in docs/ is what GitHub Pages serves
+!docs/**/*.html
+site/_site/
+site/site_libs/
+site/data/

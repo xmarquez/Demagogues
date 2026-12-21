@@ -1,0 +1,171 @@
+---
+title: "Three words, shared books"
+subtitle: "Six decades in focus, 1830s to 2000s"
+page-layout: full
+toc: false
+search: false
+include-after-body:
+  - text: |
+      <script src="data/defaults.js"></script>
+      <script src="data/shared-books.js"></script>
+      <script src="js/common.js"></script>
+      <script src="js/shared-books.js"></script>
+---
+
+<!-- Words in {braces} are filled in by the charts. Move or delete them freely, but keep their spelling. -->
+
+Can we tell democracy, liberty and freedom apart from the other words on a page? Explore the same books through three different searches.
+
+```{=html}
+<div class="controls">
+<label>Books <select id="frame" class="form-select form-select-sm">
+<option value="union">Any of the three words</option>
+<option value="intersection">All three words</option>
+<option value="democracy">Democracy books</option>
+</select></label>
+<label>Compare <select id="pair" class="form-select form-select-sm">
+<option value="liberty freedom">Liberty &amp; freedom</option>
+<option value="democracy liberty">Democracy &amp; liberty</option>
+<option value="democracy freedom">Democracy &amp; freedom</option>
+</select></label>
+<label>Decade <select id="year" class="form-select form-select-sm"></select></label>
+</div>
+```
+
+::: {#scope .template .note}
+{decade} · {eligible} eligible volumes in this search · 1,500 selected per training draw · 200 reserved for testing
+:::
+
+::::: {.twos}
+
+:::: {}
+
+### How easy are they to tell apart?
+
+Take pages with exactly one of the two nouns. Hide all three words. Can the model identify which noun appeared?
+
+::: {#auc .chart}
+:::
+
+::: {#aucKey .legend}
+:::
+
+::: {.note}
+ROC AUC runs from chance at .50 to perfect discrimination at 1. The within-book line averages each test book's AUC equally, using books with both kinds of page.
+:::
+
+::::
+
+:::: {}
+
+### Do they share the same clues?
+
+Predict each noun separately on all test pages, hiding all three words. Compare the positive coefficients by spelling.
+
+::: {#cos .chart}
+:::
+
+::: {#cosKey .legend}
+:::
+
+::: {.note}
+Cosine similarity ranges from 0 for no shared positive words to 1 for identical relative weights. The chart shows the observed range up to .60, with all three pairs on the same scale.
+:::
+
+::::
+
+:::::
+
+::: {#readout .template}
+{decade} · {first_pages} pages with {first} only and {second_pages} with {second} only, relative to this pair. {both_books} books contribute both kinds. The separate models share an average of {overlap} top-50 words. Jensen–Shannon divergence is {divergence} bits.
+:::
+
+## [Which words distinguish the two in the {decade}?]{#headWords .template}
+
+The two sides of the direct comparison. Each word is followed by its appearances in five top-50 lists. Words are ordered by recurrence, then median rank. Some fits have no words on one side. Select a decade on either chart to change the lists.
+
+::: {#terms .twos}
+:::
+
+## [Predicting each noun in the {decade}]{#headSingle .template}
+
+How much does prediction change when the other two words also disappear? Each row uses the same test pages. Average precision (AP) rewards ranking positive pages near the top. It depends on how common the target is.
+
+::: {#single .scroll}
+:::
+
+## Can one model find another word?
+
+All three words are hidden. Rank pages for the destination noun with a model trained on the source noun. Compare it with the destination's own model on those same pages.
+
+```{=html}
+<div class="controls">
+<label>Evaluate on <select id="scopeSel" class="form-select form-select-sm">
+<option value="all">All test pages</option>
+<option value="source_absent">Pages without the source noun</option>
+</select></label>
+</div>
+```
+
+::: {#transfer .scroll}
+:::
+
+## How widely are uses spread?
+
+A single clustering across all six decades groups pages by vocabulary. The effective number of groups equals 2 raised to the Shannon entropy in bits. Greater evenness across groups produces a higher number.
+
+```{=html}
+<div class="controls">
+<label>Groups <select id="k" class="form-select form-select-sm"><option selected>6</option><option>10</option><option>14</option></select></label>
+<label>Weight equally <select id="mode" class="form-select form-select-sm"><option value="books">Books</option><option value="pages">Pages</option></select></label>
+</div>
+```
+
+::::: {.twos}
+
+:::: {}
+
+::: {#diversity .chart}
+:::
+
+::: {#diversityKey .legend}
+:::
+
+::::
+
+::: {#stability .template}
+**How reproducible are these {groups} groups?**
+
+Median adjusted Rand index {ari} across 15 pairs of training subsamples. The range is {low} to {high}. A value near 1 means the partitions agree. Zero indicates chance agreement.
+
+All runs use the same vocabulary and projection. Treat groups cautiously when agreement is low. {omitted} test pages had no usable projection.
+:::
+
+:::::
+
+::: {#divStats .scroll}
+:::
+
+::: {.note}
+Intervals resample contributing test books 500 times with the cluster assignments fixed. They capture sampling variation among these books. They exclude uncertainty in the learned groups.
+:::
+
+### [Vocabulary groups in the {decade}]{#themeYear .template}
+
+The percentages show how each noun's uses are distributed among groups. The words distinguish each group in the training sample. Groups can reflect genre, OCR and publication format as well as political language.
+
+::: {#themes .scroll}
+:::
+
+## Reading the pilot
+
+Book searches come from HathiTrust Extracted Features. A search match need not yield a qualifying noun. Page labels require the exact spelling tagged NN, NNP or NNS in the body of an English page with at least three sentences. Related spellings remain visible.
+
+Within each sample and decade, five overlapping training draws of 1,500 volumes share 120 calibration and 200 test volumes. Every training draw uses all pages with any focal noun and a random one in sixteen of other pages, weighted by sixteen. Calibration and test pages retain their observed frequencies. Bibliographic records stay in one role. The three samples overlap, and the collection changes across decades. The main fits retain the original 35-penalty grid. Calibration selected its weakest penalty in 523 of 810 fits. The wider-grid sensitivity check is reported separately.
+
+Lines join six sampled decades. Intervening decades were not measured. Scores are averages over five draws. Differences are descriptive. Each sample has its own test set. Clusters use held-out pages for evaluation and have no predefined historical meaning.
+
+::: {.messages}
+[Leaning toward {word}]{key="leaning"}
+[No nonzero coefficients on this side.]{key="no-words"}
+:::
