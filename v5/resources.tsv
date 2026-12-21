@@ -1,0 +1,9 @@
+stage	partition	cpus	limit	gib	minutes	exclude
+collect	parallel	2	1	5	240	none
+design	parallel	2	1	6	180	none
+extract	parallel	2	44	5	35	none
+pack	parallel	2	24	6	45	none
+prepare	parallel	2	12	32	50	none
+linear	parallel	2	20	16	50	none
+tree	parallel	2	56	12	75	none
+archive	parallel	2	1	2	15	none

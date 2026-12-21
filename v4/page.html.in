@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The company democracy keeps · 1700–2019</title>
+<style>
+__STYLE__
+</style></head>
+<body>
+<header><div class="frame">
+<div class="top"><span class="brand">A conceptual history <b> / </b> 1700–2019</span><nav aria-label="Study"><button data-page="atlas" aria-pressed="true">Four readers</button><button data-page="contexts">Conditional prediction</button><button data-page="notes">Methods</button></nav></div>
+<h1>The company <em id="headline">democracy</em> keeps</h1>
+<p id="intro">If we hide the word <i>democracy</i>, which words on the page give it away? Four classifiers read the same books across 32 decades.</p>
+</div></header>
+<main class="frame">
+<article id="atlas">
+<div id="targets" hidden><div class="row">
+<div class="controls" role="group" aria-label="Word to predict"><span class="eyebrow">Predict</span>
+<span class="switch" id="targetButtons"></span></div>
+<span class="note" id="scope" aria-live="polite"></span>
+</div></div>
+<div class="row"><div><div class="eyebrow">01 &nbsp; / &nbsp; Performance on unseen books</div><h2>How well can we predict the word?</h2></div>
+<label>Measure <select id="metric"><option value="ap">Average precision</option><option value="f1">F1 score</option><option value="roc">ROC AUC</option><option value="loss">Log loss</option></select></label></div>
+<div class="perf"><div><div id="plot" class="scroll"></div><div class="legend"><span class="shade"></span> Fewer than 3,000 training volumes <span id="gapLegend" hidden>· &nbsp; Stripes indicate unavailable decades</span> &nbsp; · &nbsp; Select a decade on the chart</div></div>
+<div class="rail"><div class="row"><button id="prev" aria-label="Previous decade">←</button><select id="year" aria-label="Selected decade"></select><button id="next" aria-label="Next decade">→</button></div><div id="scores"></div><div id="sample" class="note"></div></div></div>
+<div id="metricnote" class="note"></div>
+<details id="across" hidden><summary>Compare the three worksets</summary><p class="note">Each word has its own sample of volumes. The positive rate is the share of test pages containing that noun. Differences in prevalence and book selection affect these scores.</p><div class="scroll"><table id="comparison"></table></div>
+<h3>When does one word help predict another?</h3>
+<p class="note" id="pairNote"></p>
+<div class="scroll"><div id="pairs"></div></div>
+<p class="note">Each number counts draws in the top 50 across all parts of speech. A blank means zero. Select a tile to see the corresponding workset and decade. Read rows in both directions, since the samples and labels change.</p></details>
+<section><div class="row"><div><div class="eyebrow">02 &nbsp; / &nbsp; Word associations</div><h2 id="assocTitle">A vocabulary across time</h2></div>
+<div class="controls"><label>Reader <select id="reader"></select></label><label>Words <select id="pos"><option value="all">All types</option><option value="nn">Nouns</option><option value="jj">Adjectives</option><option value="vb">Verbs</option></select></label></div></div>
+<p class="note" id="why"></p>
+<div class="row settings"><div class="controls"><label>Rows <select id="rows"><option value="decade">Selected decade</option><option value="peaks">Historical peaks</option><option value="consistent">Most recurrent</option></select></label><label>Colour <select id="colour"><option value="support">Draws in top 50</option><option value="mass">Weight share</option></select></label></div>
+<form id="query"><label>Follow a word <input type="search" id="search" placeholder="e.g. liberty" list="suggest" maxlength="64" autocomplete="off"></label><datalist id="suggest"></datalist><button class="go">Find</button></form></div>
+<div class="row"><div class="chips" id="pins"></div><div class="legend" id="key"></div></div><span role="status" id="notice"></span>
+<div class="scroll"><div id="heat"></div></div>
+<div id="hover" class="note"></div>
+<div class="row more"><button id="more">Show more words</button><button id="download">Download these rows as CSV ↓</button></div></section>
+<section><div class="eyebrow">03 &nbsp; / &nbsp; Side by side</div><h2 id="compareTitle"></h2><div id="lists" class="four"></div><p class="note">Each entry shows appearances in the top 50 across five training draws. Select a word to follow it in the chart. Check Methods before comparing weights across models.</p></section>
+</article>
+<article id="contexts" hidden>
+<div class="row"><div><div class="eyebrow">Conditional prediction &nbsp; / &nbsp; Democracy only</div><h2 id="ctitle"></h2></div>
+<div class="controls"><label>Page mentions <select id="condition"></select></label><label>Decade <select id="period"></select></label></div></div>
+<p>Every test page here contains the chosen term. We hide that term and <i>democracy</i> before fitting the models. Can learning from this particular context improve prediction?</p>
+<label>Other words to hide <select id="mask"><option value="exact">None</option><option value="family">All words beginning with democra</option></select></label>
+<div id="caseInfo" class="callout"></div>
+<div id="caseBody"><h3>Performance in this context</h3><div class="scroll"><table id="caseScores"></table></div>
+<p class="note">The interval shows uncertainty in the change in average precision relative to shared word weights. It resamples test records 250 times, keeping the fitted models fixed. A range spanning zero leaves the direction uncertain.</p>
+<section><h3>Which words distinguish these pages?</h3><div id="clists" class="four"></div>
+<p class="note">The first two lists show positive coefficients. The last two show the largest changes to the shared coefficients when the chosen word is present. A decrease can weaken a positive association or strengthen a negative one. Words are binary features.</p></section></div>
+<section><h3>Does the pattern hold in other decades?</h3><div class="scroll"><table id="ctable"></table></div><p class="note">Select a row to explore its terms. Average precision is sensitive to the fraction of positive pages. Compare methods within each decade first.</p></section>
+</article>
+<article id="notes" hidden>
+<div class="eyebrow">About the study</div><h2>Four readers, one question</h2>
+<div class="callout" id="worksets" hidden></div>
+<div class="columns"><div><h3>What is being predicted?</h3><p>The label is a body occurrence of the selected noun on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as <i>democratic</i> remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.</p>
+<p>Each decade has five training samples with one volume per bibliographic record in a draw, up to three negative pages per positive in a volume and a training vocabulary of up to 30,000 word and part-of-speech pairs. The charts show simple means on a fixed set of separate test books. Calibration books determine thresholds and model selection. Early decades have far fewer books. Draws can overlap.</p>
+<h3>How to read the word map</h3><p>Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks view orders recurring words by the decade of their largest share.</p>
+<p>These patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author's political commitments.</p></div>
+<div><h3>How the readers differ</h3>
+<dl><dt>Elastic net</dt><dd>Positive logistic coefficients on PPMI-weighted words. Mixing parameter 0.1, with penalty chosen by calibration average precision.</dd>
+<dt>Linear SVM</dt><dd>Positive margin weights from LiblineaR, L2 penalty, cost 0.1, length-normalised PPMI inputs.</dd>
+<dt>Naïve Bayes</dt><dd>Logarithmic word counts with smoothing 0.1. Prediction uses log ratios. The map shows positive differences between the two class-conditional word probabilities.</dd>
+<dt>XGBoost</dt><dd>Split gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class.</dd></dl>
+<h3>The conditional experiment</h3><p>Ten terms, six decades and one unavailable pairing. Each decade uses a 60/20/20 split of the pooled training records. We compare two separately fitted classifiers against models with shared word weights, with or without context interactions. The training arms have the same positive and negative page counts. Records and page lengths can still differ. All four models are regularised logistic regressions. The context indicator can shift the intercept. Interactions have twice the penalty of shared coefficients.</p>
+<p>Words are case-insensitive tokens. Names may be ambiguous. These results are exploratory and the interval estimates are unadjusted for multiple comparisons. The paper's methods report gives sample counts and limitations.</p></div></div>
+</article>
+<footer>Words in context &nbsp; / &nbsp; Research edition &nbsp; · &nbsp; HathiTrust Extracted Features &nbsp; · &nbsp; Aggregate data only</footer>
+</main>
+<script type="application/json" id="data">
+__DATA__
+</script>
+<script>
+__SCRIPT__
+</script></body></html>

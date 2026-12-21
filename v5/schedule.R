@@ -1,0 +1,5 @@
+source("cluster_resources.R")
+r <- concept_reader_resources()
+con <- file("v5/resources.tsv","wb")
+write.table(r, con, quote=FALSE, sep="\t", row.names=FALSE)
+close(con)
