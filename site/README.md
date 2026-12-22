@@ -1,6 +1,6 @@
 # Interactive site
 
-A Quarto website version of the v5 explorer. The original page in `data/v5_20261221` is untouched, and this site reads the same CSVs (plus the conditional results in `data/v4_20261221`).
+A Quarto website version of the v5 explorer. It reads the tables in `data/corrected_20261222`, which are the v4 and v5 tables with the elastic net from the [longer penalty search](../penalty/README.md). The original page in `data/v5_20261221` is untouched and still shows the first search.
 
 | To change | Edit |
 |---|---|

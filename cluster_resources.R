@@ -30,6 +30,12 @@ shared_pilot_resources <- function() {
              minutes=c(150,45,75,100,60,60,20,45),partition="parallel")
 }
 
+#' Resources for refitting the v6 models with a longer penalty search.
+#' @return One row of settings, written to v6/refit_resources.tsv by v6/refit_schedule.R.
+shared_refit_resources <- function() {
+  data.frame(stage = "refit", partition = "parallel", cpus = 2L, tasks = 45L, limit = 23L, gib = 12L, minutes = 90L)
+}
+
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {

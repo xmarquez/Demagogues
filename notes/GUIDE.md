@@ -6,8 +6,10 @@ Written 22 December 2026 as a readable companion to Astra's [author's notebook](
 
 - **The question.** If you hide the word *democracy* on a page, can a model tell from the other words that it was there? If it can, the words it relies on show what company *democracy* keeps in each decade.
 - **The answer.** Yes, well above chance but far from perfectly.
-- **The main historical result.** In the nineteenth century, *liberty* is one of the best clues that a page mentions *democracy*. By the end of the twentieth it has faded in all four models, while *freedom* is a strong clue in all of them.
-- **The main caution.** The search for the best elastic-net setting almost certainly stopped too early. Check this before using the comparison between models, or the exact word lists, in the paper. See [Problems to fix first](#problems-to-fix-first).
+- **The main historical result.** *Liberty* is a common clue that a page mentions *democracy* until the 1940s. By the end of the twentieth century it has faded in all four models, while *freedom* is a strong clue in all of them.
+- **The main correction.** The search for the best elastic-net setting stopped too early. I reran it with a longer search on 22 December. The change in *liberty* and *freedom* holds, but XGBoost's lead shrinks and one v4 finding, that models trained for a specific context usually do better, does not hold. See [The elastic net was stopped too early](#1-the-elastic-net-was-stopped-too-early).
+
+The tables below use the corrected elastic-net results unless they say otherwise. The reports and the new website use them too. The older standalone pages in `data/` still show the original search.
 
 ## How a study works
 
@@ -41,18 +43,22 @@ That share changes from decade to decade, and the score moves with it. Compare m
 
 ### *Liberty* fades and *freedom* stays alongside *democracy*
 
-This table shows how often each word is among the elastic net's top 50 predictors of *democracy*, out of five samples.
+This table shows how often each word is among the elastic net's top 50 predictors of *democracy*. Each period has four decades and five samples per decade, so the maximum is 20.
 
 | | 1840s–1870s | 1910s–1940s | 1980s–2010s |
 |---|---:|---:|---:|
-| *liberty* | 5 of 5 in every decade | 5 of 5 in every decade | 0 of 5 in every decade |
-| *freedom* | 0 of 5 in every decade | 5 of 5 in every decade | 5 of 5 in every decade |
+| *liberty*, longer search | 11 | 19 | 0 |
+| *liberty*, original search | 20 | 20 | 0 |
+| *freedom*, longer search | 0 | 19 | 20 |
+| *freedom*, original search | 0 | 20 | 20 |
 
 The other models agree on part of this:
 
-- **All four agree that *liberty* fades.** It is in every list from the 1840s to the 1870s. In the 1980s–2010s it is in 0 of 20 lists for the elastic net, 1 for naïve Bayes, 7 for XGBoost and 8 for the SVM.
-- **All four agree that *freedom* is always present from the 1910s on.**
+- **All four agree that *liberty* fades.** In the other three models it is in every list from the 1840s to the 1870s. In the 1980s–2010s it is in 0 of 20 lists for the elastic net, 1 for naïve Bayes, 7 for XGBoost and 8 for the SVM.
+- **The elastic net is less sure about the nineteenth century.** With the longer search it brings in more rare words, such as *Thrasybulus*, and these push *liberty* down the list. Its top-50 lists for that period depend on the penalty chosen.
+- **All four agree that *freedom* is almost always present from the 1910s on.**
 - **They disagree about *freedom* before that.** In the 1840s–1870s it is in all 20 naïve Bayes lists, 7 for XGBoost, 4 for the SVM and none for the elastic net. So "*freedom* arrived in the 1910s" is a result from some models, not a settled fact.
+- **On v6's shared books, the elastic net doesn't show *liberty* as a leading clue before 1940.** It is in 1 of 45 lists for the 1830s, 1860s and 1900s, and 6 of 15 for the 1940s. Those models had half as many training books. The early prominence of *liberty* therefore rests on the other three models.
 
 This is a change in which words best predict *democracy*. It doesn't mean that people stopped writing *liberty*.
 
@@ -60,13 +66,28 @@ The relationship also differs by direction. In the 1990s–2010s, *democracy* is
 
 ### The vocabulary around *democracy* changes between decades
 
-Two samples from neighbouring decades differ more than two samples from the same decade. This held in all 16 pairs of decades tested, from the 1850s on. The average difference was .446 between decades and .389 within them, on a scale from 0 (identical) to 1 (nothing in common). The gap is real but modest, and changes in the kinds of books digitised could explain part of it.
+Two samples from neighbouring decades differ more than two samples from the same decade. This held in all 16 pairs of decades tested, from the 1850s on. With the longer search, the average difference was .583 between decades and .544 within them, on a scale from 0 (identical) to 1 (nothing in common). The gap is consistent but small, and smaller than in the original search (.446 and .389). Changes in the kinds of books digitised could explain part of it.
 
-A model trained on one decade also gets worse at reading another as the distance grows. It keeps about 93% of its performance at 10–20 years, and about 66% at 100–160 years.
+A model trained on one decade also gets worse at reading another as the distance grows. With the longer search, it keeps about 92% of its performance at 10–20 years, 79% at 30–90 years and 63% at 100–160 years. The original search gave 93%, 80% and 66%. As with the other comparisons over time, changes in genre, scanning quality and the kinds of books collected could explain part of the drop.
 
-### A model trained for a specific context usually does better
+### Training for a specific context mostly doesn't help
 
-On pages that mention, say, *Marx*, a model trained only on such pages usually beats a general model. This was true in 56 of 59 combinations of term and decade. The average gain was small (.019). It was largest for *socialism*, *equality* and *Tocqueville*, and close to zero for *church* and *class*.
+On pages that mention, say, *Marx*, does a model trained only on such pages beat one trained on a mix of pages? V4 said yes. With the longer search, the answer is mostly no.
+
+| Specific model against shared model | Original search | Longer search |
+|---|---:|---:|
+| Combinations of term and decade where it scored higher | 56 of 59 | 27 of 59 |
+| Average gain in average precision | .019 | .002 |
+| Clearly better (95% range above zero) | 34 | 6 |
+| Clearly worse (95% range below zero) | 1 | 17 |
+
+The original search held the shared model back more than the specific one. Once both can use weaker penalties, they are about equal. A third model does slightly better than either: it shares its word weights but lets some of them change with the context. It beats the shared model in 49 of 59 cases, by .006 on average. The shared model still chose the last penalty in 7 of 59 cases, so it might gain a little more.
+
+- **The exception is *Tocqueville*.** The specific model still does better by .034 on average, and clearly so in four of its six decades.
+- **The 1860s keep some gains,** for *equality* and *freedom*.
+- **Context still matters in another sense.** A model trained only on pages *without* the term does worse than the shared model in all 59 cases.
+
+Removing every word beginning *democra-* gives the same picture (23 of 59, average gain .002).
 
 ### Different uses of *democracy* coexist, but the groups are fuzzy
 
@@ -74,38 +95,46 @@ Grouping books by the words around *democracy* gives recognisable clusters. In t
 
 ### Which model is best?
 
-XGBoost has the highest average score for *democracy* (.270, against .258 for both the elastic net and the SVM). Its lead over the elastic net comes entirely from the nineteenth century:
+XGBoost has the highest average score for *democracy*, but its lead over the elastic net is small and comes entirely from the nineteenth century:
 
-| | XGBoost | Elastic net | SVM |
-|---|---:|---:|---:|
-| 1830s–1890s | .249 | .215 | .236 |
-| 1900s–2010s | .282 | .283 | .272 |
+| | XGBoost | Elastic net, longer search | Elastic net, original | SVM |
+|---|---:|---:|---:|---:|
+| 1830s–1890s | .249 | .225 | .215 | .236 |
+| 1900s–2010s | .282 | .287 | .283 | .272 |
+| All 19 decades | .270 | .264 | .258 | .258 |
 
-For *liberty* and *freedom*, XGBoost and the elastic net are effectively tied. The first problem below could change all of these comparisons.
+XGBoost now leads in 10 of the 19 decades instead of 14, and the elastic net in 6 instead of 2. On the separate set of test books used in v3, the scores are .283 and .279.
 
-## Problems to fix first
+For *liberty* and *freedom*, XGBoost and the elastic net are effectively tied, with either search.
 
-### 1. The elastic net was probably stopped too early
+## Problems found
 
-The elastic net has a penalty that controls how many words it uses. The code tries 35 values, from strong to weak, and keeps the best. If the best is the last value tried, a weaker one might have been better still.
+### 1. The elastic net was stopped too early
 
-That seems to be what happened:
+**Status: checked and corrected for v2–v5 and the confirmation study.** The original tables are kept, and the corrected ones are in `data/corrected_20261222/`.
 
-- In the tuning study, three versions of the model picked the same position on the list in **all 30** runs. The end of the list is the only plausible explanation.
-- In the main study, 91 of the 95 runs for the 1830s–2010s chose the same position as the earlier version of the model.
-- The unfinished v6 study records the position directly. The last value was chosen in 388 of its 540 single-word runs.
+The elastic net has a penalty that controls how many words it uses. The code tried 35 values, from strong to weak, and kept the best. In 92 of the 95 *democracy* runs for the 1830s–2010s, the best was the last value tried. The conditional study tried 28 values and had the same problem in almost every case.
 
-The saved results for the earlier studies don't record the position, so for them this is a strong inference, not a direct observation. None of the reports mention it.
+I refitted the models with 30 more values at the weak end (24 more for the conditional study). The first part of each new search is the original search, and it gave back the published result in all 1,362 fits that could be compared. The best value was usually 1–8 steps past the old end. From the 1830s on, no single-model run stopped at the new end. A few sparse decades before 1820 still do, which is another reason to treat that period as tentative.
 
-**What it affects.** The elastic net's scores may be too low, which would exaggerate XGBoost's lead. Its word lists may be too short, and the preference for the .1 mixing setting needs rechecking. The conditional study used a similar search and didn't record positions either, so it needs the same check.
+| Finding | After the longer search |
+|---|---|
+| *Liberty* fades, *freedom* stays | **Holds**, but *liberty* is less prominent in the nineteenth century |
+| Neighbouring decades differ more than samples from one decade | **Holds** in all 16 pairs, with a smaller gap |
+| The .1 mixing setting is best | **Holds** in all 30 tuning runs, though the three settings score almost the same |
+| XGBoost scores highest for *democracy* | **Weaker**: a lead of .006, not .012, and none after 1900 |
+| Word lists | **Mostly stable**: 44 of the top 50 words are shared on average for *democracy*, 46 for *freedom* and 47 for *liberty*. For *democracy*, the models use between 1.4 and 4.6 times as many words, depending on the decade |
+| Models read distant decades less well | **Holds**, and the drop is slightly larger |
+| Larger training samples help | **Holds** in all 13 decades, though the 1800s gain could be zero |
+| Models for a specific context do better | **Does not hold**, except for *Tocqueville* |
 
-**What is safer.** The decline of *liberty* also appears in the three models that don't use this penalty.
+**Not rechecked:** the pilot and stability studies, which compared sample sizes with the short search and which I left as they were. V6 has had [its own refit](../DEMOCRACY_V6.md). The book clusters don't use this penalty.
 
-**The fix.** Extend the list of penalties, save the position chosen, and rerun the elastic net. Astra has already written this check for v6 ([sensitivity.R](../v6/sensitivity.R)).
+The [code and instructions](../penalty/README.md) are in `penalty/`, and the result tables are in `data/penalty_20261222/`. The run used 15.9 CPU-hours of the 20.2 it reserved (79%). The confirmation study, including the test between decades, was a second run of 0.85 CPU-hours out of 1.03 (83%). It gave back all 62 published fits and all 338 published scores between decades before anything was corrected.
 
 ### 2. Set phrases distort the *liberty* and *freedom* lists
 
-- *Degrees* is the first, second or third strongest elastic-net predictor of *freedom* in every decade from the 1950s to the 2010s. With *variance* also on the list, this is almost certainly the statistical term "degrees of freedom".
+- *Degrees* is the first, second or third strongest elastic-net predictor of *freedom* in every decade from the 1950s to the 2010s, with either search. With *variance* also on the list, this is almost certainly the statistical term "degrees of freedom".
 - *Statue* is in all five top-50 lists for *liberty* in every decade from the 1890s on. *Loan* and *bonds* appear from the 1910s to the 1940s, which suggests Liberty Loans and Liberty Bonds.
 
 The data don't record word order, so the phrases are inferred. Decide how to handle them before interpreting these lists as evidence about political concepts. One option is to drop pages with obvious statistical vocabulary and see what changes.
@@ -125,13 +154,13 @@ The data don't record word order, so the phrases are inferred. Decide how to han
 | Stability | How many books are enough? (Answer: 3,000) | [STABILITY.md](../STABILITY.md) | |
 | v2 | What changes across all 32 decades? | [DEMOCRACY_V2.md](../DEMOCRACY_V2.md) | |
 | v3 | Which settings work best? Which contexts have enough data? | [DEMOCRACY_V3.md](../DEMOCRACY_V3.md) | |
-| v4 | How do four models compare? Does context matter? | [DEMOCRACY_V4.md](../DEMOCRACY_V4.md), [contexts](../v4/contexts.md) | [v4 site](../data/v4_20261221/index.html) |
-| v5 | What about *liberty* and *freedom*? | [DEMOCRACY_V5.md](../DEMOCRACY_V5.md) | [v5 site](../data/v5_20261221/index.html) |
-| v6 (**unfinished**) | How do the three words compare on the same books? | [v6 notes](../v6/README.md) | [v6 draft site](../data/v6_20261222/index.html) |
+| v4 | How do four models compare? Does context matter? | [DEMOCRACY_V4.md](../DEMOCRACY_V4.md), [contexts](../v4/contexts.md) | [Conditional page](../docs/conditional.html), [original v4 site](../data/v4_20261221/index.html) |
+| v5 | What about *liberty* and *freedom*? | [DEMOCRACY_V5.md](../DEMOCRACY_V5.md) | [New site](../docs/index.html), [original v5 site](../data/v5_20261221/index.html) |
+| v6 | How do the three words compare on the same books? | [DEMOCRACY_V6.md](../DEMOCRACY_V6.md) | [v6 draft site](../data/v6_20261222/index.html) (original search) |
 
-If you open only one thing, open the v5 site. It includes the v4 results for *democracy*.
+If you open only one thing, open the [new site](../docs/index.html). It includes the v4 results for *democracy*.
 
-**About v6.** In v5 each word has its own set of books, so differences between words may come from the books. V6 fixes this by using the same books for all three words, in six decades. Its early results suggest that *liberty* and *freedom* share much more vocabulary with each other than either does with *democracy*, and that they have grown apart since the 1860s. Treat this as provisional until the penalty check has been run.
+**About v6.** In v5 each word has its own set of books, so differences between words may come from the books. V6 fixes this by using the same books for all three words, in six decades. *Liberty* and *freedom* are predicted by more similar words than either shares with *democracy*, and they have grown apart since the 1860s. From the 1940s on, *democracy* is closer to *freedom* than to *liberty*. All three results hold with the longer penalty search, though the drift between *liberty* and *freedom* is about half as large as it first looked.
 
 ## What changed in the existing pipeline
 
@@ -146,7 +175,7 @@ These are improvements, but they change functions the pipeline depends on. Expec
 
 ## Before using this in the paper
 
-1. Rerun the elastic net with a longer list of penalties, then recheck the model comparison and the word lists.
+1. Decide how to describe the nineteenth-century link between *liberty* and *democracy*, since the elastic net doesn't support it on v6's books.
 2. Decide what to do about "degrees of freedom", "Statue of Liberty" and similar phrases.
 3. Compare similar kinds of books across decades, for example by leaving out serials.
 4. Read some of the actual pages behind the decline of *liberty* and the rise of *freedom*.

@@ -3,11 +3,13 @@
 if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", ".UTF-8"))
 v2 <- "data/v2_20261220"
 v4 <- "data/v4_20261221"
+corrected <- "data/corrected_20261222"
 read_table <- function(root, file) read.csv(file.path(root, paste0(file, ".csv")), fileEncoding = "UTF-8")
 coverage <- read_table(v2, "coverage")
 draws <- subset(read_table(v2, "metrics"), primary & !mask & engine == "elastic")
 scores <- read_table(v4, "scores")
 means <- read_table(v4, "performance")
+longer <- subset(read_table(corrected, "performance"), target == "democracy" & tag == "elastic")
 meta_file <- list.files("exports/confirm-20261220/archive", "^workset_meta_", full.names = TRUE)
 stopifnot(length(meta_file) == 1)
 m <- readRDS(meta_file)
@@ -62,6 +64,7 @@ ledger <- do.call(rbind, lapply(years, function(y) {
     cal_pages = d$cal_pages[1], cal_hits = d$cal_pos[1], test_scored_vols = s$test_books[1],
     test_pages = s$test_pages[1], test_hits = s$positive[1], test_prevalence = s$positive[1]/s$test_pages[1])
   for (tag in c("elastic","svm","bayes","tree")) out[[paste0("ap_",tag)]] <- p$ap[p$tag == tag]
+  out$ap_elastic <- longer$ap[longer$year == y]
   out
 }))
 print(colSums(ledger[c("frame_vols","selected_vols","selected_BK","selected_SE",
@@ -70,12 +73,13 @@ print(colSums(ledger[c("frame_vols","selected_vols","selected_BK","selected_SE",
                       "cal_pages","cal_hits","test_scored_vols","test_pages","test_hits")]))
 print(subset(ledger, year %in% c(1700, 1830, 1940, 2010)))
 print(summary(subset(draws, cap == 3000)[c("contributing","train_pages","train_pos")]))
+means <- rbind(subset(means, tag != "elastic"), longer[names(means)])
 for (d in list(means, subset(means, cap == 3000))) {
   print(aggregate(cbind(ap, f1, roc, loss) ~ tag, d, mean))
   print(table(vapply(split(d, d$year), function(x) x$tag[which.max(x$ap)], character(1))))
 }
 for (file in c("conditional","masked")) {
-  x <- read_table(v4, file)
+  x <- read_table(corrected, file)
   print(aggregate(cbind(ap,delta) ~ method, x, mean))
   print(aggregate(cbind(wins = delta > 0, above = lo > 0, below = hi < 0) ~ method, x, sum))
 }

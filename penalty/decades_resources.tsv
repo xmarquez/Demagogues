@@ -1,0 +1,3 @@
+stage	partition	cpus	limit	gib	minutes
+fit	parallel	2	13	16	30
+transfer	parallel	2	13	8	30

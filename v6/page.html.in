@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three words, shared books · 1830s to 2000s</title>
+<style>
+__STYLE__
+.intro6{max-width:68ch}.toolbar{padding-bottom:22px;border-bottom:1px solid var(--sep)}
+.twos{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:22px 0}
+.panel{border-top:3px solid var(--active);padding-top:6px;min-width:0}
+.panel svg{width:100%;min-width:405px;display:block}
+.panel svg text{font:13px "Segoe UI",sans-serif;fill:var(--quiet)}
+.panel svg g{cursor:pointer}.panel svg g:hover rect{fill:#d5e8df}
+.dot{margin:0 4px 0 12px}.dot:first-child{margin-left:0}
+#terms .entry{font-size:.95rem}#terms h3{font-size:1.4rem}
+#terms .card{min-width:0}.counts{background:#f0ede2;padding:1rem;font-size:.97rem}
+details{margin-top:1rem}summary{cursor:pointer;font-weight:600;color:var(--teal)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#themes td:last-child{text-align:left;white-space:normal;min-width:260px}
+#themes td:not(:last-child){background:linear-gradient(to right,#c4e4d8 var(--p),transparent var(--p))}
+@media(max-width:850px){.twos,.trio{grid-template-columns:1fr;gap:18px}#terms{grid-template-columns:1fr 1fr;gap:14px}}
+</style></head>
+<body>
+<header><div class="frame">
+<div class="top"><span class="brand">A conceptual history <b> / </b> Six decades in focus</span><span>Shared-workset pilot · Elastic net</span></div>
+<h1>Three words, <em>shared books</em></h1>
+<p class="intro6">Can we tell democracy, liberty and freedom apart from the other words on a page? Explore the same books through three different searches.</p>
+</div></header>
+<main class="frame"><article>
+<div class="toolbar row">
+<div class="controls">
+<label>Books <select id="frame"><option value="union">Any of the three words</option><option value="intersection">All three words</option><option value="democracy">Democracy books</option></select></label>
+<label>Compare <select id="pair"><option value="liberty freedom">Liberty &amp; freedom</option><option value="democracy liberty">Democracy &amp; liberty</option><option value="democracy freedom">Democracy &amp; freedom</option></select></label>
+<label>Decade <select id="year"><option>1830</option><option>1860</option><option>1900</option><option>1940</option><option>1970</option><option>2000</option></select></label>
+</div>
+<p id="scope" class="note" aria-live="polite"></p></div>
+<div class="twos">
+<div class="panel"><div class="eyebrow">01 &nbsp; / &nbsp; Distinguishing uses</div><h3>How easy are they to tell apart?</h3>
+<p>Take pages with exactly one of the two nouns. Hide all three words. Can the model identify which noun appeared?</p>
+<div id="auc" class="scroll"></div><p class="note">ROC AUC runs from chance at .50 to perfect discrimination at 1. The within-book line averages each test book’s AUC equally, using books with both kinds of page.</p></div>
+<div class="panel"><div class="eyebrow">02 &nbsp; / &nbsp; Predictive vocabulary</div><h3>Do they share the same clues?</h3>
+<p>Predict each noun separately on all test pages, hiding all three words. Compare the positive coefficients by spelling.</p>
+<div id="cos" class="scroll"></div><p class="note">Cosine similarity ranges from 0 for no shared positive words to 1 for identical relative weights. The chart shows the observed range up to .60, with all three pairs on the same scale.</p></div>
+</div>
+<p id="readout" class="counts"></p>
+<h2 id="headWords"></h2>
+<p class="note">The two sides of the direct comparison. Each word is followed by its appearances in five top-50 lists. Words are ordered by recurrence, then median rank. Some fits have no words on one side. Select a decade on either chart to change the lists.</p>
+<div id="terms" class="twos"></div>
+<section><div class="eyebrow">03 &nbsp; / &nbsp; Predicting one word at a time</div><h2 id="headSingle"></h2>
+<p>How much does prediction change when the other two words also disappear? Each row uses the same test pages. Average precision (AP) rewards ranking positive pages near the top. It depends on how common the target is.</p>
+<div class="scroll"><table id="single"></table></div></section>
+<section><div class="eyebrow">04 &nbsp; / &nbsp; Transfer</div>
+<div class="row"><h2>Can one model find another word?</h2>
+<label>Evaluate on <select id="scopeSel"><option value="all">All test pages</option><option value="source_absent">Pages without the source noun</option></select></label></div>
+<p>All three words are hidden. Rank pages for the destination noun with a model trained on the source noun. Compare it with the destination’s own model on those same pages.</p>
+<div class="scroll"><table id="transfer"></table></div></section>
+<section><div class="eyebrow">05 &nbsp; / &nbsp; Shared contexts</div><h2>How widely are uses spread?</h2>
+<div class="row"><p class="note">A single clustering across all six decades groups pages by vocabulary. The effective number of groups equals 2 raised to the Shannon entropy in bits. Greater evenness across groups produces a higher number.</p>
+<div class="controls"><label>Groups <select id="k"><option selected>6</option><option>10</option><option>14</option></select></label>
+<label>Weight equally <select id="mode"><option value="books">Books</option><option value="pages">Pages</option></select></label></div></div>
+<div class="twos"><div id="diversity" class="scroll panel"></div><div id="stability" class="counts"></div></div>
+<div class="scroll"><table id="divStats"></table></div>
+<p class="note">Intervals resample contributing test books 500 times with the cluster assignments fixed. They capture sampling variation among these books. They exclude uncertainty in the learned groups.</p>
+<h3 id="themeYear"></h3><p class="note">The percentages show how each noun’s uses are distributed among groups. The words distinguish each group in the training sample. Groups can reflect genre, OCR and publication format as well as political language.</p>
+<div class="scroll"><table id="themes"></table></div></section>
+<section><h3>Reading the pilot</h3>
+<p>Book searches come from HathiTrust Extracted Features. A search match need not yield a qualifying noun. Page labels require the exact spelling tagged NN, NNP or NNS in the body of an English page with at least three sentences. Related spellings remain visible.</p>
+<p>Within each sample and decade, five overlapping training draws of 1,500 volumes share 120 calibration and 200 test volumes. Every training draw uses all pages with any focal noun and a random one in sixteen of other pages, weighted by sixteen. Calibration and test pages retain their observed frequencies. Bibliographic records stay in one role. The three samples overlap, and the collection changes across decades. The main fits retain the original 35-penalty grid. Calibration selected its weakest penalty in 523 of 810 fits. The wider-grid sensitivity check is reported separately.</p>
+<p>Lines join six sampled decades. Intervening decades were not measured. Scores are averages over five draws. Differences are descriptive. Each sample has its own test set. Clusters use held-out pages for evaluation and have no predefined historical meaning.</p></section>
+</article><footer>Shared books &nbsp; / &nbsp; A six-decade pilot &nbsp; · &nbsp; Aggregate results only</footer></main>
+<script type="application/json" id="data">
+__DATA__
+</script>
+<script>
+__SCRIPT__
+</script></body></html>

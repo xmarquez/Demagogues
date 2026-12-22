@@ -4,8 +4,8 @@ if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", ".UTF-8"
 
 # render.R builds a copy of this folder elsewhere and points back here with SITE_DATA
 root <- Sys.getenv("SITE_DATA", "../data")
-v4 <- file.path(root, "v4_20261221")
-v5 <- file.path(root, "v5_20261221")
+# The v4 and v5 tables, with the elastic net from the longer penalty search (penalty/tables.R)
+results <- file.path(root, "corrected_20261222")
 dir.create("data", showWarnings = FALSE)
 
 read_table <- \(dir, name) read.csv(file.path(dir, paste0(name, ".csv")), fileEncoding = "UTF-8", na.strings = "")
@@ -33,9 +33,9 @@ source("defaults.R", encoding = "UTF-8")
 write_js(defaults, "SITE", "data/defaults.js")
 
 # Word explorer
-if (is_stale("data/explorer.js", v5, c("performance", "support"))) {
-  models <- read_table(v5, "performance")
-  support <- read_table(v5, "support")
+if (is_stale("data/explorer.js", results, c("performance", "support"))) {
+  models <- read_table(results, "performance")
+  support <- read_table(results, "support")
   stopifnot(
     !anyDuplicated(models[c("target", "year", "tag")]),
     all(support$target != support$word),
@@ -50,14 +50,14 @@ if (is_stale("data/explorer.js", v5, c("performance", "support"))) {
 }
 
 # Conditional prediction
-if (is_stale("data/conditional.js", v4, c("conditional", "masked", "context_words", "masked_words"))) {
+if (is_stale("data/conditional.js", results, c("conditional", "masked", "context_words", "masked_words"))) {
   context <- rbind(
-    transform(read_table(v4, "conditional"), mask = "exact"),
-    transform(read_table(v4, "masked"), mask = "family")
+    transform(read_table(results, "conditional"), mask = "exact"),
+    transform(read_table(results, "masked"), mask = "family")
   )
   terms <- rbind(
-    transform(read_table(v4, "context_words"), mask = "exact"),
-    transform(read_table(v4, "masked_words"), mask = "family")
+    transform(read_table(results, "context_words"), mask = "exact"),
+    transform(read_table(results, "masked_words"), mask = "family")
   )
   stopifnot(nrow(context) > 0, nrow(terms) > 0)
   terms <- pack(terms, paste(terms$mask, terms$year, terms$term, terms$kind), c("word", "weight"))

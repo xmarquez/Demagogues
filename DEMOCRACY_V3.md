@@ -45,12 +45,12 @@ A useful next comparison is to train on context pages, excluding both the condit
 
 ## Which classifier should we use?
 
-**Keep elastic net for signed word associations and use XGBoost as a second predictive benchmark.** Both improved. XGBoost led on average precision (AP) overall, helped by an unusually large advantage in the 1860s. Across the five other decades tuned elastic net averaged .2750 and tuned XGBoost .2741. This sensitivity check was prompted by the results. The data give little reason to choose a single reader for every decade.
+**Keep elastic net for signed word associations and use XGBoost as a second predictive benchmark.** Both improved. XGBoost led on average precision (AP) overall, helped by an unusually large advantage in the 1860s. Across the five other decades tuned elastic net averaged .2785 and tuned XGBoost .2741. This sensitivity check was prompted by the results. The data give little reason to choose a single reader for every decade.
 
 | Model | Baseline AP | Selected AP | Selected F1 | Selected ROC AUC |
 |---|---:|---:|---:|---:|
 | XGBoost | .2623 | .2827 | .3313 | .8951 |
-| Elastic net | .2724 | .2758 | .3265 | .8985 |
+| Elastic net | .2760 | .2794 | .3298 | .8989 |
 | LiblineaR L2 SVM | — | .2607 | .3177 | .8882 |
 | LiblineaR L1 SVM | — | .2499 | .3102 | .8947 |
 | Multinomial / complement naïve Bayes | .1765 | .1893 | .2589 | .8517 |
@@ -59,25 +59,25 @@ The comparison uses **1,200 fresh volumes**, 200 per decade, excluding bibliogra
 
 | Decade | XGBoost | Elastic net | L2 SVM | L1 SVM | Bayes |
 |---|---:|---:|---:|---:|---:|
-| 1860s | .326 | .279 | .280 | .213 | .255 |
+| 1860s | .326 | .284 | .280 | .213 | .255 |
 | 1900s | .225 | .226 | .210 | .202 | .138 |
 | 1920s | .211 | .209 | .192 | .190 | .145 |
-| 1940s | .363 | .367 | .353 | .363 | .273 |
-| 1970s | .208 | .221 | .199 | .197 | .135 |
-| 1990s | .363 | .352 | .330 | .334 | .191 |
+| 1940s | .363 | .373 | .353 | .363 | .273 |
+| 1970s | .208 | .225 | .199 | .197 | .135 |
+| 1990s | .363 | .360 | .330 | .334 | .191 |
 
 ### What tuning changed
 
 1. **XGBoost.** Raising the ceiling from 180 to 600 and patience from 15 to 35 improved mean AP to .2768, accounting for most of the gain. A separate 30-setting screen selected depth 7, learning rate .025, row sampling .8, feature sampling .3, L2 penalty .5 and minimum child weight 1. At full size this beat the baseline in 29 of 30 paired draws. Four selected the maximum of 600 rounds. The baseline reconstructs the old stopping rule on the longer training path. It uses the same new test books as the other models.
-2. **Elastic net.** Alpha .1 won on calibration AP over .5 and .9 in all 30 draws. The improvement over the .5 baseline held in all 30 paired evaluations. This is the edge of the grid, leaving room to examine stronger ridge weighting in a future study. Denser weights can affect historical entropy comparisons.
+2. **Elastic net.** Alpha .1 won on calibration AP over .5 and .9 in all 30 draws. The improvement over the .5 baseline held in all 30 paired evaluations. This is the edge of the grid, leaving room to examine stronger ridge weighting in a future study. Denser weights can affect historical entropy comparisons. The first search tried 35 penalties and chose the weakest in all 30 draws at every alpha. The elastic-net results here come from a [longer search](penalty/README.md) that adds 30 weaker ones.
 3. **LiblineaR.** Version 2.50-2 completed both SVMs in every decade. The 80-setting screen selected length-normalised PPMI at cost .1 for both, with class balancing for L1 only. Continuous margins were checked against the solver's class predictions.
 4. **Naïve Bayes.** Among 144 configurations per draw, calibration chose binary counts 16 times and logarithmically weighted counts 14 times. Smoothing of .1 or less won 28 times. Tuning improved all 30 paired evaluations. The private checkpoints retain the log weights and class-conditional probability differences for historical comparisons.
 
-[Evaluation scores](data/v3_20261220/metrics.csv) · [Decade means](data/v3_20261220/by_decade.csv) · [Overall means](data/v3_20261220/performance.csv)
+[Evaluation scores](data/v3_20261220/metrics.csv) · [Decade means](data/v3_20261220/by_decade.csv) · [Overall means](data/v3_20261220/performance.csv) · [Elastic net with the longer search](data/penalty_20261222/fits.csv). The first three files and the offline explorer hold the original search.
 
 ## Run quality
 
-All 270 planned evaluations finished. The six preparation jobs initially reported a failure after saving their data, because the wrapper expected a nonempty return. The code now returns the saved path. All 36 input files were read successfully. All 30 full training and calibration counts and the original elastic-net penalty choices agreed with v2. Eight logistic calibration warnings flagged near-zero or near-one fitted probabilities. All corrections converged with finite losses. AP uses the original ranking.
+All 270 planned evaluations finished. The six preparation jobs initially reported a failure after saving their data, because the wrapper expected a nonempty return. The code now returns the saved path. All 36 input files were read successfully. All 30 full training and calibration counts and the elastic-net penalty choices in the original search agreed with v2. Eight logistic calibration warnings flagged near-zero or near-one fitted probabilities. All corrections converged with finite losses. AP uses the original ranking.
 
 [Slurm accounting](data/v3_20261220/accounting.csv) recorded **10.72 of 19.20 allocated CPU-hours used (55.8%)** including preparation, peaking at 200 CPUs across these arrays. The full tree paths used about one CPU of two. The paired tree screen achieved 92.4% and the linear jobs 81.2%. The census averaged 52.1%, with 21.8% on one node and about 79–81% on the others. The cause of that discrepancy remains open. Future submission scripts pair full tree paths and reduce concurrency. That revision passed syntax checks and has yet to be benchmarked.
 

@@ -172,7 +172,7 @@ ul.task-list li input[type="checkbox"] {
 <dl>
 <dt>Elastic net</dt>
 <dd>
-Positive logistic coefficients on PPMI-weighted words. Mixing parameter 0.1, with penalty chosen by calibration average precision.
+Positive logistic coefficients on PPMI-weighted words. Mixing parameter 0.1, with the penalty chosen from up to 65 values by calibration average precision.
 </dd>
 <dt>Linear SVM</dt>
 <dd>
@@ -190,7 +190,7 @@ Split gain on raw counts through the selected boosting round, up to 600 trees of
 </section>
 <section id="the-conditional-experiment" class="level2">
 <h2 class="anchored" data-anchor-id="the-conditional-experiment">The conditional experiment</h2>
-<p>Ten terms, six decades and one unavailable pairing. Each decade uses a 60/20/20 split of the pooled training records. We compare two separately fitted classifiers against models with shared word weights, with or without context interactions. The training arms have the same positive and negative page counts. Records and page lengths can still differ. All four models are regularised logistic regressions. The context indicator can shift the intercept. Interactions have twice the penalty of shared coefficients.</p>
+<p>Ten terms, six decades and one unavailable pairing. Each decade uses a 60/20/20 split of the pooled training records. We compare two separately fitted classifiers against models with shared word weights, with or without context interactions. The training arms have the same positive and negative page counts. Records and page lengths can still differ. All four models are regularised logistic regressions, each with its penalty chosen from up to 52 values on calibration pages that mention the term. The context indicator can shift the intercept. Interactions have twice the penalty of shared coefficients.</p>
 <p>Words are case-insensitive tokens. Names may be ambiguous. These results are exploratory and the interval estimates are unadjusted for multiple comparisons. The paper’s methods report gives sample counts and limitations.</p>
 
 
