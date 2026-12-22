@@ -157,6 +157,8 @@ The data don't record word order, so the phrases are inferred. Decide how to han
 | v4 | How do four models compare? Does context matter? | [DEMOCRACY_V4.md](../DEMOCRACY_V4.md), [contexts](../v4/contexts.md) | [Conditional page](../docs/conditional.html), [original v4 site](../data/v4_20261221/index.html) |
 | v5 | What about *liberty* and *freedom*? | [DEMOCRACY_V5.md](../DEMOCRACY_V5.md) | [New site](../docs/index.html), [original v5 site](../data/v5_20261221/index.html) |
 | v6 | How do the three words compare on the same books? | [DEMOCRACY_V6.md](../DEMOCRACY_V6.md) | [v6 draft site](../data/v6_20261222/index.html) (original search) |
+| Authority | What about *authority*, *authoritarian* and *authoritarianism*? | [AUTHORITY.md](../AUTHORITY.md) | [New site](../docs/index.html#view-authoritarianism) |
+| Related words hidden | Do the v4 and v5 results depend on words like *democratic*? (Answer: the change from *liberty* to *freedom* doesn't) | [families](../families/README.md) | "Related words" on the [new site](../docs/index.html) |
 
 If you open only one thing, open the [new site](../docs/index.html). It includes the v4 results for *democracy*.
 

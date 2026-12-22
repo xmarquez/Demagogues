@@ -45,6 +45,19 @@ shared20_resources <- function() {
              partition = "parallel")
 }
 
+#' Resources for fitting authority, authoritarian and authoritarianism.
+#' @return Settings per stage, copied to authority/fit_resources.tsv. `limit` is paired tasks at once.
+authority_reader_resources <- function() {
+  data.frame(stage = c("extract", "pack", "prepare", "linear", "tree", "linear-family", "tree-family"), cpus = 2L,
+             limit = c(48, 24, 10, 16, 24, 16, 24), gib = c(5, 4, 20, 12, 9, 12, 9), minutes = c(60, 60, 60, 60, 90, 60, 90))
+}
+
+#' Resources for refitting democracy, liberty and freedom with their related words hidden.
+#' @return Settings per stage, copied to families/resources.tsv. `limit` is paired tasks at once.
+family_reader_resources <- function() {
+  data.frame(stage = c("linear", "tree"), cpus = 2L, limit = c(20, 48), gib = c(12, 8), minutes = c(60, 90))
+}
+
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {
