@@ -4,7 +4,7 @@ if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", ".UTF-8"
 
 # render.R builds a copy of this folder elsewhere and points back here with SITE_DATA
 root <- Sys.getenv("SITE_DATA", "../data")
-# The v4 and v5 tables, with the elastic net from the longer penalty search (penalty/tables.R)
+# Corrected v4 and v5 tables and the v6 refit (penalty/tables.R and v6/refit_report.R)
 results <- file.path(root, "corrected_20261222")
 dir.create("data", showWarnings = FALSE)
 
@@ -62,4 +62,43 @@ if (is_stale("data/conditional.js", results, c("conditional", "masked", "context
   stopifnot(nrow(context) > 0, nrow(terms) > 0)
   terms <- pack(terms, paste(terms$mask, terms$year, terms$term, terms$kind), c("word", "weight"))
   write_js(list(context = context, terms = terms), "DB", "data/conditional.js")
+}
+
+# Shared books. The sampling frame is unchanged. All model outputs come from the refit.
+pilot <- file.path(root, "v6_20261222")
+refit <- file.path(results, "v6")
+tables <- c("performance", "similarity", "transfer")
+output <- "data/shared-books.js"
+if (is_stale(output, refit, c(tables, "rankings", "support")) | is_stale(output, pilot, "design")) {
+  shared <- setNames(lapply(tables, \(x) read_table(refit, x)), tables)
+  shared$design <- read_table(pilot, "design")[c("year", "frame", "eligible")]
+  shared$similarity <- shared$similarity[c("year", "frame", "target", "other", "js_bits", "cosine", "overlap50")]
+  support <- subset(read_table(refit, "support"), mask == "pair")
+  shared$leaders <- lapply(
+    split(support, paste(support$frame, support$year, support$target, support$other)),
+    \(z) head(z[c("word", "draws")], 12)
+  )
+
+  # A word counts once per draw in which BOTH separate fits rank it in the top 50.
+  # Intersecting the five-draw summary lists would give spurious matches.
+  ranks <- subset(read_table(refit, "rankings"), mask == "shared",
+                  select = c(frame, year, draw, target, word, rank))
+  stopifnot(!anyDuplicated(ranks[c("frame", "year", "draw", "target", "word")]),
+            all(ranks$rank <= 50), nrow(shared$design) == 18, nrow(shared$similarity) == 54,
+            nrow(shared$performance) == 216, nrow(shared$transfer) == 216, length(shared$leaders) == 108)
+  keys <- c("frame", "year", "target", "other")
+  matched <- merge(shared$similarity[keys], ranks, by = c("frame", "year", "target"))
+  names(ranks)[4] <- "other"
+  matched <- merge(matched, ranks, by = c("frame", "year", "draw", "other", "word"))
+  lists <- split(matched, do.call(paste, matched[keys]))
+  for (i in seq_len(nrow(shared$similarity))) {
+    key <- do.call(paste, shared$similarity[i, keys])
+    stopifnot(isTRUE(all.equal(NROW(lists[[key]]) / 5, shared$similarity$overlap50[i])))
+  }
+  shared$common <- lapply(lists, function(z) {
+    counts <- aggregate(list(draws = z$draw), list(word = z$word), length)
+    counts$rank <- unname(tapply(z$rank.x + z$rank.y, z$word, mean)[counts$word])
+    head(counts[order(-counts$draws, counts$rank, counts$word, method = "radix"), c("word", "draws")], 12)
+  })
+  write_js(shared, "DB", output)
 }

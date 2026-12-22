@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2b9df336db18b3b9f692e94cb7cc43c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-6742a0bce87b21e86a54b5995a39eb39.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -96,6 +96,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Word explorer</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./shared-books.html"> 
+<span class="menu-text">Shared books</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./conditional.html"> 
 <span class="menu-text">Conditional prediction</span></a>
   </li>  
@@ -129,6 +133,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#what-is-being-predicted" id="toc-what-is-being-predicted" class="nav-link active" data-scroll-target="#what-is-being-predicted">What is being predicted?</a></li>
   <li><a href="#how-to-read-the-word-map" id="toc-how-to-read-the-word-map" class="nav-link" data-scroll-target="#how-to-read-the-word-map">How to read the word map</a></li>
   <li><a href="#how-the-readers-differ" id="toc-how-the-readers-differ" class="nav-link" data-scroll-target="#how-the-readers-differ">How the readers differ</a></li>
+  <li><a href="#shared-books" id="toc-shared-books" class="nav-link" data-scroll-target="#shared-books">Shared books</a></li>
   <li><a href="#the-conditional-experiment" id="toc-the-conditional-experiment" class="nav-link" data-scroll-target="#the-conditional-experiment">The conditional experiment</a></li>
   </ul>
 </nav>
@@ -156,7 +161,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Each reader predicts one exact noun in its own workset. The same label rule (NN, NNP or NNS) and the same four model recipes apply to all three words. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. The conditional experiment covers democracy alone.</p>
+<p>In the <a href="./index.html">Word explorer</a> each reader predicts one exact noun in its own workset. The same label rule (NN, NNP or NNS) and the same four model recipes apply to all three words. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. <a href="./shared-books.html">Shared books</a> holds the books fixed across nouns and uses the elastic net alone. The conditional experiment covers democracy alone.</p>
 <section id="what-is-being-predicted" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-being-predicted">What is being predicted?</h2>
 <p>The label is a body occurrence of the selected noun on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as <em>democratic</em> remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.</p>
@@ -187,6 +192,15 @@ Logarithmic word counts with smoothing 0.1. Prediction uses log ratios. The map 
 Split gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class.
 </dd>
 </dl>
+</section>
+<section id="shared-books" class="level2">
+<h2 class="anchored" data-anchor-id="shared-books">Shared books</h2>
+<p>The <a href="./shared-books.html">shared-books comparison</a> covers the 1830s, 1860s, 1900s, 1940s, 1970s and 2000s. The default sample matches all three searches. The other samples match the democracy search or at least one search. A book can match a search without having a page that meets the noun rule. The samples overlap, and matching all three searches may favour longer, more general books.</p>
+<p>Each sample and decade uses five training draws of 1,500 volumes, 120 calibration volumes and 200 test volumes. A catalogue record stays in the same role across samples. Each training draw includes every qualifying page with at least one of the three nouns and a random one in sixteen of the remaining pages, weighted by sixteen. Calibration and testing use all qualifying pages. The five draws share the same test books, so their scores are dependent.</p>
+<p>The elastic net uses 30,000 word and part-of-speech pairs and a mixing parameter of 0.1. Calibration average precision selects among up to 75 penalties. The original 35-penalty search reached its last value in 523 of 810 fits. The refit adds 270 family fits. Nine of 1,080 fits still reached the end, all involving democracy in the two earliest decades of the sample matching any search. That sample had only 91 and 109 positive test pages respectively. The refit reuses the original test books.</p>
+<p><strong>Hiding words.</strong> The target condition removes the exact spelling under every tag. The family condition additionally removes words starting with <em>democra-</em> for democracy, <em>liberties</em> and words starting with <em>libertarian-</em> for liberty, and <em>free</em>, <em>frees</em>, <em>freed</em>, <em>freer</em>, <em>freest</em>, <em>freeing</em> and words starting with <em>freedom-</em> for freedom. The all-three condition removes the three exact spellings and leaves related forms in place.</p>
+<p><strong>Shared clues.</strong> With all three nouns hidden, predict each noun separately. Within each draw, sum positive coefficients by spelling across tags and divide by their total. Jensen–Shannon divergence in bits and cosine similarity compare the full distributions. Top-50 overlap counts spellings present on both lists in that draw. The charts average the five comparisons. The shared clues list breaks recurrence ties by mean rank across both models when jointly listed.</p>
+<p><strong>Contrasting clues.</strong> On pages containing exactly one noun in the selected pair, fit a separate model with all three nouns hidden. Positive and negative coefficients supply opposite lists, ranked within each side. Recurrence ties are broken by median rank when listed. The third noun may appear on the page. A page’s words have no recorded order, so apparent associations may come from set phrases.</p>
 </section>
 <section id="the-conditional-experiment" class="level2">
 <h2 class="anchored" data-anchor-id="the-conditional-experiment">The conditional experiment</h2>

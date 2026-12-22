@@ -64,6 +64,8 @@ If we hide the word *{word}*, which words on the page give it away? Four classif
 ::: {.callout-note collapse="true" appearance="simple"}
 ## Compare the three worksets
 
+In this chart each noun has its own sample of books. To compare the three nouns on the same pages, explore [Shared books](shared-books.qmd).
+
 Each word has its own sample of volumes. The positive rate is the share of test pages containing that noun. Differences in prevalence and book selection affect these scores.
 
 ::: {#comparison .scroll}

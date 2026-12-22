@@ -1,0 +1,136 @@
+---
+title: "Three words, shared books"
+subtitle: "Democracy, liberty and freedom in six decades of English-language books"
+page-layout: full
+toc: false
+search: false
+include-after-body:
+  - text: |
+      <script src="data/defaults.js"></script>
+      <script src="data/shared-books.js"></script>
+      <script src="js/common.js"></script>
+      <script src="js/shared-books.js"></script>
+---
+
+If we hide all three nouns on the same pages, which words give them away? In the 1940s, 1970s and 2000s, the clues to *democracy* look more like those for *freedom* than those for *liberty* by Jensen–Shannon divergence. Try changing the books or the measure to see how well the pattern holds.
+
+```{=html}
+<div class="controls shared-controls">
+<label>Books matching <select id="frame" class="form-select form-select-sm">
+<option value="intersection">All three searches</option>
+<option value="democracy">Democracy search</option>
+<option value="union">Any search</option>
+</select></label>
+<label>Compare <select id="pair" class="form-select form-select-sm">
+<option value="liberty freedom">Liberty &amp; freedom</option>
+<option value="democracy liberty">Democracy &amp; liberty</option>
+<option value="democracy freedom">Democracy &amp; freedom</option>
+</select></label>
+<label>Decade <select id="year" class="form-select form-select-sm"></select></label>
+<label>Measure <select id="metric" class="form-select form-select-sm">
+<option value="js_bits">Jensen–Shannon divergence</option>
+<option value="cosine">Cosine similarity</option>
+<option value="overlap50">Shared top-50 words</option>
+</select></label>
+</div>
+<div id="warning" class="alert alert-warning" role="status" hidden></div>
+```
+
+::: {#scope .template .note}
+{decade} · {eligible} eligible volumes · 1,500 per training draw · 120 for calibration · 200 for testing. Each point averages five training draws with the elastic net. Select a decade on either chart to update the page.
+:::
+
+::::: {.twos}
+
+:::: {}
+
+### Which nouns share clues?
+
+Predict each noun separately, then compare the words with positive weights. The chart shows all three pairs.
+
+::: {#similarity .chart}
+:::
+
+::: {#similarityKey .legend}
+:::
+
+::: {#direction .note}
+:::
+
+::::
+
+:::: {}
+
+### [Can we tell *{first}* from *{second}*?]{#contrast .template}
+
+Take only pages with one of the two nouns. Train a new model to tell which one appeared.
+
+::: {#auc .chart}
+:::
+
+::: {#aucKey .legend}
+:::
+
+::: {.note}
+A score of 0.5 means chance and 1 means perfect separation. The within-book score gives equal weight to each test book with both kinds of page.
+:::
+
+::::
+
+:::::
+
+## [Clues to *{first}* and *{second}* in the {decade}]{#headWords .template}
+
+::: {#readout .template}
+The separate models shared an average of **{overlap} words** in their top 50. The direct comparison used {first_pages} test pages with *{first}* alone in this pair and {second_pages} with *{second}* alone. {both_books} books had both kinds of page.
+:::
+
+::: {#terms .cards}
+:::
+
+::: {.note}
+The first list counts draws in which a word made **both** separate top 50s. The other two count appearances on either side of the direct comparison. A word can help predict both nouns and still favour one over the other. Each list shows up to 12 words, ordered by recurrence and then rank.
+:::
+
+## [Predicting each noun in the {decade}]{#headSingle .template}
+
+What changes when we hide related spellings, or when we hide the other two nouns? Each row uses the same test pages. Average precision (AP) rewards ranking positive pages near the top and depends on how common the noun is.
+
+::: {#single .scroll}
+:::
+
+::: {.note}
+“Family” hides the target and related spellings while leaving the other two nouns visible. “All three” hides the three exact spellings and keeps their relatives. See [Methods](methods.qmd#shared-books) for the full rules.
+:::
+
+## Can one model find another word?
+
+With all three nouns hidden, use a model trained on the source noun to rank pages for the destination noun. Compare it with the destination's own model on the same pages. Removing pages with the source noun also changes the positive rate.
+
+```{=html}
+<div class="controls shared-controls">
+<label>Evaluate on <select id="scopeSel" class="form-select form-select-sm">
+<option value="all">All test pages</option>
+<option value="source_absent">Pages without the source noun</option>
+</select></label>
+</div>
+```
+
+::: {#transfer .scroll}
+:::
+
+### Reading the comparison
+
+The lines connect six sampled decades. We have no observations here for intervening decades. Each sample has its own test set, and samples overlap. Search matches can occur on different pages of a book. Topic, genre and set phrases can all affect these results. The page counts cannot establish which sense an author intended.
+
+This exploratory study uses the corrected search over up to 75 penalties. The test books were also used to evaluate the original, shorter search. [More on the samples and refit](methods.qmd#shared-books).
+
+::: {.messages}
+[Lower values mean more similar clues. Divergence in bits runs from 0 for identical weight shares to 1 for no overlap.]{key="js_bits"}
+[Higher values mean more similar clues. Cosine similarity runs from 0 for no overlap to 1 for identical relative weights.]{key="cosine"}
+[Higher values mean more shared clues. This is the average number of spellings in both top-50 lists, out of 50.]{key="overlap50"}
+[In this sample, only 91 test pages in the 1830s and 109 in the 1860s contain democracy. Treat those democracy results as unreliable. Try the sample matching all three searches.]{key="sparse"}
+[Shared clues]{key="common"}
+[Leaning toward {word}]{key="leaning"}
+[No shared words in the top 50.]{key="none"}
+:::
