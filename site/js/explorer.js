@@ -5,15 +5,35 @@ const {names, colours} = SITE.readers;
 const readers = Object.keys(names), targets = Object.keys(SITE.nouns.names);
 const years = [...new Set(DB.models.map(m => m.year))].sort((a, b) => a - b);
 const byKey = new Map(DB.models.map(m => [m.target + m.tag + m.year, m]));
+// "all" counts readers. `solo` is the last single reader chosen, for the charts that need one.
+let solo = "elastic", lastColour = "support";
 let target, available = [], pins = [], pinSets = {}, limit = 18, cache = "", index, wordList, shownWords;
 
-const model = (reader, year, word = target) => byKey.get(word + reader + year);
+const model = (reader, year, word = target) => byKey.get(word + (reader === "all" ? "elastic" : reader) + year);
 const year = () => +el("year").value, reader = () => el("reader").value;
 const metricName = () => el("metric").selectedOptions[0].text;
 const lookup = (y, t, p) => {
+  if (t === "all") return listings(y, p);
   const [words, draws, rank, mass, top10, top25] = DB.words[[target, y, t, p].join(" ")] || [[], [], [], [], [], []];
   return words.map((word, i) => ({word, draws: draws[i], rank: rank[i], mass: mass[i], 10: top10[i], 25: top25[i], 50: draws[i]}));
 };
+
+// Words that at least one reader lists: in its top 50 in at least three of five draws. Weights are on different scales, so
+// they are left out. The order is most readers, then most draws, then best average rank.
+function listings(y, p) {
+  const found = new Map();
+  for (const r of readers) for (const w of lookup(y, r, p)) if (w.draws >= 3) {
+    if (!found.has(w.word)) found.set(w.word, {word: w.word, by: [], times: 0, ranks: 0});
+    const f = found.get(w.word);
+    f.by.push(r);
+    f.times += w.draws;
+    f.ranks += w.rank;
+  }
+  return [...found.values()].map(({word, by, times, ranks}) => {
+    const rank = ranks / by.length;
+    return {word, by, times, rank, draws: by.length, mass: by.length * 1e4 + times * 100 + 50 - rank};
+  }).sort((a, b) => b.mass - a.mass);
+}
 
 function selectTarget(t) {
   const y = year() || 1830;
@@ -46,9 +66,9 @@ function performance() {
   el("next").disabled = y === available.at(-1);
   lineChart("plot", {
     years, lo, hi, step, digits: k === "loss" ? 2 : 1, selected: y, height: 320, xTitle: "Decade", yTitle: metricName(),
-    label: names[t] + " in the " + y + "s, " + fixed(m[k]),
+    label: (t === "all" ? readers : [t]).map(r => names[r] + " in the " + y + "s, " + fixed(model(r, y)[k])).join(". "),
     shade: a => { const d = model(t, a); return !d ? "gap" : d.cap < 3000 ? "limited" : null; },
-    series: [...readers.filter(r => r !== t), t].map(r => ({colour: colours[r], minor: r !== t, values: years.map(a => model(r, a)?.[k])})),
+    series: (t === "all" ? readers : [...readers.filter(r => r !== t), t]).map(r => ({colour: colours[r], minor: r !== t, values: years.map(a => model(r, a)?.[k])})),
     tip: a => a + "s · " + (model(t, a) ? readers.map(r => names[r] + " " + fixed(model(r, a)[k])).join(" · ") : "Unavailable")
   });
   el("scores").innerHTML = readers.map(r => '<button type="button" data-model="' + r + '" aria-pressed="' + (r === t) + '" style="--reader:' + colours[r] +
@@ -56,7 +76,7 @@ function performance() {
   say("sample", {cap: num(m.cap), hits: num(m.hits), pages: num(m.pages), books: m.test_n, word: target, rate: percent(m.hits / m.pages, 2)});
   el("metricnote").innerHTML = [
     message("metric-" + k, {word: target}), message("metric-average"),
-    k === "ap" ? message("metric-range", {reader: names[t], low: fixed(m.ap_min), high: fixed(m.ap_max), decade: y + "s"}) : ""
+    k === "ap" && t !== "all" ? message("metric-range", {reader: names[t], low: fixed(m.ap_min), high: fixed(m.ap_max), decade: y + "s"}) : ""
   ].join(" ");
 }
 
@@ -78,22 +98,39 @@ function buildIndex() {
 
 function describe(word, y) {
   const r = index.get(word)?.byYear[y];
+  if (reader() === "all") return r ? plain("tile-listed-all", {word, decade: y + "s", n: r.draws, readers: r.by.map(a => names[a]).join(", "), draws: r.times}) :
+    plain("tile-unlisted-all", {word, decade: y + "s"});
   return r ? plain("tile-listed", {word, decade: y + "s", draws: r.draws, rank: r.rank, share: percent(r.mass, 2)}) :
     plain("tile-unlisted", {word, decade: y + "s"});
 }
 
+// All readers together can only be coloured by how many list a word
+function matchColour(all) {
+  const c = el("colour");
+  if (c.disabled === all) return;
+  if (all) lastColour = c.value;
+  c.querySelector("[value=readers]").hidden = !all;
+  c.value = all ? "readers" : lastColour;
+  c.disabled = all;
+}
+
 function associations() {
   buildIndex();
+  matchColour(reader() === "all");
   const y = year(), t = reader(), p = el("pos").value, order = el("rows").value, peaks = order.startsWith("peaks"), colour = el("colour").value;
-  say("assocTitle", {reader: names[t], decade: y + "s"});
-  el("why").innerHTML = [message("reader-" + t, {word: target}), message("tiles-" + colour), message("tiles-blank"), p === "ism" ? message("tiles-ism") : ""].join(" ");
+  const all = t === "all";
+  say("assocTitle", {reader: all ? plain("all-readers") : names[t], decade: y + "s"});
+  el("why").innerHTML = [
+    message("reader-" + t, {word: target}), message("tiles-" + colour), message(all ? "tiles-blank-all" : "tiles-blank"),
+    p === "ism" ? message("tiles-ism") + (all ? "" : " " + message("tiles-ism-share")) : ""
+  ].join(" ");
   const pool = (order === "decade" ? lookup(y, t, p).map(a => index.get(a.word)) : wordList).filter(a => !pins.includes(a.word));
   const chosen = pool.slice(0, limit);
   if (peaks) chosen.sort((a, b) => (order === "peaks" ? b.peak - a.peak : a.peak - b.peak) || b.total - a.total);
   shownWords = [...pins.map(w => index.get(w) || {word: w, byYear: {}, max: 0}), ...chosen];
   const top = Math.max(1e-10, ...shownWords.map(w => w.max));
-  const value = r => !r ? null : colour === "mass" ? Math.sqrt(r.mass / top) : (r.draws - 1) / 4;
-  el("key").innerHTML = colour === "mass" ? tileKey("0%", percent(top, 2), 9) : tileKey("1", "5 draws", 5);
+  const value = r => !r ? null : colour === "mass" ? Math.sqrt(r.mass / top) : (r.draws - 1) / (all ? 3 : 4);
+  el("key").innerHTML = colour === "mass" ? tileKey("0%", percent(top, 2), 9) : all ? tileKey("1", "4 readers", 4) : tileKey("1", "5 draws", 5);
   el("pins").innerHTML = pins.map(w => '<button type="button" class="btn btn-sm btn-outline-secondary" data-remove="' + esc(w) + '" title="Remove pinned word">' + esc(w) + " ×</button>").join("");
   let html = '<div class="line head"><span></span>' + years.map(a => '<button type="button" ' + (model(t, a) ? "" : "disabled ") + 'data-year="' + a +
     '" class="' + (a === y ? "chosen" : "") + '">' + a + "</button>").join("") + "</div>";
@@ -109,7 +146,7 @@ function associations() {
     html += "</div>";
   }
   el("heat").innerHTML = html;
-  el("hover").innerHTML = message("hover-help") + (peaks ? " " + message("hover-peaks") : "");
+  el("hover").innerHTML = message("hover-help") + (peaks ? " " + message(all ? "hover-peaks-all" : "hover-peaks") : "");
   el("more").hidden = pool.length <= 18;
   el("more").textContent = limit < pool.length ? "Show more words" : "Show fewer words";
   say("compareTitle", {decade: y + "s"});
@@ -125,7 +162,7 @@ function sharedCount(y, a, b, k) {
 }
 
 function agreement() {
-  const y = year(), t = reader(), k = el("depth").value, p = el("pos").value, decade = y + "s";
+  const y = year(), t = solo, k = el("depth").value, p = el("pos").value, decade = y + "s";
   const others = readers.filter(r => r !== t);
   say("agreeIntro", {k, reader: names[t]});
   say("agreeTitle", {reader: names[t], decade});
@@ -165,7 +202,7 @@ function agreement() {
 }
 
 function comparison() {
-  const y = year(), k = el("metric").value, t = reader();
+  const y = year(), k = el("metric").value, t = solo;
   el("comparison").innerHTML = table([y + "s · " + metricName(), "Test pages", "Positive rate", ...Object.values(names)], targets.map(w => {
     const m = model("elastic", y, w);
     return '<tr class="' + (w === target ? "active" : "") + '"><th>' + SITE.nouns.names[w] + "</th>" + (m ? "<td>" + num(m.pages) + "</td><td>" + percent(m.hits / m.pages, 2) +
@@ -188,7 +225,13 @@ function comparison() {
   el("pairs").innerHTML = html;
 }
 
-function render() { performance(); associations(); agreement(); comparison(); }
+function render() {
+  if (reader() !== "all") solo = reader();
+  performance();
+  associations();
+  agreement();
+  comparison();
+}
 function jump(y) {
   if (!available.includes(+y)) return;
   el("notice").textContent = "";
@@ -213,7 +256,11 @@ el("targetButtons").onclick = e => {
 };
 for (const id of ["scores", "agreeScores"]) el(id).onclick = e => {
   const b = e.target.closest("[data-model]");
-  if (b) { el("reader").value = b.dataset.model; render(); }
+  if (!b) return;
+  solo = b.dataset.model;
+  // Comparing readers further down the page leaves "All readers" on in the word map
+  if (id === "scores" || reader() !== "all") el("reader").value = solo;
+  render();
 };
 for (const id of ["plot", "agreePlot"]) onYear(id, jump);
 el("prev").onclick = () => jump(available[available.indexOf(year()) - 1]);
@@ -261,10 +308,13 @@ el("pairs").onclick = e => {
   if (to) el("assocTitle").scrollIntoView();
 };
 el("download").onclick = () => {
-  const rows = ["target,reader,pos,word,decade,draws_top50,median_rank_when_listed,mean_share_zero_if_unlisted"];
+  const all = reader() === "all";
+  const rows = ["target,reader,pos,word,decade," + (all ? "readers_listing_of_4,draws_top50_those_readers,mean_of_their_median_ranks" :
+    "draws_top50,median_rank_when_listed,mean_share_zero_if_unlisted")];
   for (const w of shownWords) for (const y of years) {
     const r = w.byYear[y], known = available.includes(y);
-    rows.push([target, reader(), el("pos").value, w.word, y, known ? r?.draws || 0 : "", r?.rank ?? "", known ? r?.mass || 0 : ""].join(","));
+    rows.push([target, reader(), el("pos").value, w.word, y, known ? r?.draws || 0 : "",
+      ...(all ? [known ? r?.times || 0 : "", r?.rank ?? ""] : [r?.rank ?? "", known ? r?.mass || 0 : ""])].join(","));
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([rows.join("\n")], {type: "text/csv;charset=utf-8"}));
@@ -272,7 +322,7 @@ el("download").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-options("reader", Object.entries(names), "elastic");
+options("reader", [...Object.entries(names), ["all", plain("all-readers")]], "elastic");
 for (const id of ["year", "reader", "metric", "pos", "rows", "colour"]) el(id).onchange = () => {
   if (id === "rows") limit = 18;
   el("notice").textContent = "";

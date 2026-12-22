@@ -104,6 +104,7 @@ Each number counts draws in the top 50 across all parts of speech. A blank means
 <label>Colour <select id="colour" class="form-select form-select-sm">
 <option value="support">Draws in top 50</option>
 <option value="mass">Weight share</option>
+<option value="readers" hidden>Readers listing it</option>
 </select></label>
 <form id="query">
 <label>Follow a word <input type="search" id="search" class="form-control form-control-sm" placeholder="e.g. liberty" list="suggest" maxlength="64" autocomplete="off"></label>
@@ -189,17 +190,25 @@ each one is used, so leave it alone.
 [Positive SVM weights.]{key="reader-svm"}
 [Positive differences in word probabilities between pages with and without {word}.]{key="reader-bayes"}
 [Tree split gain in either direction.]{key="reader-tree"}
+[All readers]{key="all-readers"}
+[How many of the four readers list each word, meaning it reaches their top 50 in at least three of five draws. Their weights are on different scales, so we count readers and don't average weights. XGBoost's list can include words that point away from *{word}*.]{key="reader-all"}
 [Darker tiles show more appearances in the top 50.]{key="tiles-support"}
 [Darker tiles show larger shares on a square-root scale.]{key="tiles-mass"}
+[Darker tiles show more readers.]{key="tiles-readers"}
 [A blank means the word missed the top 50 in every draw.]{key="tiles-blank"}
-[Here the top 50 counts only words ending in *-ism*. There are often fewer than 50 with any weight, so the list also takes in weak clues. Colour by weight share to see which ones matter.]{key="tiles-ism"}
+[A blank means no reader lists it.]{key="tiles-blank-all"}
+[Here the top 50 counts only words ending in *-ism*. There are often fewer than 50 with any weight, so the list also takes in weak clues.]{key="tiles-ism"}
+[Colour by weight share to see which ones matter.]{key="tiles-ism-share"}
 [{word} · {decade} · {draws}/5 draws in the top 50 · Median rank {rank} when listed · Mean share {share}]{key="tile-listed"}
 [{word} · {decade} · Outside the top 50 in all five draws]{key="tile-unlisted"}
-[Hover or focus a tile for its rank and share. Select a column to change decade. Select a word to pin it.]{key="hover-help"}
+[{word} · {decade} · Listed by {n} of 4 readers ({readers}), in {draws} of their draws]{key="tile-listed-all"}
+[{word} · {decade} · Not listed by any reader]{key="tile-unlisted-all"}
+[Hover or focus a tile for details. Select a column to change decade. Select a word to pin it.]{key="hover-help"}
 [◆ marks each unpinned word's peak share.]{key="hover-peaks"}
+[◆ marks the decade when most readers list the word. Draws, then average rank, settle ties.]{key="hover-peaks-all"}
 
-[{reader}. Only positive weights count. Choose a reader in the chart above.]{key="pairs-linear"}
-[{reader}. Split gain can indicate either a positive or a negative association. Choose a reader in the chart above.]{key="pairs-tree"}
+[{reader}. Only positive weights count. Choose a single reader to change this.]{key="pairs-linear"}
+[{reader}. Split gain can indicate either a positive or a negative association. Choose a single reader to change this.]{key="pairs-tree"}
 
 [Each value averages pairs of different training draws, which can share books.]{key="agree-average"}
 [Lists get steadier as training samples grow, so the rise up to the 1830s says little about the concept itself.]{key="agree-size"}
