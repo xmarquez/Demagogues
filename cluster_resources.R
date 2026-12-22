@@ -36,6 +36,15 @@ shared_refit_resources <- function() {
   data.frame(stage = "refit", partition = "parallel", cpus = 2L, tasks = 45L, limit = 23L, gib = 12L, minutes = 90L)
 }
 
+#' Resource settings for the independent shared-books extension.
+#' @return Per-stage Slurm limits, exported by shared20/schedule.R.
+shared20_resources <- function() {
+  data.frame(stage = c("pilot", "design", "extract", "pack", "fit"),
+             cpus = 2L, limit = c(20L, 1L, 36L, 7L, 32L),
+             gib = c(12L, 7L, 3L, 10L, 14L), minutes = c(60L, 180L, 50L, 75L, 110L),
+             partition = "parallel")
+}
+
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {

@@ -93,15 +93,13 @@ if (is_stale("data/conditional.js", results, c("conditional", "masked", "context
   write_js(list(context = context, terms = terms), "DB", "data/conditional.js")
 }
 
-# Shared books. The sampling frame is unchanged. All model outputs come from the refit.
-pilot <- file.path(root, "v6_20261222")
-refit <- file.path(results, "v6")
-tables <- c("performance", "similarity", "transfer")
+# Shared books. The 20-decade report retains the six frozen pilot samples.
+refit <- file.path(root, "shared20_20261222")
+tables <- c("performance", "similarity", "transfer", "gaps")
 output <- "data/shared-books.js"
-if (is_stale(output, refit, c(tables, "rankings", "support")) | is_stale(output, pilot, "design")) {
+if (is_stale(output, refit, c(tables, "rankings", "support", "design"))) {
   shared <- setNames(lapply(tables, \(x) read_table(refit, x)), tables)
-  shared$design <- read_table(pilot, "design")[c("year", "frame", "eligible")]
-  shared$similarity <- shared$similarity[c("year", "frame", "target", "other", "js_bits", "cosine", "overlap50")]
+  shared$design <- read_table(refit, "design")[c("year", "frame", "eligible")]
   support <- subset(read_table(refit, "support"), mask == "pair")
   shared$leaders <- lapply(
     split(support, paste(support$frame, support$year, support$target, support$other)),
@@ -110,19 +108,22 @@ if (is_stale(output, refit, c(tables, "rankings", "support")) | is_stale(output,
 
   # A word counts once per draw in which BOTH separate fits rank it in the top 50.
   # Intersecting the five-draw summary lists would give spurious matches.
-  ranks <- subset(read_table(refit, "rankings"), mask == "shared",
-                  select = c(frame, year, draw, target, word, rank))
-  stopifnot(!anyDuplicated(ranks[c("frame", "year", "draw", "target", "word")]),
-            all(ranks$rank <= 50), nrow(shared$design) == 18, nrow(shared$similarity) == 54,
-            nrow(shared$performance) == 216, nrow(shared$transfer) == 216, length(shared$leaders) == 108)
-  keys <- c("frame", "year", "target", "other")
-  matched <- merge(shared$similarity[keys], ranks, by = c("frame", "year", "target"))
-  names(ranks)[4] <- "other"
-  matched <- merge(matched, ranks, by = c("frame", "year", "draw", "other", "word"))
+  ranks <- subset(read_table(refit, "rankings"), mask %in% c("shared","strict"),
+                  select = c(frame, year, draw, mask, target, word, rank))
+  n <- nrow(shared$design)
+  stopifnot(!anyDuplicated(ranks[c("frame", "year", "draw", "mask", "target", "word")]),
+            all(ranks$rank <= 50), setequal(unique(shared$design$year), seq(1820,2010,10)),
+            n == 60, nrow(shared$similarity) == 18*n, nrow(shared$gaps) == 4*n,
+            nrow(shared$performance) == 15*n, nrow(shared$transfer) == 12*n, length(shared$leaders) == 6*n)
+  keys <- c("frame", "year", "mask", "target", "other")
+  same <- subset(shared$similarity, comparison == "matched")
+  matched <- merge(same[keys], ranks, by = c("frame", "year", "mask", "target"))
+  names(ranks)[names(ranks)=="target"] <- "other"
+  matched <- merge(matched, ranks, by = c("frame", "year", "mask", "draw", "other", "word"))
   lists <- split(matched, do.call(paste, matched[keys]))
-  for (i in seq_len(nrow(shared$similarity))) {
-    key <- do.call(paste, shared$similarity[i, keys])
-    stopifnot(isTRUE(all.equal(NROW(lists[[key]]) / 5, shared$similarity$overlap50[i])))
+  for (i in seq_len(nrow(same))) {
+    key <- do.call(paste, same[i, keys])
+    stopifnot(isTRUE(all.equal(NROW(lists[[key]]) / 5, same$overlap50[i])))
   }
   shared$common <- lapply(lists, function(z) {
     counts <- aggregate(list(draws = z$draw), list(word = z$word), length)

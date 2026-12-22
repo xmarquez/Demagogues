@@ -9,10 +9,14 @@ const html = read("shared-books.html");
 const nodes = {};
 function get(id) {
   if (nodes[id]) return nodes[id];
+  if (id === "overlay") {
+    assert(html.includes('id="overlay"'));
+    return nodes[id] = {checked:false};
+  }
   const m = html.match(new RegExp('<(\\w+) id="' + id + '"[^>]*>([\\s\\S]*?)</\\1>'));
   assert(m, id);
   const innerHTML = m[2];
-  return nodes[id] = {innerHTML, classList: {add() {}}, add() {}, clientWidth: 530,
+  return nodes[id] = {innerHTML, checked: false, classList: {add() {}}, add() {}, clientWidth: 530,
     value: innerHTML.match(/<option value="([^"]+)"/)?.[1]};
 }
 const context = vm.createContext({
@@ -43,22 +47,35 @@ let count = 0;
 for (const pair of db.performance.filter(r => r.mask === "pair")) {
   const {frame, year, target, other} = pair;
   const here = r => r.frame === frame && r.year === year;
-  for (const metric of ["js_bits", "cosine", "overlap50"]) {
-    for (const scopeSel of ["all", "source_absent"]) {
-      const values = {frame, year, metric, scopeSel, pair: target + " " + other};
+  for (const hide of ["shared","strict"]) for (const draws of ["matched","different"]) for (const metric of ["js_bits", "cosine", "overlap50"]) {
+    for (const scopeSel of ["all", "source_absent"]) for (const overlay of [true,false]) {
+      const values = {frame, year, metric, scopeSel, hide, draws, pair: target + " " + other};
+      nodes.overlay.checked = overlay;
       for (const [key, value] of Object.entries(values)) {
         if (key !== "year") assert(nodes[key].innerHTML.includes('value="' + value + '"'));
         nodes[key].value = String(value);
       }
       nodes.similarity.clientWidth = scopeSel === "all" ? 300 : 560;
       nodes.metric.onchange();
-      assert.equal(nodes.warning.hidden, frame !== "union");
-      for (const id of ["similarity", "auc", "scope", "contrast", "readout", "headWords", "headSingle", "terms", "direction", "single", "transfer"]) {
+      assert.equal(nodes.gapChartKey.innerHTML.split("<span>").length-1,overlay ? 3 : 1);
+      const download = decodeURIComponent(nodes.gapDownload.href.split(",")[1]).trim().split("\r\n");
+      assert.equal(download.length,21);
+      assert(download[1].startsWith(["1820",frame,hide,draws,metric,""].join(",")));
+      assert(!/NaN|undefined|\{\w+\}/.test(nodes.newResult.innerHTML));
+      assert.equal(nodes.warning.hidden, frame !== "union" && !nodes.overlay.checked);
+      assert.equal(nodes.boundary.hidden,!db.performance.filter(here).some(r => r.last_steps>0));
+      for (const id of ["gapChart","gapInfo","stabilityTable","similarity", "auc", "scope", "contrast", "readout", "headWords", "headSingle", "terms", "direction", "single", "transfer"]) {
         assert(nodes[id].innerHTML.length > 20, id);
-        assert.doesNotMatch(nodes[id].innerHTML, /undefined|NaN|Infinity|null|\{\w+\}/);
+        // "nullification" is a real historical clue, so match complete placeholder tokens.
+        assert.doesNotMatch(nodes[id].innerHTML, /\b(?:undefined|NaN|Infinity|null)\b|\{\w+\}/);
       }
       assert.match(nodes.headWords.innerHTML, new RegExp(target + ".*" + other + ".*" + year));
-      for (const s of db.similarity.filter(here)) {
+      const rows = db.similarity.filter(r => here(r) && r.mask === hide && r.comparison === draws);
+      const score = noun => rows.find(r => r.target === "democracy" && r.other === noun)[metric];
+      const diff = (score("liberty") - score("freedom")) * (metric === "js_bits" ? 1 : -1);
+      const printed = Number(nodes.gapInfo.innerHTML.match(/difference is ([+-]?\d+\.\d+)/)[1]);
+      assert(Math.abs(printed-diff)<(metric==="overlap50" ? .00501 : .000051));
+      for (const s of rows) {
         assert(nodes.similarityKey.innerHTML.includes(s[metric].toFixed(metric === "overlap50" ? 1 : 3)));
       }
       for (const v of [pair.roc, pair.book_auc]) assert(nodes.aucKey.innerHTML.includes(v.toFixed(3)));
@@ -70,10 +87,10 @@ for (const pair of db.performance.filter(r => r.mask === "pair")) {
     }
   }
 }
-assert.equal(count, 324);
-for (const [id, year] of [["similarity", 1830], ["auc", 2000]]) {
+assert.equal(count, 8640);
+for (const [id, year] of [["similarity", 1830], ["auc", 2000], ["gapChart", 1940]]) {
   nodes[id].onclick({target: {closest: () => ({dataset: {year: String(year)}})}});
   assert.equal(+nodes.year.value, year);
   assert(nodes.headWords.innerHTML.includes(year + "s"));
 }
-console.log("Passed " + count + " Shared books states and both chart selections.");
+console.log("Passed " + count + " Shared books states and all three chart selections.");

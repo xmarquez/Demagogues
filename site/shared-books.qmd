@@ -1,6 +1,6 @@
 ---
 title: "Three words, shared books"
-subtitle: "Democracy, liberty and freedom in six decades of English-language books"
+subtitle: "Democracy, liberty and freedom in English-language books, 1820–2019"
 page-layout: full
 toc: false
 search: false
@@ -12,7 +12,7 @@ include-after-body:
       <script src="js/shared-books.js"></script>
 ---
 
-If we hide all three nouns on the same pages, which words give them away? In the 1940s, 1970s and 2000s, the clues to *democracy* look more like those for *freedom* than those for *liberty* by Jensen–Shannon divergence. Try changing the books or the measure to see how well the pattern holds.
+The clues to *democracy* are closer to those for *freedom* than to those for *liberty* in every decade from the **1910s** onwards by Jensen–Shannon divergence. The gap peaks in the **1940s** in the sample matching all three searches. We fit an elastic net for each noun using the same books. Try changing the sample, measure or hidden words.
 
 ```{=html}
 <div class="controls shared-controls">
@@ -21,24 +21,63 @@ If we hide all three nouns on the same pages, which words give them away? In the
 <option value="democracy">Democracy search</option>
 <option value="union">Any search</option>
 </select></label>
-<label>Compare <select id="pair" class="form-select form-select-sm">
-<option value="liberty freedom">Liberty &amp; freedom</option>
-<option value="democracy liberty">Democracy &amp; liberty</option>
-<option value="democracy freedom">Democracy &amp; freedom</option>
-</select></label>
 <label>Decade <select id="year" class="form-select form-select-sm"></select></label>
 <label>Measure <select id="metric" class="form-select form-select-sm">
 <option value="js_bits">Jensen–Shannon divergence</option>
 <option value="cosine">Cosine similarity</option>
 <option value="overlap50">Shared top-50 words</option>
 </select></label>
+<label>Hide <select id="hide" class="form-select form-select-sm">
+<option value="shared">Three spellings</option>
+<option value="strict">Three word families</option>
+</select></label>
+<label>Compare models from <select id="draws" class="form-select form-select-sm">
+<option value="matched">Same training draw</option>
+<option value="different">Different draws</option>
+</select></label>
+<label><input type="checkbox" id="overlay"> Show all samples</label>
 </div>
 <div id="warning" class="alert alert-warning" role="status" hidden></div>
 ```
 
 ::: {#scope .template .note}
-{decade} · {eligible} eligible volumes · 1,500 per training draw · 120 for calibration · 200 for testing. Each point averages five training draws with the elastic net. Select a decade on either chart to update the page.
+{decade} · {eligible} eligible volumes · 1,500 per training draw · 120 for calibration · 200 for testing. Select a decade on any chart to update the page.
 :::
+
+## Is democracy closer to freedom or liberty?
+
+Above zero, *democracy* is closer to *freedom*. Below zero, it is closer to *liberty*. Shading marks the six pilot decades that suggested this question. The other fourteen decades put it to the test.
+
+::: {#gapChart .chart}
+:::
+
+::: {#gapChartKey .legend}
+:::
+
+::: {#gapInfo .template}
+**{decade} · {sample}** — {verdict} The difference is {gap}. {formula}
+:::
+
+::: {#drawInfo .note}
+:::
+
+::: {#newResult .template}
+**The fourteen new decades.** In the selected sample, the mean gap was **{early}** across nine decades through the 1930s and **{late}** across five from the 1950s onwards. It favoured freedom in {earlyCount} of the nine earlier decades and {lateCount} of the five later ones. Each decade carries equal weight.
+:::
+
+```{=html}
+<a id="gapDownload" download="shared-books-comparison.csv" class="btn btn-outline-primary btn-sm">Download the selected comparison (CSV)</a>
+```
+
+```{=html}
+<div class="controls shared-controls">
+<label>Explore a pair <select id="pair" class="form-select form-select-sm">
+<option value="liberty freedom">Liberty &amp; freedom</option>
+<option value="democracy liberty">Democracy &amp; liberty</option>
+<option value="democracy freedom">Democracy &amp; freedom</option>
+</select></label>
+</div>
+```
 
 ::::: {.twos}
 
@@ -63,7 +102,7 @@ Predict each noun separately, then compare the words with positive weights. The 
 
 ### [Can we tell *{first}* from *{second}*?]{#contrast .template}
 
-Take only pages with one of the two nouns. Train a new model to tell which one appeared.
+Take pages with exactly one noun of the pair. A separate model always hides the three exact spellings and keeps related words.
 
 ::: {#auc .chart}
 :::
@@ -82,14 +121,21 @@ A score of 0.5 means chance and 1 means perfect separation. The within-book scor
 ## [Clues to *{first}* and *{second}* in the {decade}]{#headWords .template}
 
 ::: {#readout .template}
-The separate models shared an average of **{overlap} words** in their top 50. The direct comparison used {first_pages} test pages with *{first}* alone in this pair and {second_pages} with *{second}* alone. {both_books} books had both kinds of page.
+With **{maskName}** hidden, models fitted on the same training draw shared an average of **{overlap} words** in their top 50. The direct comparison used {first_pages} test pages with *{first}* alone in this pair and {second_pages} with *{second}* alone. {both_books} books had both kinds of page.
 :::
 
 ::: {#terms .cards}
 :::
 
 ::: {.note}
-The first list counts draws in which a word made **both** separate top 50s. The other two count appearances on either side of the direct comparison. A word can help predict both nouns and still favour one over the other. Each list shows up to 12 words, ordered by recurrence and then rank.
+The first list counts draws in which a word made **both** separate top 50s, using your selected mask. The other two lists always come from the direct comparison with three spellings hidden. A word can help predict both nouns and still favour one over the other. Each list shows up to 12 words, ordered by recurrence and then rank.
+:::
+
+### [How stable are the clues in the {decade}?]{#headStability .template}
+
+Compare each noun with itself across the ten possible pairs of training draws. The same books can occur in different draws. This gives a reference for interpreting the differences between nouns.
+
+::: {#stabilityTable .scroll}
 :::
 
 ## [Predicting each noun in the {decade}]{#headSingle .template}
@@ -99,13 +145,17 @@ What changes when we hide related spellings, or when we hide the other two nouns
 ::: {#single .scroll}
 :::
 
+```{=html}
+<div id="boundary" class="alert alert-warning" role="status" hidden></div>
+```
+
 ::: {.note}
-“Family” hides the target and related spellings while leaving the other two nouns visible. “All three” hides the three exact spellings and keeps their relatives. See [Methods](methods.qmd#shared-books) for the full rules.
+“Family” hides the target and related spellings while leaving the other two nouns visible. “All three” hides the three exact spellings. “All families” also hides their relatives. See [Methods](methods.qmd#shared-books) for the full rules.
 :::
 
 ## Can one model find another word?
 
-With all three nouns hidden, use a model trained on the source noun to rank pages for the destination noun. Compare it with the destination's own model on the same pages. Removing pages with the source noun also changes the positive rate.
+With the three exact spellings hidden, use a model trained on the source noun to rank pages for the destination noun. Compare it with the destination's own model on the same pages. Removing pages with the source noun also changes the positive rate.
 
 ```{=html}
 <div class="controls shared-controls">
@@ -121,16 +171,24 @@ With all three nouns hidden, use a model trained on the source noun to rank page
 
 ### Reading the comparison
 
-The lines connect six sampled decades. We have no observations here for intervening decades. Each sample has its own test set, and samples overlap. Search matches can occur on different pages of a book. Topic, genre and set phrases can all affect these results. The page counts cannot establish which sense an author intended.
+In the default sample, the 1940s stand out mainly because *democracy* moved closer to *freedom*. Their divergence fell from 0.755 bits in the 1930s to 0.696 in the 1940s, while divergence between *democracy* and *liberty* stayed near 0.79. The counts of shared top-50 words give a less consistent picture than the full word weights.
 
-This exploratory study uses the corrected search over up to 75 penalties. The test books were also used to evaluate the original, shorter search. [More on the samples and refit](methods.qmd#shared-books).
+Each sample has its own test set, and samples overlap. Search matches can occur on different pages of a book. Topic, genre and set phrases can all affect these results. Page counts cannot establish which sense an author intended. The 2010s collection is much smaller than the preceding one.
+
+All decades use up to 75 penalties. The six pilot decades reuse the test books from the shorter search. [More on the samples and design](methods.qmd#shared-books).
 
 ::: {.messages}
 [Lower values mean more similar clues. Divergence in bits runs from 0 for identical weight shares to 1 for no overlap.]{key="js_bits"}
 [Higher values mean more similar clues. Cosine similarity runs from 0 for no overlap to 1 for identical relative weights.]{key="cosine"}
 [Higher values mean more shared clues. This is the average number of spellings in both top-50 lists, out of 50.]{key="overlap50"}
-[In this sample, only 91 test pages in the 1830s and 109 in the 1860s contain democracy. Treat those democracy results as unreliable. Try the sample matching all three searches.]{key="sparse"}
+[Fewer than 150 test pages contain democracy in the following decades in the any-search sample. Treat these estimates cautiously. {periods}]{key="sparse"}
+[Five matched training draws per decade. Each comparison holds the books fixed across nouns.]{key="matched"}
+[Twenty comparisons per decade, pairing each draw for one noun with the four other draws for the other noun. These draws can share books. Word lists below use matched draws.]{key="different"}
+[Gap in bits = divergence between democracy and liberty − divergence between democracy and freedom.]{key="formula-js_bits"}
+[Subtract cosine similarity with liberty from similarity with freedom.]{key="formula-cosine"}
+[Subtract the number of shared words with liberty from the number shared with freedom.]{key="formula-overlap50"}
 [Shared clues]{key="common"}
 [Leaning toward {word}]{key="leaning"}
 [No shared words in the top 50.]{key="none"}
+[In this sample and decade, {count} of the 75 fits chose the last penalty available. Treat those estimates cautiously. A wider search might have changed them.]{key="boundary"}
 :::
