@@ -78,7 +78,7 @@ function lineChart(id, o) {
   svg += '<path d="M' + X(chosen) + " " + top + " V" + bottom + '" stroke="#333" stroke-dasharray="4 3"/>';
   for (const s of o.series) {
     const points = s.values.map((v, i) => v == null ? null : [X(i), Y(v)]);
-    svg += '<path fill="none" stroke="' + s.colour + '" stroke-width="' + (s.minor ? 1.5 : 2.6) + '" stroke-opacity="' + (s.minor ? .7 : 1) + '" d="' +
+    svg += '<path fill="none" stroke="' + s.colour + '" stroke-width="' + (s.minor ? 1.5 : 2.6) + '" stroke-opacity="' + (s.minor ? .7 : 1) + (s.dashed ? '" stroke-dasharray="6 4' : "") + '" d="' +
       points.map((p, i) => p ? (points[i - 1] ? "L" : "M") + p.join(" ") : "").join(" ") + '"/>';
     points.forEach((p, i) => {
       if (p && (!s.minor || i === chosen || (!points[i - 1] && !points[i + 1])))

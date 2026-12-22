@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-91ec8b0757d9e1c82e8207854e5737a3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-1cd228309cc1693318793ad67eadddcd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -133,6 +133,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#what-is-being-predicted" id="toc-what-is-being-predicted" class="nav-link active" data-scroll-target="#what-is-being-predicted">What is being predicted?</a></li>
   <li><a href="#how-to-read-the-word-map" id="toc-how-to-read-the-word-map" class="nav-link" data-scroll-target="#how-to-read-the-word-map">How to read the word map</a></li>
   <li><a href="#how-the-readers-differ" id="toc-how-the-readers-differ" class="nav-link" data-scroll-target="#how-the-readers-differ">How the readers differ</a></li>
+  <li><a href="#how-agreement-is-measured" id="toc-how-agreement-is-measured" class="nav-link" data-scroll-target="#how-agreement-is-measured">How agreement is measured</a></li>
   <li><a href="#shared-books" id="toc-shared-books" class="nav-link" data-scroll-target="#shared-books">Shared books</a></li>
   <li><a href="#the-conditional-experiment" id="toc-the-conditional-experiment" class="nav-link" data-scroll-target="#the-conditional-experiment">The conditional experiment</a></li>
   </ul>
@@ -169,7 +170,8 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="how-to-read-the-word-map" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-the-word-map">How to read the word map</h2>
-<p>Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks view orders recurring words by the decade of their largest share.</p>
+<p>Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks views order recurring words by the decade of their largest share, latest or earliest first.</p>
+<p>The <em>-isms</em> view covers every word ending in <em>-ism</em>, including a few that name no doctrine, such as <em>baptism</em> and <em>prism</em>. It ranks them among themselves, so its weight shares are shares of the weight on <em>-isms</em>. Vocabularies in the early eighteenth century contain only a handful.</p>
 <p>These patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author’s political commitments.</p>
 </section>
 <section id="how-the-readers-differ" class="level2">
@@ -192,6 +194,11 @@ Logarithmic word counts with smoothing 0.1. Prediction uses log ratios. The map 
 Split gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class.
 </dd>
 </dl>
+</section>
+<section id="how-agreement-is-measured" class="level2">
+<h2 class="anchored" data-anchor-id="how-agreement-is-measured">How agreement is measured</h2>
+<p>The <a href="./index.html">agreement chart</a> counts the words two readers both rank in their top 10, 25 or 50. It compares lists from different training draws (20 pairs per decade for two readers, 10 for a reader with itself) and averages the counts. Using different draws throughout makes the comparison of a reader with itself a fair yardstick. Draws can share books, especially in the early decades, so that yardstick is a generous one.</p>
+<p>Overlap ignores the order of the words within the list and everything below the cut-off. Naïve Bayes favours common words and the elastic net gives more room to rare ones, so low overlap can come from how the models weight words as well as from what they detect.</p>
 </section>
 <section id="shared-books" class="level2">
 <h2 class="anchored" data-anchor-id="shared-books">Shared books</h2>

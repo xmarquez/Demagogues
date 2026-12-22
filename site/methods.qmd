@@ -13,7 +13,9 @@ Each decade has five training samples with one volume per bibliographic record i
 
 ## How to read the word map
 
-Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks view orders recurring words by the decade of their largest share.
+Each draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks views order recurring words by the decade of their largest share, latest or earliest first.
+
+The *-isms* view covers every word ending in *-ism*, including a few that name no doctrine, such as *baptism* and *prism*. It ranks them among themselves, so its weight shares are shares of the weight on *-isms*. Vocabularies in the early eighteenth century contain only a handful.
 
 These patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author's political commitments.
 
@@ -30,6 +32,12 @@ Naïve Bayes
 
 XGBoost
 : Split gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class.
+
+## How agreement is measured
+
+The [agreement chart](index.qmd) counts the words two readers both rank in their top 10, 25 or 50. It compares lists from different training draws (20 pairs per decade for two readers, 10 for a reader with itself) and averages the counts. Using different draws throughout makes the comparison of a reader with itself a fair yardstick. Draws can share books, especially in the early decades, so that yardstick is a generous one.
+
+Overlap ignores the order of the words within the list and everything below the cut-off. Naïve Bayes favours common words and the elastic net gives more room to rare ones, so low overlap can come from how the models weight words as well as from what they detect.
 
 ## Shared books
 

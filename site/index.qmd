@@ -52,7 +52,7 @@ If we hide the word *{word}*, which words on the page give it away? Four classif
 <select id="year" class="form-select form-select-sm" aria-label="Selected decade"></select>
 <button type="button" id="next" class="btn btn-sm btn-outline-secondary" aria-label="Next decade">→</button>
 </div>
-<div id="scores"></div>
+<div id="scores" class="scores"></div>
 <p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained the noun {word} ({rate}).</p>
 </div>
 </div>
@@ -93,10 +93,12 @@ Each number counts draws in the top 50 across all parts of speech. A blank means
 <option value="nn">Nouns</option>
 <option value="jj">Adjectives</option>
 <option value="vb">Verbs</option>
+<option value="ism">-isms</option>
 </select></label>
 <label>Rows <select id="rows" class="form-select form-select-sm">
 <option value="decade">Selected decade</option>
-<option value="peaks">Historical peaks</option>
+<option value="peaks">Historical peaks, latest first</option>
+<option value="peaks-early">Historical peaks, earliest first</option>
 <option value="consistent">Most recurrent</option>
 </select></label>
 <label>Colour <select id="colour" class="form-select form-select-sm">
@@ -127,6 +129,49 @@ Each number counts draws in the top 50 across all parts of speech. A blank means
 Each entry shows appearances in the top 50 across five training draws. Select a word to follow it in the chart. Check [Methods](methods.qmd) before comparing weights across models.
 :::
 
+## How far do the readers agree?
+
+::: {#agreeIntro .template}
+How many of the top {k} words for **{reader}** also make each other reader's top {k}? The dashed line compares {reader} with itself, trained on different samples of books. We can't expect much more agreement with another reader than that.
+:::
+
+```{=html}
+<div class="controls">
+<label>Compare the top <select id="depth" class="form-select form-select-sm">
+<option value="10">10 words</option>
+<option value="25">25 words</option>
+<option value="50" selected>50 words</option>
+</select></label>
+</div>
+<div class="perf">
+<div>
+<div id="agreePlot" class="chart"></div>
+<div class="legend note">
+<span><i class="swatch square limited"></i>Fewer than 3,000 training volumes</span>
+<span>Select a decade on the chart</span>
+</div>
+</div>
+<div>
+<p id="agreeTitle" class="template mb-2">Words shared with {reader}, {decade}</p>
+<div id="agreeScores" class="scores"></div>
+<p class="note mt-2">Select a reader to compare it with the others.</p>
+</div>
+</div>
+```
+
+::: {#agreeNote .note}
+:::
+
+### [Shared and unshared words in the {decade}]{#sharedTitle .template}
+
+::: {#sharedNote .template .note}
+A reader lists a word if it reaches the top {k} in at least three of the five draws. Dots show which readers list it. XGBoost's gain has no sign, so a word on its list may point away from *{word}*. Select a word to follow it in the chart above.
+:::
+
+```{=html}
+<div id="sharedWords" class="groups"></div>
+```
+
 <!--
 Sentences that appear only in some states of the page. Edit the text inside the square brackets. The `key` says when
 each one is used, so leave it alone.
@@ -147,6 +192,7 @@ each one is used, so leave it alone.
 [Darker tiles show more appearances in the top 50.]{key="tiles-support"}
 [Darker tiles show larger shares on a square-root scale.]{key="tiles-mass"}
 [A blank means the word missed the top 50 in every draw.]{key="tiles-blank"}
+[Here the top 50 counts only words ending in *-ism*. There are often fewer than 50 with any weight, so the list also takes in weak clues. Colour by weight share to see which ones matter.]{key="tiles-ism"}
 [{word} · {decade} · {draws}/5 draws in the top 50 · Median rank {rank} when listed · Mean share {share}]{key="tile-listed"}
 [{word} · {decade} · Outside the top 50 in all five draws]{key="tile-unlisted"}
 [Hover or focus a tile for its rank and share. Select a column to change decade. Select a word to pin it.]{key="hover-help"}
@@ -154,6 +200,20 @@ each one is used, so leave it alone.
 
 [{reader}. Only positive weights count. Choose a reader in the chart above.]{key="pairs-linear"}
 [{reader}. Split gain can indicate either a positive or a negative association. Choose a reader in the chart above.]{key="pairs-tree"}
+
+[Each value averages pairs of different training draws, which can share books.]{key="agree-average"}
+[Lists get steadier as training samples grow, so the rise up to the 1830s says little about the concept itself.]{key="agree-size"}
+[The elastic net and SVM use the same word weighting, so agreement between them is the least surprising.]{key="agree-linear"}
+[Only {type}, as chosen in the word map above.]{key="agree-type"}
+[Some {decade} lists have fewer than {k} words, which lowers the counts. The shortest: {lists}. A reader with a short list can match another's longer list better than it matches itself.]{key="agree-short"}
+[Comparing the top 10 is fairer here.]{key="agree-top10"}
+[{decade} · {reader} and {other}: {n} of {k}]{key="agree-tip"}
+[itself {n}]{key="agree-self"}
+[All four readers]{key="shared-4"}
+[Three readers]{key="shared-3"}
+[Two readers]{key="shared-2"}
+[{reader} only]{key="shared-1"}
+[None]{key="shared-none"}
 
 [{Word} is unavailable in the {decade}. Showing the {nearest}.]{key="unavailable"}
 [Following {word} across decades.]{key="pin-found"}

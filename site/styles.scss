@@ -39,7 +39,7 @@
 
 .perf { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; margin: .5rem 0; }
 .stepper { display: flex; gap: .35rem; margin-bottom: .5rem; }
-#scores button {
+.scores button {
   display: flex; align-items: center; gap: .5rem; width: 100%; padding: .35rem .5rem; font-size: .9375rem;
   background: none; border: 0; border-left: 3px solid transparent; color: inherit; text-align: left;
   b { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -76,6 +76,17 @@
 .entry button { border: 0; background: none; padding: 0; color: inherit; text-align: left; overflow-wrap: anywhere; }
 .entry button:hover { text-decoration: underline; }
 .entry b { margin-left: auto; font-weight: 400; color: $text-muted; font-variant-numeric: tabular-nums; }
+
+// Words grouped by how many readers list them
+.groups { margin: 1rem 0; }
+.groups > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .25rem 1rem; border-top: 1px solid #ebebeb; padding: .5rem 0; font-size: .9rem; }
+.groups b { font-weight: 600; }
+.groups b span { font-weight: 400; color: $text-muted; }
+.groups p { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 0; }
+.groups button { border: 0; background: none; padding: 0; color: inherit; display: inline-flex; align-items: center; gap: .15rem; }
+.groups button:hover { text-decoration: underline; }
+.groups .swatch { width: .5rem; height: .5rem; }
+.groups .swatch:first-of-type { margin-left: .2rem; }
 
 .twos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin: 1rem 0; }
 

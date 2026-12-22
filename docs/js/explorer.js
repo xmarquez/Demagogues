@@ -11,8 +11,8 @@ const model = (reader, year, word = target) => byKey.get(word + reader + year);
 const year = () => +el("year").value, reader = () => el("reader").value;
 const metricName = () => el("metric").selectedOptions[0].text;
 const lookup = (y, t, p) => {
-  const [words, draws, rank, mass] = DB.words[[target, y, t, p].join(" ")] || [[], [], [], []];
-  return words.map((word, i) => ({word, draws: draws[i], rank: rank[i], mass: mass[i]}));
+  const [words, draws, rank, mass, top10, top25] = DB.words[[target, y, t, p].join(" ")] || [[], [], [], [], [], []];
+  return words.map((word, i) => ({word, draws: draws[i], rank: rank[i], mass: mass[i], 10: top10[i], 25: top25[i], 50: draws[i]}));
 };
 
 function selectTarget(t) {
@@ -84,12 +84,12 @@ function describe(word, y) {
 
 function associations() {
   buildIndex();
-  const y = year(), t = reader(), p = el("pos").value, order = el("rows").value, colour = el("colour").value;
+  const y = year(), t = reader(), p = el("pos").value, order = el("rows").value, peaks = order.startsWith("peaks"), colour = el("colour").value;
   say("assocTitle", {reader: names[t], decade: y + "s"});
-  el("why").innerHTML = [message("reader-" + t, {word: target}), message("tiles-" + colour), message("tiles-blank")].join(" ");
+  el("why").innerHTML = [message("reader-" + t, {word: target}), message("tiles-" + colour), message("tiles-blank"), p === "ism" ? message("tiles-ism") : ""].join(" ");
   const pool = (order === "decade" ? lookup(y, t, p).map(a => index.get(a.word)) : wordList).filter(a => !pins.includes(a.word));
   const chosen = pool.slice(0, limit);
-  if (order === "peaks") chosen.sort((a, b) => a.peak - b.peak || b.total - a.total);
+  if (peaks) chosen.sort((a, b) => (order === "peaks" ? b.peak - a.peak : a.peak - b.peak) || b.total - a.total);
   shownWords = [...pins.map(w => index.get(w) || {word: w, byYear: {}, max: 0}), ...chosen];
   const top = Math.max(1e-10, ...shownWords.map(w => w.max));
   const value = r => !r ? null : colour === "mass" ? Math.sqrt(r.mass / top) : (r.draws - 1) / 4;
@@ -104,17 +104,64 @@ function associations() {
       if (!model(t, a)) { html += '<button type="button" class="gap" disabled title="No results for ' + a + 's" aria-label="' + a + 's unavailable"></button>'; continue; }
       const r = w.byYear[a];
       html += '<button type="button" class="cell' + (a === y ? " chosen" : "") + '" data-wordcell="' + word + '" data-year="' + a + '" tabindex="' + (a === y ? 0 : -1) +
-        '" aria-label="' + esc(describe(w.word, a)) + '" style="' + tileStyle(value(r)) + '">' + (r && order === "peaks" && a === w.peak ? "◆" : "") + "</button>";
+        '" aria-label="' + esc(describe(w.word, a)) + '" style="' + tileStyle(value(r)) + '">' + (r && peaks && a === w.peak ? "◆" : "") + "</button>";
     }
     html += "</div>";
   }
   el("heat").innerHTML = html;
-  el("hover").innerHTML = message("hover-help") + (order === "peaks" ? " " + message("hover-peaks") : "");
+  el("hover").innerHTML = message("hover-help") + (peaks ? " " + message("hover-peaks") : "");
   el("more").hidden = pool.length <= 18;
   el("more").textContent = limit < pool.length ? "Show more words" : "Show fewer words";
   say("compareTitle", {decade: y + "s"});
   el("lists").innerHTML = readers.map(r => '<div class="card-list" style="--c:' + colours[r] + '"><h4>' + names[r] + "</h4>" + lookup(y, r, p).slice(0, 12).map(w =>
     '<div class="entry"><button type="button" data-word="' + esc(w.word) + '" title="Follow ' + esc(w.word) + '">' + esc(w.word) + "</button><b>" + w.draws + "/5</b></div>").join("") + "</div>").join("");
+}
+
+// Average number of top-k words shared by readers a and b. prepare.R lists the ten pairs row by row.
+const depths = ["10", "25", "50"];
+function sharedCount(y, a, b, k) {
+  const [i, j] = [readers.indexOf(a), readers.indexOf(b)].sort((x, z) => x - z);
+  return DB.agreement[[target, y, el("pos").value].join(" ")]?.[depths.indexOf(k)][i * 4 - i * (i - 1) / 2 + j - i];
+}
+
+function agreement() {
+  const y = year(), t = reader(), k = el("depth").value, p = el("pos").value, decade = y + "s";
+  const others = readers.filter(r => r !== t);
+  say("agreeIntro", {k, reader: names[t]});
+  say("agreeTitle", {reader: names[t], decade});
+  lineChart("agreePlot", {
+    years, lo: 0, hi: +k, step: k / 5, digits: 0, selected: y, height: 300, xTitle: "Decade", yTitle: "Words in common, of " + k,
+    label: others.map(r => plain("agree-tip", {decade, reader: names[t], other: names[r], n: fixed(sharedCount(y, t, r, k), 1), k})).join(". "),
+    shade: a => { const d = model(t, a); return !d ? "gap" : d.cap < 3000 ? "limited" : null; },
+    series: [t, ...others].map(r => ({colour: colours[r], minor: r === t, dashed: r === t, values: years.map(a => sharedCount(a, t, r, k))})),
+    tip: a => a + "s · " + [...others.map(r => names[r] + " " + fixed(sharedCount(a, t, r, k), 1)), plain("agree-self", {n: fixed(sharedCount(a, t, t, k), 1)})].join(" · ")
+  });
+  el("agreeScores").innerHTML = readers.map(r => '<button type="button" data-model="' + r + '" aria-pressed="' + (r === t) + '" style="--reader:' + colours[r] +
+    '"><i class="swatch" style="background:' + colours[r] + '"></i>' + names[r] + "<b>" + (r === t ? plain("agree-self", {n: fixed(sharedCount(y, t, r, k), 1)}) : fixed(sharedCount(y, t, r, k), 1)) + "</b></button>").join("");
+  const shortest = DB.agreement[[target, y, p].join(" ")]?.[3] || [];
+  const short = readers.map((r, i) => shortest[i] < k ? names[r] + " " + shortest[i] : "").filter(Boolean).join(", ");
+  el("agreeNote").innerHTML = [
+    message("agree-average"), message("agree-size"), t === "elastic" || t === "svm" ? message("agree-linear") : "",
+    p === "all" ? "" : message("agree-type", {type: el("pos").selectedOptions[0].text.toLowerCase()}),
+    short ? message("agree-short", {decade, k, lists: short}) + (k === "10" ? "" : " " + message("agree-top10")) : ""
+  ].join(" ");
+
+  // Which words the readers share: listed means in the top k in at least three of five draws
+  say("sharedTitle", {decade});
+  say("sharedNote", {k, word: target});
+  const found = new Map();
+  for (const r of readers) for (const w of lookup(y, r, p)) if (w[k] >= 3) {
+    if (!found.has(w.word)) found.set(w.word, {word: w.word, by: [], rank: 0});
+    const f = found.get(w.word);
+    f.by.push(r);
+    f.rank += w.rank;
+  }
+  const group = (title, words, dots) => "<div><b>" + title + " <span>" + words.length + "</span></b><p>" + (words.sort((a, b) => a.rank / a.by.length - b.rank / b.by.length).map(w =>
+    '<button type="button" data-word="' + esc(w.word) + '" title="' + esc(w.by.map(r => names[r]).join(", ")) + '">' + esc(w.word) +
+    (dots ? w.by.map(r => '<i class="swatch" style="background:' + colours[r] + '"></i>').join("") : "") + "</button>").join("") || message("shared-none")) + "</p></div>";
+  const all = [...found.values()];
+  el("sharedWords").innerHTML = [4, 3, 2].map(n => group(message("shared-" + n), all.filter(w => w.by.length === n), n < 4)).join("") +
+    readers.map(r => group(message("shared-1", {reader: names[r]}), all.filter(w => w.by.length === 1 && w.by[0] === r))).join("");
 }
 
 function comparison() {
@@ -141,7 +188,7 @@ function comparison() {
   el("pairs").innerHTML = html;
 }
 
-function render() { performance(); associations(); comparison(); }
+function render() { performance(); associations(); agreement(); comparison(); }
 function jump(y) {
   if (!available.includes(+y)) return;
   el("notice").textContent = "";
@@ -164,8 +211,11 @@ el("targetButtons").onclick = e => {
   const t = e.target.dataset.target;
   if (t) { selectTarget(t); location.hash = "view-" + t; }
 };
-el("scores").onclick = e => { const b = e.target.closest("[data-model]"); if (b) { el("reader").value = b.dataset.model; render(); } };
-onYear("plot", jump);
+for (const id of ["scores", "agreeScores"]) el(id).onclick = e => {
+  const b = e.target.closest("[data-model]");
+  if (b) { el("reader").value = b.dataset.model; render(); }
+};
+for (const id of ["plot", "agreePlot"]) onYear(id, jump);
 el("prev").onclick = () => jump(available[available.indexOf(year()) - 1]);
 el("next").onclick = () => jump(available[available.indexOf(year()) + 1]);
 el("heat").onclick = e => {
@@ -185,7 +235,11 @@ el("heat").onkeydown = e => {
   if (next?.dataset.wordcell) { e.preventDefault(); next.focus(); }
 };
 el("pins").onclick = e => { if (e.target.dataset.remove) pin(e.target.dataset.remove, true); };
-el("lists").onclick = e => { if (e.target.dataset.word) { pin(e.target.dataset.word); el("assocTitle").scrollIntoView(); } };
+for (const id of ["lists", "sharedWords"]) el(id).onclick = e => {
+  const word = e.target.closest("[data-word]")?.dataset.word;
+  if (word) { pin(word); el("assocTitle").scrollIntoView(); }
+};
+el("depth").onchange = agreement;
 el("query").onsubmit = e => {
   e.preventDefault();
   const word = el("search").value.trim().toLowerCase();
@@ -225,7 +279,7 @@ for (const id of ["year", "reader", "metric", "pos", "rows", "colour"]) el(id).o
   render();
 };
 window.addEventListener("hashchange", route);
-redraw(performance);
+redraw(() => { performance(); agreement(); });
 route();
 if (!target) selectTarget("democracy");
 }

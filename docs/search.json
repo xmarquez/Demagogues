@@ -18,7 +18,7 @@
     "href": "methods.html#how-to-read-the-word-map",
     "title": "Four readers, one question",
     "section": "How to read the word map",
-    "text": "How to read the word map\nEach draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks view orders recurring words by the decade of their largest share.\nThese patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author’s political commitments."
+    "text": "How to read the word map\nEach draw supplies up to 50 leading words per part-of-speech view. For the combined view we add positive weights across tags before ranking. Recurrence is the number of draws in which a word made the list. Weight share is its share of the full positive weight or total gain in that draw, averaged over five draws with zero for unlisted appearances. A blank means outside the displayed lists. The historical peaks views order recurring words by the decade of their largest share, latest or earliest first.\nThe -isms view covers every word ending in -ism, including a few that name no doctrine, such as baptism and prism. It ranks them among themselves, so its weight shares are shares of the weight on -isms. Vocabularies in the early eighteenth century contain only a handful.\nThese patterns reflect what helps each fitted model. They can also reflect genre, OCR, publishing conventions, bibliographies and party names. A hit tells us little about an author’s political commitments."
   },
   {
     "objectID": "methods.html#how-the-readers-differ",
@@ -26,6 +26,13 @@
     "title": "Four readers, one question",
     "section": "How the readers differ",
     "text": "How the readers differ\n\nElastic net\n\nPositive logistic coefficients on PPMI-weighted words. Mixing parameter 0.1, with the penalty chosen from up to 65 values by calibration average precision.\n\nLinear SVM\n\nPositive margin weights from LiblineaR, L2 penalty, cost 0.1, length-normalised PPMI inputs.\n\nNaïve Bayes\n\nLogarithmic word counts with smoothing 0.1. Prediction uses log ratios. The map shows positive differences between the two class-conditional word probabilities.\n\nXGBoost\n\nSplit gain on raw counts through the selected boosting round, up to 600 trees of depth seven. Gain measures usefulness in either direction. It cannot tell us whether a word favours the positive class."
+  },
+  {
+    "objectID": "methods.html#how-agreement-is-measured",
+    "href": "methods.html#how-agreement-is-measured",
+    "title": "Four readers, one question",
+    "section": "How agreement is measured",
+    "text": "How agreement is measured\nThe agreement chart counts the words two readers both rank in their top 10, 25 or 50. It compares lists from different training draws (20 pairs per decade for two readers, 10 for a reader with itself) and averages the counts. Using different draws throughout makes the comparison of a reader with itself a fair yardstick. Draws can share books, especially in the early decades, so that yardstick is a generous one.\nOverlap ignores the order of the words within the list and everything below the cut-off. Naïve Bayes favours common words and the elastic net gives more room to rare ones, so low overlap can come from how the models weight words as well as from what they detect."
   },
   {
     "objectID": "methods.html#shared-books",

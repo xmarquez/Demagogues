@@ -1,6 +1,6 @@
 # Interactive site
 
-The Quarto website combines the v5 explorer and the v6 shared-books study. It reads the corrected tables in `data/corrected_20261222`, including the v4 and v5 elastic nets from the [longer penalty search](../penalty/README.md). The original page in `data/v5_20261221` is untouched and still shows the first search.
+The Quarto website combines the v5 explorer and the v6 shared-books study. It reads the corrected tables in `data/corrected_20261222`, including the v4 and v5 elastic nets from the [longer penalty search](../penalty/README.md). The *-isms* come from `data/isms_20261222`, made by `isms/tables.R`. The original page in `data/v5_20261221` is untouched and still shows the first search.
 
 | To change | Edit |
 |---|---|

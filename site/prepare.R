@@ -6,6 +6,8 @@ if (.Platform$OS.type == "windows") invisible(Sys.setlocale("LC_CTYPE", ".UTF-8"
 root <- Sys.getenv("SITE_DATA", "../data")
 # Corrected v4 and v5 tables and the v6 refit (penalty/tables.R and v6/refit_report.R)
 results <- file.path(root, "corrected_20261222")
+# The same models' -ism words, ranked among themselves (isms/tables.R)
+isms <- file.path(root, "isms_20261222")
 dir.create("data", showWarnings = FALSE)
 
 read_table <- \(dir, name) read.csv(file.path(dir, paste0(name, ".csv")), fileEncoding = "UTF-8", na.strings = "")
@@ -32,10 +34,37 @@ is_stale <- function(file, dir, tables) {
 source("defaults.R", encoding = "UTF-8")
 write_js(defaults, "SITE", "data/defaults.js")
 
+# How many top words two models share in a decade, averaged over pairs of DIFFERENT training draws. A model is compared
+# with itself in the same way, which shows how much its list changes with the sample alone.
+# Returns, for the top 10, 25 and 50, one value per pair of models in the order ee es eb et ss sb st bb bt tt, and each
+# model's shortest list (a few early elastic nets have fewer than 50 positive words).
+list_agreement <- function(d, tags = names(readers)) {
+  lists <- factor(paste(d$tag, d$draw), paste(rep(tags, each = 5), 1:5))
+  word <- match(d$word, unique(d$word))
+  shared <- function(k) {
+    top <- matrix(0, max(word), nlevels(lists))
+    top[cbind(word, as.integer(lists))[d$rank <= k, , drop = FALSE]] <- 1
+    m <- crossprod(top)
+    m[row(m) %% 5 == col(m) %% 5] <- NA
+    unlist(lapply(1:4, \(a) sapply(a:4, \(b) round(mean(m[5 * a - 4:0, 5 * b - 4:0], na.rm = TRUE), 1))))
+  }
+  c(lapply(c(top10 = 10, top25 = 25, top50 = 50), shared), list(shortest = sapply(split(table(lists), rep(1:4, each = 5)), min)))
+}
+
 # Word explorer
-if (is_stale("data/explorer.js", results, c("performance", "support"))) {
+output <- "data/explorer.js"
+if (is_stale(output, results, c("performance", "support", "rankings")) | is_stale(output, isms, c("support", "rankings"))) {
   models <- read_table(results, "performance")
-  support <- read_table(results, "support")
+  support <- rbind(read_table(results, "support"), read_table(isms, "support"))
+  rankings <- rbind(read_table(results, "rankings"), read_table(isms, "rankings"))
+  agreement <- lapply(split(rankings, paste(rankings$target, rankings$year, rankings$pos)), \(d) unname(list_agreement(d)))
+
+  # Draws in which a word made the shorter lists too
+  id <- \(d) paste(d$target, d$year, d$tag, d$pos, d$word)
+  for (k in c(10, 25)) {
+    support[[paste0("top", k)]] <- as.vector(table(factor(id(rankings[rankings$rank <= k, ]), id(support))))
+  }
+  stopifnot(identical(as.vector(table(factor(id(rankings), id(support)))), as.integer(support$draws)))
   stopifnot(
     !anyDuplicated(models[c("target", "year", "tag")]),
     all(support$target != support$word),
@@ -44,9 +73,9 @@ if (is_stale("data/explorer.js", results, c("performance", "support"))) {
   words <- pack(
     support,
     paste(support$target, support$year, support$tag, support$pos),
-    c("word", "draws", "median_rank", "mass")
+    c("word", "draws", "median_rank", "mass", "top10", "top25")
   )
-  write_js(list(models = models, words = words), "DB", "data/explorer.js")
+  write_js(list(models = models, words = words, agreement = agreement), "DB", output)
 }
 
 # Conditional prediction
