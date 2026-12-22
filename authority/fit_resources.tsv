@@ -1,0 +1,8 @@
+stage	cpus	limit	gib	minutes
+extract	2	48	5	60
+pack	2	24	4	60
+prepare	2	10	20	60
+linear	2	16	12	60
+tree	2	24	9	90
+linear-family	2	16	12	60
+tree-family	2	24	9	90
