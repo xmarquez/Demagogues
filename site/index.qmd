@@ -144,8 +144,8 @@ each one is used, so leave it alone.
 [Positive SVM weights.]{key="reader-svm"}
 [Positive differences in word probabilities between pages with and without {word}.]{key="reader-bayes"}
 [Tree split gain in either direction.]{key="reader-tree"}
-[Lighter tiles show more appearances in the top 50.]{key="tiles-support"}
-[Lighter tiles show larger shares on a square-root scale.]{key="tiles-mass"}
+[Darker tiles show more appearances in the top 50.]{key="tiles-support"}
+[Darker tiles show larger shares on a square-root scale.]{key="tiles-mass"}
 [A blank means the word missed the top 50 in every draw.]{key="tiles-blank"}
 [{word} · {decade} · {draws}/5 draws in the top 50 · Median rank {rank} when listed · Mean share {share}]{key="tile-listed"}
 [{word} · {decade} · Outside the top 50 in all five draws]{key="tile-unlisted"}

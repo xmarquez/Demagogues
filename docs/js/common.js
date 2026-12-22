@@ -36,9 +36,13 @@ const options = (id, items, selected) => {
   el(id).value = selected;
 };
 
-// scale_fill_viridis_c() on [0, 1], with text that stays readable on it
+// The tile colours in defaults.R on [0, 1], with black or white text, whichever is easier to read on them
 const tile = f => SITE.tiles[Math.round(100 * Math.min(1, Math.max(0, f)))];
-const tileStyle = f => f == null ? "" : "background:" + tile(f) + ";color:" + (f > .6 ? "#000" : "#fff");
+const luminance = hex => [.2126, .7152, .0722].reduce((sum, weight, i) => {
+  const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+  return sum + weight * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+}, 0);
+const tileStyle = f => f == null ? "" : "background:" + tile(f) + ";color:" + (luminance(tile(f)) > .179 ? "#000" : "#fff");
 const tileKey = (low, high, steps) => low + Array.from({length: steps}, (_, i) =>
   '<i class="swatch square" style="background:' + tile(i / (steps - 1)) + '"></i>').join("") + high;
 

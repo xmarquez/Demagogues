@@ -14,6 +14,8 @@ defaults <- list(
   two = discrete(2),
   three = discrete(3),
   four = discrete(4),
-  # Tiles: scale_fill_viridis_c()
-  tiles = substr(viridisLite::viridis(101), 1, 7)
+  # Tiles, from low to high: scale_fill_viridis_c(option = "mako", direction = -1), without its near-white and near-black
+  # ends. Try viridis(), rocket() or hcl.colors(101, "Blues 3", rev = TRUE) instead. If you change the direction, change
+  # "Darker tiles" at the end of index.qmd.
+  tiles = substr(viridisLite::mako(101, begin = 0.2, end = 0.95, direction = -1), 1, 7)
 )
