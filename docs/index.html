@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Democracy, liberty and freedom, 1700-2019 – The vector space of democracy</title>
+<title>Democracy, liberty, freedom and authority, 1700-2019 – The vector space of democracy</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-1cd228309cc1693318793ad67eadddcd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ca30408a53902432357d34e351763d30.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -154,7 +154,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="controls">
 <span>Predict</span>
-<div id="targetButtons" class="btn-group" role="group" aria-label="Word to predict"></div>
+<div id="targetButtons" role="group" aria-label="Word to predict"></div>
+<label>Related words <select id="family" class="form-select form-select-sm">
+<option value="visible">Visible</option>
+<option value="hidden">Hidden</option>
+</select></label>
 <span id="scope" class="template note" aria-live="polite">{available} of {decades} decades · {volumes} test volumes</span>
 </div>
 <section id="how-well-can-we-predict-the-word" class="level2">
@@ -183,7 +187,7 @@ ul.task-list li input[type="checkbox"] {
 <button type="button" id="next" class="btn btn-sm btn-outline-secondary" aria-label="Next decade">→</button>
 </div>
 <div id="scores" class="scores"></div>
-<p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained the noun {word} ({rate}).</p>
+<p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained <em>{word}</em> as {kind} ({rate}).</p>
 </div>
 </div>
 <div id="metricnote" class="note">
@@ -201,8 +205,8 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>In this chart each noun has its own sample of books. To compare the three nouns on the same pages, explore <a href="./shared-books.html">Shared books</a>.</p>
-<p>Each word has its own sample of volumes. The positive rate is the share of test pages containing that noun. Differences in prevalence and book selection affect these scores.</p>
+<p>In this chart each word has its own sample of books. To compare <em>democracy</em>, <em>liberty</em> and <em>freedom</em> on the same pages, explore <a href="./shared-books.html">Shared books</a>.</p>
+<p>Each word has its own sample of volumes. The positive rate is the share of test pages containing that word. Differences in prevalence and book selection affect these scores.</p>
 <div id="comparison" class="scroll">
 
 </div>
@@ -303,7 +307,7 @@ each one is used, so leave it alone.
 <div class="messages">
 <p><span data-key="metric-ap">Average precision rewards ranking pages with {word} near the top.</span> <span data-key="metric-f1">F1 balances precision and recall at a threshold chosen on calibration books.</span> <span data-key="metric-roc">ROC AUC measures how often a positive page outranks a negative page.</span> <span data-key="metric-loss">Log loss measures the quality of probability estimates. Lower is better.</span> <span data-key="metric-average">Each value averages five draws.</span> <span data-key="metric-range">{reader} ranged from {low} to {high} in the {decade}.</span></p>
 <p><span data-key="reader-elastic">Positive elastic-net coefficients.</span> <span data-key="reader-svm">Positive SVM weights.</span> <span data-key="reader-bayes">Positive differences in word probabilities between pages with and without {word}.</span> <span data-key="reader-tree">Tree split gain in either direction.</span> <span data-key="all-readers">All readers</span> <span data-key="reader-all">How many of the four readers list each word, meaning it reaches their top 50 in at least three of five draws. Their weights are on different scales, so we count readers and don’t average weights. XGBoost’s list can include words that point away from <em>{word}</em>.</span> <span data-key="tiles-support">Darker tiles show more appearances in the top 50.</span> <span data-key="tiles-mass">Darker tiles show larger shares on a square-root scale.</span> <span data-key="tiles-readers">Darker tiles show more readers.</span> <span data-key="tiles-blank">A blank means the word missed the top 50 in every draw.</span> <span data-key="tiles-blank-all">A blank means no reader lists it.</span> <span data-key="tiles-ism">Here the top 50 counts only words ending in <em>-ism</em>. There are often fewer than 50 with any weight, so the list also takes in weak clues.</span> <span data-key="tiles-ism-share">Colour by weight share to see which ones matter.</span> <span data-key="tile-listed">{word} · {decade} · {draws}/5 draws in the top 50 · Median rank {rank} when listed · Mean share {share}</span> <span data-key="tile-unlisted">{word} · {decade} · Outside the top 50 in all five draws</span> <span data-key="tile-listed-all">{word} · {decade} · Listed by {n} of 4 readers ({readers}), in {draws} of their draws</span> <span data-key="tile-unlisted-all">{word} · {decade} · Not listed by any reader</span> <span data-key="hover-help">Hover or focus a tile for details. Select a column to change decade. Select a word to pin it.</span> <span data-key="hover-peaks">◆ marks each unpinned word’s peak share.</span> <span data-key="hover-peaks-all">◆ marks the decade when most readers list the word. Draws, then average rank, settle ties.</span></p>
-<p><span data-key="pairs-linear">{reader}. Only positive weights count. Choose a single reader to change this.</span> <span data-key="pairs-tree">{reader}. Split gain can indicate either a positive or a negative association. Choose a single reader to change this.</span></p>
+<p><span data-key="family-democracy">Words that start with <em>democra-</em> are hidden from the readers here, so they can’t be clues.</span> <span data-key="family-liberty"><em>Liberties</em> and words that start with <em>libertarian-</em> are hidden from the readers here, so they can’t be clues.</span> <span data-key="family-freedom"><em>Free</em>, <em>frees</em>, <em>freed</em>, <em>freer</em>, <em>freest</em>, <em>freeing</em> and words that start with <em>freedom-</em> are hidden from the readers here, so they can’t be clues.</span> <span data-key="family-authority">Words that start with <em>authorit-</em> are hidden from the readers here, so they can’t be clues.</span> <span data-key="family-failed">The results with related words hidden did not load. Check your connection and try again.</span> <span data-key="pairs-hidden">These three words are relatives of one another, so there is nothing to show while related words are hidden.</span> <span data-key="pairs-linear">{reader}. Only positive weights count. Choose a single reader to change this.</span> <span data-key="pairs-tree">{reader}. Split gain can indicate either a positive or a negative association. Choose a single reader to change this.</span></p>
 <p><span data-key="agree-average">Each value averages pairs of different training draws, which can share books.</span> <span data-key="agree-size">Lists get steadier as training samples grow, so the rise up to the 1830s says little about the concept itself.</span> <span data-key="agree-linear">The elastic net and SVM use the same word weighting, so agreement between them is the least surprising.</span> <span data-key="agree-type">Only {type}, as chosen in the word map above.</span> <span data-key="agree-short">Some {decade} lists have fewer than {k} words, which lowers the counts. The shortest: {lists}. A reader with a short list can match another’s longer list better than it matches itself.</span> <span data-key="agree-top10">Comparing the top 10 is fairer here.</span> <span data-key="agree-tip">{decade} · {reader} and {other}: {n} of {k}</span> <span data-key="agree-self">itself {n}</span> <span data-key="shared-4">All four readers</span> <span data-key="shared-3">Three readers</span> <span data-key="shared-2">Two readers</span> <span data-key="shared-1">{reader} only</span> <span data-key="shared-none">None</span></p>
 <p><span data-key="unavailable">{Word} is unavailable in the {decade}. Showing the {nearest}.</span> <span data-key="pin-found">Following {word} across decades.</span> <span data-key="pin-missing">No top-50 entries for {word} under the current reader and word type.</span> <span data-key="one-word">Enter one word using letters only.</span></p>
 </div>

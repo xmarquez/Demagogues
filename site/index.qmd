@@ -1,6 +1,6 @@
 ---
 title: "The company *democracy* keeps"
-pagetitle: "Democracy, liberty and freedom, 1700-2019"
+pagetitle: "Democracy, liberty, freedom and authority, 1700-2019"
 page-layout: full
 toc: false
 search: false
@@ -21,7 +21,11 @@ If we hide the word *{word}*, which words on the page give it away? Four classif
 ```{=html}
 <div class="controls">
 <span>Predict</span>
-<div id="targetButtons" class="btn-group" role="group" aria-label="Word to predict"></div>
+<div id="targetButtons" role="group" aria-label="Word to predict"></div>
+<label>Related words <select id="family" class="form-select form-select-sm">
+<option value="visible">Visible</option>
+<option value="hidden">Hidden</option>
+</select></label>
 <span id="scope" class="template note" aria-live="polite">{available} of {decades} decades · {volumes} test volumes</span>
 </div>
 ```
@@ -53,7 +57,7 @@ If we hide the word *{word}*, which words on the page give it away? Four classif
 <button type="button" id="next" class="btn btn-sm btn-outline-secondary" aria-label="Next decade">→</button>
 </div>
 <div id="scores" class="scores"></div>
-<p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained the noun {word} ({rate}).</p>
+<p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained <em>{word}</em> as {kind} ({rate}).</p>
 </div>
 </div>
 ```
@@ -64,9 +68,9 @@ If we hide the word *{word}*, which words on the page give it away? Four classif
 ::: {.callout-note collapse="true" appearance="simple"}
 ## Compare the three worksets
 
-In this chart each noun has its own sample of books. To compare the three nouns on the same pages, explore [Shared books](shared-books.qmd).
+In this chart each word has its own sample of books. To compare *democracy*, *liberty* and *freedom* on the same pages, explore [Shared books](shared-books.qmd).
 
-Each word has its own sample of volumes. The positive rate is the share of test pages containing that noun. Differences in prevalence and book selection affect these scores.
+Each word has its own sample of volumes. The positive rate is the share of test pages containing that word. Differences in prevalence and book selection affect these scores.
 
 ::: {#comparison .scroll}
 :::
@@ -207,6 +211,12 @@ each one is used, so leave it alone.
 [◆ marks each unpinned word's peak share.]{key="hover-peaks"}
 [◆ marks the decade when most readers list the word. Draws, then average rank, settle ties.]{key="hover-peaks-all"}
 
+[Words that start with *democra-* are hidden from the readers here, so they can't be clues.]{key="family-democracy"}
+[*Liberties* and words that start with *libertarian-* are hidden from the readers here, so they can't be clues.]{key="family-liberty"}
+[*Free*, *frees*, *freed*, *freer*, *freest*, *freeing* and words that start with *freedom-* are hidden from the readers here, so they can't be clues.]{key="family-freedom"}
+[Words that start with *authorit-* are hidden from the readers here, so they can't be clues.]{key="family-authority"}
+[The results with related words hidden did not load. Check your connection and try again.]{key="family-failed"}
+[These three words are relatives of one another, so there is nothing to show while related words are hidden.]{key="pairs-hidden"}
 [{reader}. Only positive weights count. Choose a single reader to change this.]{key="pairs-linear"}
 [{reader}. Split gain can indicate either a positive or a negative association. Choose a single reader to change this.]{key="pairs-tree"}
 

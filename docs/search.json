@@ -4,14 +4,28 @@
     "href": "methods.html",
     "title": "Four readers, one question",
     "section": "",
-    "text": "In the Word explorer each reader predicts one exact noun in its own workset. The same label rule (NN, NNP or NNS) and the same four model recipes apply to all three words. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. Shared books holds the books fixed across nouns and uses the elastic net alone. The conditional experiment covers democracy alone."
+    "text": "In the Word explorer each reader predicts one exact word in its own workset. The same four model recipes apply to all six words. Democracy, liberty, freedom, authority and authoritarianism count when tagged as nouns (NN, NNP or NNS). Authoritarian counts as an adjective or a noun. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. Shared books holds the books fixed across democracy, liberty and freedom and uses the elastic net alone. The conditional experiment covers democracy alone."
   },
   {
     "objectID": "methods.html#what-is-being-predicted",
     "href": "methods.html#what-is-being-predicted",
     "title": "Four readers, one question",
     "section": "What is being predicted?",
-    "text": "What is being predicted?\nThe label is a body occurrence of the selected noun on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as democratic remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.\nEach decade has five training samples with one volume per bibliographic record in a draw, up to three negative pages per positive in a volume and a training vocabulary of up to 30,000 word and part-of-speech pairs. The charts show simple means on a fixed set of separate test books. Calibration books determine thresholds and model selection. Early decades have far fewer books. Draws can overlap."
+    "text": "What is being predicted?\nThe label is a body occurrence of the selected word on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as democratic remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.\nEach decade has five training samples with one volume per bibliographic record in a draw, up to three negative pages per positive in a volume and a training vocabulary of up to 30,000 word and part-of-speech pairs. The charts show simple means on a fixed set of separate test books. Calibration books determine thresholds and model selection. Early decades have far fewer books. Draws can overlap."
+  },
+  {
+    "objectID": "methods.html#authority-authoritarian-and-authoritarianism",
+    "href": "methods.html#authority-authoritarian-and-authoritarianism",
+    "title": "Four readers, one question",
+    "section": "Authority, authoritarian and authoritarianism",
+    "text": "Authority, authoritarian and authoritarianism\nThese three words were added on 23 December 2026 with the same sampling rules, models and tuning as the first three, including the longer penalty search for the elastic net. In decades with fewer than 3,000 training books the search went further still, which changed the choice in four of them. XGBoost used all 600 trees in 41 of 265 fits, all for authority. Two things differ.\nWhere the books come from. The books for democracy, liberty and freedom came from HathiTrust’s search, which missed about 5% of the volumes that contain a word. That search is no longer available, so these books come from a count of every page in 6.8 million English volumes. The date and catalogue rules are the same.\nDecades left out. A decade is used when at least 100 books per training sample are available. Authority covers every decade. Authoritarian starts in the 1910s and authoritarianism in the 1920s, both from small samples. The words were in print earlier. Too few books contain them to train and test a model."
+  },
+  {
+    "objectID": "methods.html#hiding-related-words",
+    "href": "methods.html#hiding-related-words",
+    "title": "Four readers, one question",
+    "section": "Hiding related words",
+    "text": "Hiding related words\nThe exact spelling is always hidden. Its relatives stay visible at first, so democratic can be a clue to democracy, and authoritarian to authoritarianism. Choosing Hidden under Related words shows the same models refitted without them. For democracy that means words starting with democra-. For liberty it means liberties and words starting with libertarian-. For freedom it means free, frees, freed, freer, freest, freeing and words starting with freedom-. For the other three it means words starting with authorit-. Compounds such as nonauthoritarian and undemocratic remain.\nThe training, calibration and test books are the same, and so are the settings. Each fit chooses its own penalty and number of trees again. Comparing the two views shows how far a reader leans on the word’s own relatives."
   },
   {
     "objectID": "methods.html#how-to-read-the-word-map",

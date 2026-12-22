@@ -75,8 +75,9 @@ These are easy to get wrong, in code, captions and prose alike:
 
 ## Data and privacy
 
-- The GitHub repository is public. Only aggregate tables belong in `data/`, `docs/` and the website: no volume IDs, book
-  lists, page-level data or private paths. Those stay in `exports/`, which git ignores.
+- The GitHub repository is public. HathiTrust volume IDs and book lists may be published: the works and their catalogue
+  are public. Keep page-level data and private paths out of `data/`, `docs/` and the website. Those stay in `exports/`,
+  which git ignores.
 - `exports/` and the cluster's scratch space hold inputs that git does not track and that may not be recoverable. Scratch
   is temporary. Don't delete or tidy either without asking.
 - The raw corpus is outside the project, at the location given by `RESEARCH_DATA_ROOT` (default in `_targets.R`).

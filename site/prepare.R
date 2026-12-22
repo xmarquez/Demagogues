@@ -8,6 +8,10 @@ root <- Sys.getenv("SITE_DATA", "../data")
 results <- file.path(root, "corrected_20261222")
 # The same models' -ism words, ranked among themselves (isms/tables.R)
 isms <- file.path(root, "isms_20261222")
+# Authority, authoritarian and authoritarianism (authority/tables.R)
+authority <- file.path(root, "authority_20261223")
+# Democracy, liberty and freedom with their related words hidden (families/tables.R)
+families <- file.path(root, "families_20261223")
 dir.create("data", showWarnings = FALSE)
 
 read_table <- \(dir, name) read.csv(file.path(dir, paste0(name, ".csv")), fileEncoding = "UTF-8", na.strings = "")
@@ -19,8 +23,8 @@ pack <- function(d, key, fields) {
 
 write_js <- function(x, variable, file) {
   json <- as.character(jsonlite::toJSON(x, digits = 8, na = "null", dataframe = "rows", auto_unbox = variable == "SITE"))
-  # Only aggregates belong on a public site
-  stopifnot(!grepl("/nfs/scratch|\"htid\"|\"bib\"", json))
+  # No private paths on a public site
+  stopifnot(!grepl("/nfs/scratch", json))
   writeLines(enc2utf8(paste0("window.", variable, " = ", json, ";")), file, useBytes = TRUE)
   message("Wrote ", file)
 }
@@ -51,12 +55,9 @@ list_agreement <- function(d, tags = names(readers)) {
   c(lapply(c(top10 = 10, top25 = 25, top50 = 50), shared), list(shortest = sapply(split(table(lists), rep(1:4, each = 5)), min)))
 }
 
-# Word explorer
-output <- "data/explorer.js"
-if (is_stale(output, results, c("performance", "support", "rankings")) | is_stale(output, isms, c("support", "rankings"))) {
-  models <- read_table(results, "performance")
-  support <- rbind(read_table(results, "support"), read_table(isms, "support"))
-  rankings <- rbind(read_table(results, "rankings"), read_table(isms, "rankings"))
+# Word explorer. The other two files have the results with related words hidden, one for each group of words in defaults.R.
+# The page loads them only when a reader asks for them.
+explorer_data <- function(models, support, rankings) {
   agreement <- lapply(split(rankings, paste(rankings$target, rankings$year, rankings$pos)), \(d) unname(list_agreement(d)))
 
   # Draws in which a word made the shorter lists too
@@ -75,7 +76,24 @@ if (is_stale(output, results, c("performance", "support", "rankings")) | is_stal
     paste(support$target, support$year, support$tag, support$pos),
     c("word", "draws", "median_rank", "mass", "top10", "top25")
   )
-  write_js(list(models = models, words = words, agreement = agreement), "DB", output)
+  list(models = models, words = words, agreement = agreement)
+}
+tables <- c("performance", "support", "rankings")
+output <- "data/explorer.js"
+if (is_stale(output, results, tables) | is_stale(output, isms, tables[-1]) | is_stale(output, authority, tables)) {
+  read_all <- \(name, dirs) do.call(rbind, lapply(dirs, read_table, name = name))
+  write_js(explorer_data(read_all("performance", c(results, authority)), read_all("support", c(results, isms, authority)),
+                         read_all("rankings", c(results, isms, authority))), "DB", output)
+}
+tables <- paste0("family_", tables)
+hidden_results <- c(families, authority)
+for (i in 1:2) {
+  output <- paste0("data/explorer-family-", i, ".js")
+  if (is_stale(output, hidden_results[i], tables)) {
+    data <- do.call(explorer_data, lapply(tables, read_table, dir = hidden_results[i]))
+    stopifnot(setequal(data$models$target, defaults$words$groups[[i]]))
+    write_js(data, paste0("FAMILY", i), output)
+  }
 }
 
 # Conditional prediction

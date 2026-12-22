@@ -8,7 +8,7 @@ project:
 
 website:
   title: "The vector space of democracy"
-  description: "Democracy, liberty and freedom in English-language books, 1700-2019"
+  description: "Democracy, liberty, freedom and authority in English-language books, 1700-2019"
   navbar:
     background: primary
     search: true

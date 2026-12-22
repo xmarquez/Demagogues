@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-1cd228309cc1693318793ad67eadddcd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ca30408a53902432357d34e351763d30.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -131,6 +131,8 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#what-is-being-predicted" id="toc-what-is-being-predicted" class="nav-link active" data-scroll-target="#what-is-being-predicted">What is being predicted?</a></li>
+  <li><a href="#authority-authoritarian-and-authoritarianism" id="toc-authority-authoritarian-and-authoritarianism" class="nav-link" data-scroll-target="#authority-authoritarian-and-authoritarianism">Authority, authoritarian and authoritarianism</a></li>
+  <li><a href="#hiding-related-words" id="toc-hiding-related-words" class="nav-link" data-scroll-target="#hiding-related-words">Hiding related words</a></li>
   <li><a href="#how-to-read-the-word-map" id="toc-how-to-read-the-word-map" class="nav-link" data-scroll-target="#how-to-read-the-word-map">How to read the word map</a></li>
   <li><a href="#how-the-readers-differ" id="toc-how-the-readers-differ" class="nav-link" data-scroll-target="#how-the-readers-differ">How the readers differ</a></li>
   <li><a href="#how-agreement-is-measured" id="toc-how-agreement-is-measured" class="nav-link" data-scroll-target="#how-agreement-is-measured">How agreement is measured</a></li>
@@ -162,11 +164,22 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>In the <a href="./index.html">Word explorer</a> each reader predicts one exact noun in its own workset. The same label rule (NN, NNP or NNS) and the same four model recipes apply to all three words. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. <a href="./shared-books.html">Shared books</a> holds the books fixed across nouns and uses the elastic net alone. The conditional experiment covers democracy alone.</p>
+<p>In the <a href="./index.html">Word explorer</a> each reader predicts one exact word in its own workset. The same four model recipes apply to all six words. <em>Democracy</em>, <em>liberty</em>, <em>freedom</em>, <em>authority</em> and <em>authoritarianism</em> count when tagged as nouns (NN, NNP or NNS). <em>Authoritarian</em> counts as an adjective or a noun. The samples can overlap across targets. Each workset keeps bibliographic records separate across training, calibration and testing. <a href="./shared-books.html">Shared books</a> holds the books fixed across <em>democracy</em>, <em>liberty</em> and <em>freedom</em> and uses the elastic net alone. The conditional experiment covers democracy alone.</p>
 <section id="what-is-being-predicted" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-being-predicted">What is being predicted?</h2>
-<p>The label is a body occurrence of the selected noun on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as <em>democratic</em> remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.</p>
+<p>The label is a body occurrence of the selected word on an English page with at least three sentences. The predictors omit the exact spelling under every part of speech. Related words such as <em>democratic</em> remain visible. The source is the English workset for the selected word from HathiTrust Extracted Features.</p>
 <p>Each decade has five training samples with one volume per bibliographic record in a draw, up to three negative pages per positive in a volume and a training vocabulary of up to 30,000 word and part-of-speech pairs. The charts show simple means on a fixed set of separate test books. Calibration books determine thresholds and model selection. Early decades have far fewer books. Draws can overlap.</p>
+</section>
+<section id="authority-authoritarian-and-authoritarianism" class="level2">
+<h2 class="anchored" data-anchor-id="authority-authoritarian-and-authoritarianism">Authority, authoritarian and authoritarianism</h2>
+<p>These three words were added on 23 December 2026 with the same sampling rules, models and tuning as the first three, including the longer penalty search for the elastic net. In decades with fewer than 3,000 training books the search went further still, which changed the choice in four of them. XGBoost used all 600 trees in 41 of 265 fits, all for <em>authority</em>. Two things differ.</p>
+<p><strong>Where the books come from.</strong> The books for <em>democracy</em>, <em>liberty</em> and <em>freedom</em> came from HathiTrust’s search, which missed about 5% of the volumes that contain a word. That search is no longer available, so these books come from a count of every page in 6.8 million English volumes. The date and catalogue rules are the same.</p>
+<p><strong>Decades left out.</strong> A decade is used when at least 100 books per training sample are available. <em>Authority</em> covers every decade. <em>Authoritarian</em> starts in the 1910s and <em>authoritarianism</em> in the 1920s, both from small samples. The words were in print earlier. Too few books contain them to train and test a model.</p>
+</section>
+<section id="hiding-related-words" class="level2">
+<h2 class="anchored" data-anchor-id="hiding-related-words">Hiding related words</h2>
+<p>The exact spelling is always hidden. Its relatives stay visible at first, so <em>democratic</em> can be a clue to <em>democracy</em>, and <em>authoritarian</em> to <em>authoritarianism</em>. Choosing <em>Hidden</em> under <em>Related words</em> shows the same models refitted without them. For <em>democracy</em> that means words starting with <em>democra-</em>. For <em>liberty</em> it means <em>liberties</em> and words starting with <em>libertarian-</em>. For <em>freedom</em> it means <em>free</em>, <em>frees</em>, <em>freed</em>, <em>freer</em>, <em>freest</em>, <em>freeing</em> and words starting with <em>freedom-</em>. For the other three it means words starting with <em>authorit-</em>. Compounds such as <em>nonauthoritarian</em> and <em>undemocratic</em> remain.</p>
+<p>The training, calibration and test books are the same, and so are the settings. Each fit chooses its own penalty and number of trees again. Comparing the two views shows how far a reader leans on the word’s own relatives.</p>
 </section>
 <section id="how-to-read-the-word-map" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-read-the-word-map">How to read the word map</h2>

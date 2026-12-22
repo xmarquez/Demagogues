@@ -2,9 +2,31 @@
 "use strict";
 {
 const {names, colours} = SITE.readers;
-const readers = Object.keys(names), targets = Object.keys(SITE.nouns.names);
+const readers = Object.keys(names), targets = Object.keys(SITE.words.names);
 const years = [...new Set(DB.models.map(m => m.year))].sort((a, b) => a - b);
-const byKey = new Map(DB.models.map(m => [m.target + m.tag + m.year, m]));
+// `db` is the set of results on show: DB, or FAMILY1 or FAMILY2 when the related words are hidden
+let db = DB, byKey;
+const show = data => { db = data; byKey = new Map(db.models.map(m => [m.target + m.tag + m.year, m])); };
+show(DB);
+const group = t => SITE.words.groups.find(g => g.includes(t));
+const patterns = Object.fromEntries(targets.map(t => [t, new RegExp(SITE.words.family[t].pattern)]));
+const inFamily = (w, t = target) => patterns[t].test(w), hidden = () => db !== DB;
+
+// The results with related words hidden are separate files, one per group, fetched the first time they are asked for
+const familyFile = t => SITE.words.groups.indexOf(group(t)) + 1;
+let wanted;
+function loadFamily(t) {
+  const s = document.createElement("script");
+  s.src = "data/explorer-family-" + familyFile(t) + ".js";
+  s.onload = () => selectTarget(wanted);
+  s.onerror = () => {
+    s.remove();
+    el("family").value = "visible";
+    selectTarget(wanted);
+    el("notice").innerHTML = message("family-failed");
+  };
+  document.head.append(s);
+}
 // "all" counts readers. `solo` is the last single reader chosen, for the charts that need one.
 let solo = "elastic", lastColour = "support";
 let target, available = [], pins = [], pinSets = {}, limit = 18, cache = "", index, wordList, shownWords;
@@ -14,7 +36,7 @@ const year = () => +el("year").value, reader = () => el("reader").value;
 const metricName = () => el("metric").selectedOptions[0].text;
 const lookup = (y, t, p) => {
   if (t === "all") return listings(y, p);
-  const [words, draws, rank, mass, top10, top25] = DB.words[[target, y, t, p].join(" ")] || [[], [], [], [], [], []];
+  const [words, draws, rank, mass, top10, top25] = db.words[[target, y, t, p].join(" ")] || [[], [], [], [], [], []];
   return words.map((word, i) => ({word, draws: draws[i], rank: rank[i], mass: mass[i], 10: top10[i], 25: top25[i], 50: draws[i]}));
 };
 
@@ -36,16 +58,20 @@ function listings(y, p) {
 }
 
 function selectTarget(t) {
+  wanted = t;
+  const hide = el("family").value === "hidden", data = window["FAMILY" + familyFile(t)];
+  if (hide && !data) { loadFamily(t); return; }
   const y = year() || 1830;
   if (target) pinSets[target] = pins;
   target = t;
-  pins = pinSets[t] || targets.filter(w => w !== t);
+  pins = pinSets[t] || group(t).filter(w => w !== t);
+  show(hide ? data : DB);
   cache = "";
   limit = 18;
   available = years.filter(a => model("elastic", a));
   const nearest = available.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
   options("year", available.map(a => [a, a + "s"]), nearest);
-  for (const b of el("targetButtons").children) {
+  for (const b of el("targetButtons").querySelectorAll("button")) {
     b.setAttribute("aria-pressed", b.dataset.target === t);
     b.classList.toggle("active", b.dataset.target === t);
   }
@@ -59,7 +85,7 @@ function selectTarget(t) {
 
 function performance() {
   const t = reader(), y = year(), k = el("metric").value, m = model(t, y);
-  const all = DB.models.map(d => d[k]), step = k === "loss" ? .05 : .1;
+  const all = [...DB.models, ...db.models].filter(d => group(target).includes(d.target)).map(d => d[k]), step = k === "loss" ? .05 : .1;
   const lo = k === "roc" ? Math.max(0, Math.floor(Math.min(...all) / step) * step) : 0;
   const hi = Math.ceil(Math.max(...all) / step) * step;
   el("prev").disabled = y === available[0];
@@ -73,7 +99,7 @@ function performance() {
   });
   el("scores").innerHTML = readers.map(r => '<button type="button" data-model="' + r + '" aria-pressed="' + (r === t) + '" style="--reader:' + colours[r] +
     '"><i class="swatch" style="background:' + colours[r] + '"></i>' + names[r] + "<b>" + fixed(model(r, y)[k]) + "</b></button>").join("");
-  say("sample", {cap: num(m.cap), hits: num(m.hits), pages: num(m.pages), books: m.test_n, word: target, rate: percent(m.hits / m.pages, 2)});
+  say("sample", {cap: num(m.cap), hits: num(m.hits), pages: num(m.pages), books: m.test_n, word: target, kind: SITE.words.kind[target], rate: percent(m.hits / m.pages, 2)});
   el("metricnote").innerHTML = [
     message("metric-" + k, {word: target}), message("metric-average"),
     k === "ap" && t !== "all" ? message("metric-range", {reader: names[t], low: fixed(m.ap_min), high: fixed(m.ap_max), decade: y + "s"}) : ""
@@ -82,8 +108,9 @@ function performance() {
 
 function buildIndex() {
   const t = reader(), pos = el("pos").value;
-  if (cache === target + t + pos) return;
-  cache = target + t + pos;
+  const key = [target, t, pos, hidden()].join(" ");
+  if (cache === key) return;
+  cache = key;
   index = new Map();
   for (const y of years) for (const r of lookup(y, t, pos)) {
     if (!index.has(r.word)) index.set(r.word, {word: r.word, byYear: {}, total: 0, max: -1});
@@ -122,21 +149,23 @@ function associations() {
   say("assocTitle", {reader: all ? plain("all-readers") : names[t], decade: y + "s"});
   el("why").innerHTML = [
     message("reader-" + t, {word: target}), message("tiles-" + colour), message(all ? "tiles-blank-all" : "tiles-blank"),
+    hidden() ? message(SITE.words.family[target].note) : "",
     p === "ism" ? message("tiles-ism") + (all ? "" : " " + message("tiles-ism-share")) : ""
   ].join(" ");
-  const pool = (order === "decade" ? lookup(y, t, p).map(a => index.get(a.word)) : wordList).filter(a => !pins.includes(a.word));
+  const kept = pins.filter(w => !(hidden() && inFamily(w)));
+  const pool = (order === "decade" ? lookup(y, t, p).map(a => index.get(a.word)) : wordList).filter(a => !kept.includes(a.word));
   const chosen = pool.slice(0, limit);
   if (peaks) chosen.sort((a, b) => (order === "peaks" ? b.peak - a.peak : a.peak - b.peak) || b.total - a.total);
-  shownWords = [...pins.map(w => index.get(w) || {word: w, byYear: {}, max: 0}), ...chosen];
+  shownWords = [...kept.map(w => index.get(w) || {word: w, byYear: {}, max: 0}), ...chosen];
   const top = Math.max(1e-10, ...shownWords.map(w => w.max));
   const value = r => !r ? null : colour === "mass" ? Math.sqrt(r.mass / top) : (r.draws - 1) / (all ? 3 : 4);
   el("key").innerHTML = colour === "mass" ? tileKey("0%", percent(top, 2), 9) : all ? tileKey("1", "4 readers", 4) : tileKey("1", "5 draws", 5);
-  el("pins").innerHTML = pins.map(w => '<button type="button" class="btn btn-sm btn-outline-secondary" data-remove="' + esc(w) + '" title="Remove pinned word">' + esc(w) + " ×</button>").join("");
+  el("pins").innerHTML = kept.map(w => '<button type="button" class="btn btn-sm btn-outline-secondary" data-remove="' + esc(w) + '" title="Remove pinned word">' + esc(w) + " ×</button>").join("");
   let html = '<div class="line head"><span></span>' + years.map(a => '<button type="button" ' + (model(t, a) ? "" : "disabled ") + 'data-year="' + a +
     '" class="' + (a === y ? "chosen" : "") + '">' + a + "</button>").join("") + "</div>";
   for (const w of shownWords) {
     const word = esc(w.word);
-    html += '<div class="line' + (pins.includes(w.word) ? " pinned" : "") + '"><button type="button" class="word" title="Pin or unpin ' + word + '" data-word="' + word + '">' + word + "</button>";
+    html += '<div class="line' + (kept.includes(w.word) ? " pinned" : "") + '"><button type="button" class="word" title="Pin or unpin ' + word + '" data-word="' + word + '">' + word + "</button>";
     for (const a of years) {
       if (!model(t, a)) { html += '<button type="button" class="gap" disabled title="No results for ' + a + 's" aria-label="' + a + 's unavailable"></button>'; continue; }
       const r = w.byYear[a];
@@ -158,7 +187,7 @@ function associations() {
 const depths = ["10", "25", "50"];
 function sharedCount(y, a, b, k) {
   const [i, j] = [readers.indexOf(a), readers.indexOf(b)].sort((x, z) => x - z);
-  return DB.agreement[[target, y, el("pos").value].join(" ")]?.[depths.indexOf(k)][i * 4 - i * (i - 1) / 2 + j - i];
+  return db.agreement[[target, y, el("pos").value].join(" ")]?.[depths.indexOf(k)][i * 4 - i * (i - 1) / 2 + j - i];
 }
 
 function agreement() {
@@ -175,7 +204,7 @@ function agreement() {
   });
   el("agreeScores").innerHTML = readers.map(r => '<button type="button" data-model="' + r + '" aria-pressed="' + (r === t) + '" style="--reader:' + colours[r] +
     '"><i class="swatch" style="background:' + colours[r] + '"></i>' + names[r] + "<b>" + (r === t ? plain("agree-self", {n: fixed(sharedCount(y, t, r, k), 1)}) : fixed(sharedCount(y, t, r, k), 1)) + "</b></button>").join("");
-  const shortest = DB.agreement[[target, y, p].join(" ")]?.[3] || [];
+  const shortest = db.agreement[[target, y, p].join(" ")]?.[3] || [];
   const short = readers.map((r, i) => shortest[i] < k ? names[r] + " " + shortest[i] : "").filter(Boolean).join(", ");
   el("agreeNote").innerHTML = [
     message("agree-average"), message("agree-size"), t === "elastic" || t === "svm" ? message("agree-linear") : "",
@@ -202,20 +231,26 @@ function agreement() {
 }
 
 function comparison() {
-  const y = year(), k = el("metric").value, t = solo;
-  el("comparison").innerHTML = table([y + "s · " + metricName(), "Test pages", "Positive rate", ...Object.values(names)], targets.map(w => {
+  const y = year(), k = el("metric").value, t = solo, near = group(target);
+  el("comparison").innerHTML = table([y + "s · " + metricName(), "Test pages", "Positive rate", ...Object.values(names)], near.map(w => {
     const m = model("elastic", y, w);
-    return '<tr class="' + (w === target ? "active" : "") + '"><th>' + SITE.nouns.names[w] + "</th>" + (m ? "<td>" + num(m.pages) + "</td><td>" + percent(m.hits / m.pages, 2) +
+    return '<tr class="' + (w === target ? "active" : "") + '"><th>' + SITE.words.names[w] + "</th>" + (m ? "<td>" + num(m.pages) + "</td><td>" + percent(m.hits / m.pages, 2) +
       "</td>" + readers.map(r => "<td>" + fixed(model(r, y, w)[k]) + "</td>").join("") : '<td colspan="6">Unavailable</td>') + "</tr>";
   }));
+  const pairs = near.flatMap(to => near.filter(from => from !== to && !(hidden() && inFamily(from, to))).map(from => [from, to]));
+  if (!pairs.length) {
+    el("pairNote").innerHTML = message("pairs-hidden");
+    el("pairs").innerHTML = "";
+    return;
+  }
   el("pairNote").innerHTML = message(t === "tree" ? "pairs-tree" : "pairs-linear", {reader: names[t]});
   let html = '<div class="line head"><span class="word">Predictor → Target</span>' + years.map(a => '<button type="button" data-column="' + a + '" class="' + (a === y ? "chosen" : "") + '"' +
     (available.includes(a) ? "" : " disabled") + ">" + a + "</button>").join("") + "</div>";
-  for (const to of targets) for (const from of targets.filter(w => w !== to)) {
+  for (const [from, to] of pairs) {
     html += '<div class="line"><span class="word">' + from + " → <b>" + to + "</b></span>";
     for (const a of years) {
       if (!model(t, a, to)) { html += '<button type="button" disabled class="gap" title="Unavailable" aria-label="Unavailable"></button>'; continue; }
-      const listed = DB.words[[to, a, t, "all"].join(" ")], n = listed?.[1][listed[0].indexOf(from)] || 0;
+      const listed = db.words[[to, a, t, "all"].join(" ")], n = listed?.[1][listed[0].indexOf(from)] || 0;
       const tip = a + "s · " + from + " predicting " + to + " · " + n + "/5 draws";
       html += '<button type="button" data-jump="' + to + '" data-predictor="' + from + '" data-column="' + a + '" class="cell' + (a === y ? " chosen" : "") + '" style="' +
         tileStyle(n ? (n - 1) / 4 : null) + '" title="' + tip + '" aria-label="' + tip + '">' + (n || "") + "</button>";
@@ -241,7 +276,8 @@ function jump(y) {
 function pin(word, remove = false) {
   pins = remove ? pins.filter(x => x !== word) : [word, ...pins.filter(x => x !== word)].slice(0, 8);
   associations();
-  el("notice").innerHTML = remove ? "" : message(index.has(word) ? "pin-found" : "pin-missing", {word});
+  el("notice").innerHTML = remove ? "" : hidden() && inFamily(word) ? message(SITE.words.family[target].note) :
+    message(index.has(word) ? "pin-found" : "pin-missing", {word});
 }
 // The address remembers the noun, e.g. index.html#view-liberty
 const route = () => {
@@ -249,11 +285,13 @@ const route = () => {
   if (targets.includes(t) && t !== target) selectTarget(t);
 };
 
-el("targetButtons").innerHTML = targets.map(t => '<button type="button" class="btn btn-sm btn-outline-primary" data-target="' + t + '">' + SITE.nouns.names[t] + "</button>").join("");
+el("targetButtons").innerHTML = SITE.words.groups.map(g => '<div class="btn-group">' + g.map(t =>
+  '<button type="button" class="btn btn-sm btn-outline-primary" data-target="' + t + '">' + SITE.words.names[t] + "</button>").join("") + "</div>").join(" ");
 el("targetButtons").onclick = e => {
   const t = e.target.dataset.target;
   if (t) { selectTarget(t); location.hash = "view-" + t; }
 };
+el("family").onchange = () => selectTarget(target);
 for (const id of ["scores", "agreeScores"]) el(id).onclick = e => {
   const b = e.target.closest("[data-model]");
   if (!b) return;
@@ -318,7 +356,7 @@ el("download").onclick = () => {
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([rows.join("\n")], {type: "text/csv;charset=utf-8"}));
-  a.download = target + "-" + reader() + "-" + el("pos").value + ".csv";
+  a.download = target + (hidden() ? "-related-hidden" : "") + "-" + reader() + "-" + el("pos").value + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
