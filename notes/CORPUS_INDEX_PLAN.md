@@ -4,7 +4,8 @@ Drafted 22 December 2026. Revised 23 December to handle serials and dates, and a
 were done on 23 December: see [corpus/README.md](../corpus/README.md) for the table of volumes and the results of its date checks. The trial
 (step 3) was run the same day and [passed](../corpus/README.md#trial-of-the-word-index). **Its measurements replace the guesses under
 "Size and time" below.** The full build
-(steps 4 to 6) [finished on 24 December](../corpus/README.md#the-full-build) and passed its checks. Step 7, the search functions, is still to do.
+(steps 4 to 6) [finished on 24 December](../corpus/README.md#the-full-build) and passed its checks. The [search functions](../corpus/README.md#searching-it)
+(step 7) followed the same day.
 
 ## What it is for
 

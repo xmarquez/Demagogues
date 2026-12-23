@@ -1,9 +1,55 @@
 # Corpus index
 
 A searchable index of the whole corpus, following [the plan](../notes/CORPUS_INDEX_PLAN.md). [The full build](#the-full-build) finished on
-24 December 2026 and passed its checks. Search functions are still to be written.
+24 December 2026 and passed its checks. [Search it from R](#searching-it).
 
 It runs on Rāpoi in `/nfs/scratch/$USER/corpus-20261223`. `volumes.parquet` is too large for git, so it stays there or in `exports/`.
+
+## Searching it
+
+From the project folder, on the VUW network or VPN:
+
+```r
+source("corpus/search.R")
+
+find_books("despotism", from = 1790, to = 1799)                        # one row per volume
+word_history(c("despotism", "autocracy")) |> plot_history()            # over time
+first_uses("authoritarianism", n = 20)                                 # earliest, with doubtful dates marked
+find_pages(c("authority", "liberty"), from = 1860, to = 1869)          # both words on one page, with links
+```
+
+Each search runs as a short cluster job and takes about 10 to 30 seconds. `find_pages()` opens the original files, so it takes a random 2,000 volumes
+unless you change `limit`.
+
+**What a search covers unless you say otherwise:** volumes marked as books, in the main set, with any date confidence.
+
+| Setting | Choices |
+|---|---|
+| `serials` | `"exclude"`, `"include"`, `"only"`. Repeating sets count as serials here, because they are often misdated |
+| `part` | `"main"`, or `"all"` to add the 1.9 million volumes the finished studies' date filter left out |
+| `min_date_confidence` | `"low"` (everything), `"medium"`, `"high"` |
+| `within` | A vector of volume IDs, or a saved list. `"democracy-2026-07"` is the workset the *democracy* studies drew on (1,560,224 volumes) |
+
+**Measures in `word_history()`**
+
+| Column | Question |
+|---|---|
+| `share_volumes`, `share_records` | How widely was it used? |
+| `share_pages` | On how many English pages? |
+| `per_million` | How often? "Words" here include numbers and punctuation |
+| `per_volume` | How heavily, in the volumes that use it? |
+
+**Reading the results**
+
+- They describe this collection, not all English books. There are few books before 1800, and few after 2009 (68 in 2019), so ignore the ends.
+- Words are single and in lower case. There are no phrases, and spellings and plurals are separate words.
+- `first_uses()` finds misdated books first, because errors look early. `doubtful` marks many of them but not all: in one test the text gave away 70%.
+  Check the page before citing one.
+- Don't use the index to choose a model's vocabulary, weights or settings, or to look up the influence study's names in the works it
+  has set aside.
+
+[check_search.R](check_search.R) compares the searches with the scan and with the original files. [search.py](search.py) does the work on the cluster. After changing it, copy
+it to `search/` in the run folder.
 
 ## The table of volumes
 
