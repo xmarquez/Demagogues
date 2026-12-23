@@ -48,6 +48,8 @@ unless you change `limit`.
 - Don't use the index to choose a model's vocabulary, weights or settings, or to look up the influence study's names in the works it
   has set aside.
 
+**Example:** [frequency.R](frequency.R) redraws the paper's *democracy* figures ([note](../notes/FREQUENCY_NOTE.md)).
+
 [check_search.R](check_search.R) compares the searches with the scan and with the original files. [search.py](search.py) does the work on the cluster. After changing it, copy
 it to `search/` in the run folder.
 
