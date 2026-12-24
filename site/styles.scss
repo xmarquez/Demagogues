@@ -1,0 +1,115 @@
+/*-- scss:defaults --*/
+// cosmo, as on the personal website. Bootstrap or Quarto variables can be overridden here.
+
+/*-- scss:rules --*/
+
+// Sentences containing {placeholders} stay invisible until the script has filled them in
+.template:not(.ready) { visibility: hidden; }
+.messages { display: none; }
+
+.note { color: $text-muted; font-size: .875rem; }
+.note > p:last-child { margin-bottom: 0; }
+.legend + .note { margin-top: .5rem; }
+
+// Controls
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: .75rem 0; }
+.controls label { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; white-space: nowrap; }
+.controls .form-select, .controls .form-control { width: auto; }
+.controls form { display: inline-flex; gap: .5rem; margin: 0; }
+.controls form .form-control { width: 10rem; }
+.shared-controls label { flex-wrap: wrap; max-width: 100%; white-space: normal; }
+.shared-controls .form-select { max-width: 100%; }
+#terms .entry span { overflow-wrap: anywhere; }
+#query { flex-wrap: wrap; }
+#pins { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+// Charts, drawn like theme_bw()
+.chart svg { display: block; width: 100%; font-family: inherit; font-size: 12px; }
+.chart text { fill: #4d4d4d; }
+.chart .title { fill: #000; font-size: 13.5px; }
+.chart .zone { fill: transparent; }
+.chart [data-year] { cursor: pointer; }
+.chart [data-year]:hover .zone { fill: #000; fill-opacity: .06; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem 1rem; font-size: .8125rem; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.swatch { width: .75rem; height: .75rem; flex: none; display: inline-block; border-radius: 50%; }
+.swatch.square { border-radius: 0; width: 1.1rem; }
+.limited { background: #e5e5e5; }
+.gap { background: repeating-linear-gradient(135deg, #fff 0 4px, #d9d9d9 4px 6px); }
+
+.perf { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; margin: .5rem 0; }
+.stepper { display: flex; gap: .35rem; margin-bottom: .5rem; }
+.scores button {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: .35rem .5rem; font-size: .9375rem;
+  background: none; border: 0; border-left: 3px solid transparent; color: inherit; text-align: left;
+  b { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+  &:hover { background: $gray-100; }
+  &[aria-pressed=true] { font-weight: 700; border-left-color: var(--reader); background: $gray-100; b { font-weight: 700; } }
+}
+
+// Tile charts
+.scroll { overflow-x: auto; }
+.tiles { min-width: 860px; font-size: .8125rem; }
+.tiles .line { display: grid; grid-template-columns: 8.5rem repeat(32, minmax(0, 1fr)); gap: 1px; margin-bottom: 1px; }
+#pairs .line { grid-template-columns: 14.5rem repeat(32, minmax(0, 1fr)); }
+.tiles button { border: 0; padding: 0; height: 22px; background: none; color: inherit; line-height: 1; }
+.tiles .word {
+  position: sticky; left: 0; z-index: 1; background: $body-bg; padding: 0 .35rem 0 0; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 22px;
+}
+.tiles button.word:hover { text-decoration: underline; }
+.tiles .pinned .word { font-weight: 700; }
+.tiles button.gap { background: repeating-linear-gradient(135deg, #fff 0 4px, #e5e5e5 4px 6px); }
+.tiles .cell { font-size: .6875rem; box-shadow: inset 0 0 0 1px #ebebeb; }
+// The white line keeps the edges visible on dark tiles
+.tiles .cell.chosen { box-shadow: inset 2px 0 #333, inset -2px 0 #333, inset 3px 0 #fff, inset -3px 0 #fff; }
+.tiles .cell:hover, .tiles .cell:focus-visible { outline: 2px solid #000; z-index: 2; }
+.tiles .head button { height: 2.5rem; font-size: .6875rem; color: #4d4d4d; writing-mode: vertical-rl; transform: rotate(180deg); }
+.tiles .head button.chosen { font-weight: 700; color: #000; }
+.tiles .head button:disabled { opacity: .45; }
+#hover { min-height: 1.6em; }
+
+// Word lists
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.5rem; margin: 1rem 0; }
+.card-list { border-top: 3px solid var(--c); padding-top: .5rem; min-width: 0; }
+.card-list h4 { font-size: 1rem; margin: 0 0 .4rem; }
+.entry { display: flex; gap: .5rem; border-bottom: 1px solid #ebebeb; padding: .2rem 0; font-size: .9rem; }
+.entry button { border: 0; background: none; padding: 0; color: inherit; text-align: left; overflow-wrap: anywhere; }
+.entry button:hover { text-decoration: underline; }
+.entry b { margin-left: auto; font-weight: 400; color: $text-muted; font-variant-numeric: tabular-nums; }
+
+// Words grouped by how many readers list them
+.groups { margin: 1rem 0; }
+.groups > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .25rem 1rem; border-top: 1px solid #ebebeb; padding: .5rem 0; font-size: .9rem; }
+.groups b { font-weight: 600; }
+.groups b span { font-weight: 400; color: $text-muted; }
+.groups p { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 0; }
+.groups button { border: 0; background: none; padding: 0; color: inherit; display: inline-flex; align-items: center; gap: .15rem; }
+.groups button:hover { text-decoration: underline; }
+.groups .swatch { width: .5rem; height: .5rem; }
+.groups .swatch:first-of-type { margin-left: .2rem; }
+
+.twos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin: 1rem 0; }
+
+// Tables filled in by the scripts
+.scroll table { font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; margin-bottom: .5rem; }
+.scroll td, .scroll th { text-align: right; }
+.scroll th:first-child { text-align: left; font-weight: 400; }
+.scroll thead th { font-weight: 700; }
+.scroll tr.active > * { background: $gray-100; font-weight: 700; }
+.scroll td.gain { color: #2166ac; font-weight: 700; }
+.scroll td.drop { color: #b2182b; font-weight: 700; }
+.scroll td button { border: 0; background: none; padding: 0; }
+.scroll th button { border: 0; background: none; padding: 0; color: $link-color; text-decoration: underline; }
+#themes td:last-child { text-align: left; white-space: normal; min-width: 17rem; }
+#themes td.share { background: linear-gradient(to right, #d9d9d9 var(--p), transparent var(--p)); }
+
+@media (max-width: 800px) {
+  .perf, .twos { grid-template-columns: minmax(0, 1fr); }
+}
+
+// Leave room for the navbar when a click jumps to a heading
+.template { scroll-margin-top: 5rem; }
+section.level2 { margin-top: 2rem; }
+#themes th:last-child { text-align: left; }
+#themes th:not(:first-child):not(:last-child) { min-width: 6.5rem; }

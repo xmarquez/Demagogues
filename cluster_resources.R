@@ -30,6 +30,34 @@ shared_pilot_resources <- function() {
              minutes=c(150,45,75,100,60,60,20,45),partition="parallel")
 }
 
+#' Resources for refitting the v6 models with a longer penalty search.
+#' @return One row of settings, written to v6/refit_resources.tsv by v6/refit_schedule.R.
+shared_refit_resources <- function() {
+  data.frame(stage = "refit", partition = "parallel", cpus = 2L, tasks = 45L, limit = 23L, gib = 12L, minutes = 90L)
+}
+
+#' Resource settings for the independent shared-books extension.
+#' @return Per-stage Slurm limits, exported by shared20/schedule.R.
+shared20_resources <- function() {
+  data.frame(stage = c("pilot", "design", "extract", "pack", "fit"),
+             cpus = 2L, limit = c(20L, 1L, 36L, 7L, 32L),
+             gib = c(12L, 7L, 3L, 10L, 14L), minutes = c(60L, 180L, 50L, 75L, 110L),
+             partition = "parallel")
+}
+
+#' Resources for fitting authority, authoritarian and authoritarianism.
+#' @return Settings per stage, copied to authority/fit_resources.tsv. `limit` is paired tasks at once.
+authority_reader_resources <- function() {
+  data.frame(stage = c("extract", "pack", "prepare", "linear", "tree", "linear-family", "tree-family"), cpus = 2L,
+             limit = c(48, 24, 10, 16, 24, 16, 24), gib = c(5, 4, 20, 12, 9, 12, 9), minutes = c(60, 60, 60, 60, 90, 60, 90))
+}
+
+#' Resources for refitting democracy, liberty and freedom with their related words hidden.
+#' @return Settings per stage, copied to families/resources.tsv. `limit` is paired tasks at once.
+family_reader_resources <- function() {
+  data.frame(stage = c("linear", "tree"), cpus = 2L, limit = c(20, 48), gib = c(12, 8), minutes = c(60, 90))
+}
+
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {

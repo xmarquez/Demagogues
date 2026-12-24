@@ -1,0 +1,6 @@
+stage	partition	cpus	gib	minutes	limit
+order	parallel	2	6	40	1
+rest	parallel	2	6	120	1
+extra	parallel	2	8	60	1
+sync	parallel	8	6	2880	1
+scan	parallel	2	2	240	32

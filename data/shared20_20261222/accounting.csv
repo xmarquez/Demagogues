@@ -1,0 +1,7 @@
+"stage","state","jobs","allocated_hours","used_hours","efficiency_pct","max_sampled_gib"
+"s20-design","FAILED",1,0.11,0.0301,27.39,0.262
+"s20-extract","COMPLETED",364,16.5039,14.0791,85.31,1.005
+"s20-fit","COMPLETED",105,83.2733,80.512,96.68,9.874
+"s20-pack","COMPLETED",12,0.1094,0.0916,83.65,0.013
+"s20-pilot","COMPLETED",45,8.5678,7.9254,92.5,7.116
+"s20-sync","COMPLETED",1,0.4728,0.3698,78.22,0.056

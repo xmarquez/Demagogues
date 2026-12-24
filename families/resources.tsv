@@ -1,0 +1,3 @@
+stage	cpus	limit	gib	minutes
+linear	2	20	12	60
+tree	2	48	8	90

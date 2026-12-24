@@ -239,6 +239,7 @@ The next table is by run, and weights jobs by the CPU time they reserved. Failed
 | v5 | 97.6 | 77% |
 | v6 | 11.0 | 87% |
 | Penalty check | 20.2 | 79% |
+| v6 refit | 25.0 | 94% |
 
 **What made the difference**
 

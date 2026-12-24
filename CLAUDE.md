@@ -75,8 +75,9 @@ These are easy to get wrong, in code, captions and prose alike:
 
 ## Data and privacy
 
-- The GitHub repository is public. Only aggregate tables belong in `data/`, `docs/` and the website: no volume IDs, book
-  lists, page-level data or private paths. Those stay in `exports/`, which git ignores.
+- The GitHub repository is public. HathiTrust volume IDs and book lists may be published: the works and their catalogue
+  are public. Keep page-level data and private paths out of `data/`, `docs/` and the website. Those stay in `exports/`,
+  which git ignores.
 - `exports/` and the cluster's scratch space hold inputs that git does not track and that may not be recoverable. Scratch
   is temporary. Don't delete or tidy either without asking.
 - The raw corpus is outside the project, at the location given by `RESEARCH_DATA_ROOT` (default in `_targets.R`).
@@ -92,8 +93,8 @@ These are easy to get wrong, in code, captions and prose alike:
 - Shared functions: `Rscript -e "testthat::test_dir('tests/testthat')"`. The standalone studies have their own `test.R`
   or `check.R`, run from the project root. This is not a package, so there is no `devtools` workflow.
 - Give each function in `R/` a roxygen2 block, with the columns or document variables it expects.
-- **Website:** edit `site/`, never `docs/`. Preview with `quarto preview site`. Build with `Rscript site/render.R`, because
-  Dropbox locks files and breaks a direct `quarto render`.
+- **Website:** edit `site/`, never `docs/`. Preview with `quarto run site/preview.ts` and build with `Rscript site/render.R`,
+  because Dropbox locks files and breaks a direct `quarto preview` or `quarto render`.
 - Files marked as generated, such as `Paper/graph_appendix.rmd` and the `Paper/*graphs_*.qmd` reports, are rewritten by the
   pipeline. Change the code that writes them (`R/code_generation.R` and the corpus-specific files in `R/`).
 - `renv.lock` defines the cluster's container, and pushing a change to it triggers a rebuild. Don't call

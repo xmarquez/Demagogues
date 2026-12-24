@@ -1,0 +1,2 @@
+stage	partition	cpus	tasks	limit	gib	minutes
+refit	parallel	2	45	23	12	90

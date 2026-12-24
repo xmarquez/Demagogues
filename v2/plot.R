@@ -1,8 +1,9 @@
 #' Plot recurring predictors and matched comparisons for the democracy study
 #'
 #' @param directory Folder with support.csv and adjacent.csv from v2_analyse().
+#' @param low Lowest divergence on the axis, which spans .4 bits.
 #' @return Path to a PNG summarising five-draw support and disjoint comparisons.
-v2_plot <- function(directory) {
+v2_plot <- function(directory, low = .2) {
   support <- read.csv(file.path(directory, "support.csv"))
   pairs <- read.csv(file.path(directory, "adjacent.csv"))
   pairs <- subset(pairs, !mask & !is.na(disjoint))
@@ -46,13 +47,13 @@ v2_plot <- function(directory) {
   text(.65, 6.73, "Mean divergence in bits between positive word weights, with the exact word removed. Each column compares two decades.",
        adj = 0, col = grey, cex = .88)
   xx <- seq(2.4, 21.9, length.out = nrow(pairs))
-  for (tick in seq(.2, .6, .1)) {
-    y <- 1.93 + (tick - .2) * 9
+  for (tick in seq(low, low + .4, .1)) {
+    y <- 1.93 + (tick - low) * 9
     segments(1.76, y, 22.35, y, col = "#E1E5E2")
     text(1.5, y, sprintf("%.1f", tick), adj = 1, col = grey, cex = .82)
   }
-  between <- 1.93 + (pairs$between - .2) * 9
-  within <- 1.93 + (pairs$disjoint - .2) * 9
+  between <- 1.93 + (pairs$between - low) * 9
+  within <- 1.93 + (pairs$disjoint - low) * 9
   segments(xx, within, xx, between, col = "#829394", lwd = 2)
   points(xx, between, pch = 16, col = ink, cex = 1.12)
   points(xx, within, pch = 21, col = ink, bg = "#FFFEFA", lwd = 1.6, cex = 1.02)

@@ -1,23 +1,23 @@
 # Predicting democracy, liberty and freedom
 
-[Open the interactive study](data/v5_20261221/index.html) · [Code, data dictionary and reproduction](v5/README.md) · [Author’s notebook](notes/README.md) · [Original democracy report](DEMOCRACY_V4.md)
+[Open the interactive study](docs/index.html) · [Code, data dictionary and reproduction](v5/README.md) · [Author’s notebook](notes/README.md) · [Original democracy report](DEMOCRACY_V4.md)
 
 ## What changed
 
-- **Target.** Choose *democracy*, *liberty* or *freedom*. Each label means the lowercase spelling occurs as a noun (NN, NNP or NNS) in the page body. All tags of the target spelling are hidden. In a liberty fit, *freedom*, *liberties* and *democracy* are valid predictors. No family mask is applied to these comparisons.
+- **Target.** Choose *democracy*, *liberty* or *freedom*. Each label means the lowercase spelling occurs as a noun (NN, NNP or NNS) in the page body. All tags of the target spelling are hidden. In a liberty fit, *freedom*, *liberties* and *democracy* are valid predictors. No family mask is applied to these comparisons. A later [refit with related words hidden](families/README.md) supports the change in *liberty* and *freedom* reported below.
 - **Sampling.** Each target starts from its own Solr search. The same four readers share five training draws and fixed calibration and test volumes within a target and decade. The draws can overlap. A target’s test books stay separate from its training and calibration books across decades. Different targets can share volumes in different roles.
-- **Tuning.** Transfer the four v4 recipes, including the SVM cost and Bayes smoothing. Choose the elastic-net penalty and XGBoost stopping round anew for each draw on calibration books. Use the same calibration procedure for probability and F1 thresholds. The v3 tuning study concerned democracy. The new outcomes have no separate hyperparameter search.
-- **Continuity.** Democracy scores and rankings come from the frozen v4 tables. The conditional experiment remains democracy only. Neither the manuscript nor the production targets store is an input to this build.
+- **Tuning.** Transfer the four v4 recipes, including the SVM cost and Bayes smoothing. Choose the elastic-net penalty and XGBoost stopping round anew for each draw on calibration books. The elastic-net results come from a [longer penalty search](penalty/README.md) run on 22 December, because the first one usually chose the weakest of its 35 penalties. Use the same calibration procedure for probability and F1 thresholds. The v3 tuning study concerned democracy. The new outcomes have no separate hyperparameter search.
+- **Continuity.** Democracy scores and rankings for the SVM, naïve Bayes and XGBoost come from the frozen v4 tables. The older [standalone page](data/v5_20261221/index.html) shows the original elastic-net search for all three words. The conditional experiment remains democracy only. Neither the manuscript nor the production targets store is an input to this build.
 
 ## Results to check first
 
-All three targets cover 32 decades from 1700–1709 to 2010–2019. The main tables contain 1,920 evaluations (3 targets × 32 decades × 5 draws × 4 readers), including the 640 original democracy evaluations. The 472 conditional evaluations are separate.
+All three targets cover 32 decades from 1700–1709 to 2010–2019. The main tables contain 1,920 evaluations (3 targets × 32 decades × 5 draws × 4 readers), including 640 for democracy. The 472 conditional evaluations are separate.
 
-**How often do the words predict one another?** In the [all-POS rankings](data/v5_20261221/crosswords.csv), one decade has 20 lists per target, from four readers and five draws each. Count appearances among the leading 50 spellings. The intervals below describe patterns noticed after looking at the results. They are exploratory.
+**How often do the words predict one another?** In the [all-POS rankings](data/corrected_20261222/crosswords.csv), one decade has 20 lists per target, from four readers and five draws each. Count appearances among the leading 50 spellings. The intervals below describe patterns noticed after looking at the results. They are exploratory.
 
 | Predictor → target | 1830s–1890s, out of 140 | 1990s–2010s, out of 60 |
 |---|---:|---:|
-| Liberty → democracy | 137 | 8 |
+| Liberty → democracy | 121 | 8 |
 | Freedom → democracy | 55 | 60 |
 | Democracy → liberty | 2 | 51 |
 | Democracy → freedom | 0 | 60 |
@@ -25,25 +25,25 @@ All three targets cover 32 decades from 1700–1709 to 2010–2019. The main tab
 | Freedom → liberty | 140 | 60 |
 
 - The additional fits reveal the reverse direction. In the last three decades, *democracy* still makes 51 of 60 liberty lists even though *liberty* makes only eight democracy lists. For freedom the relationship runs both ways in every late list.
-- *Freedom* appears in every democracy list from the 1910s onward. Both *liberty* and *freedom* appear in all 20 democracy lists each decade from the 1910s through the 1940s. A gradual change in the mix is more plausible to investigate than a single handover date.
+- *Freedom* appears in every democracy list from the 1910s onward, except one in the 1920s. Both *liberty* and *freedom* appear in at least 19 of the 20 democracy lists each decade from the 1910s through the 1940s. A gradual change in the mix is more plausible to investigate than a single handover date.
 - Liberty and freedom appear in one another’s lists in all 380 fits per direction from the 1830s through the 2010s. To distinguish the strength of these associations, inspect rank and share within one reader. Top-50 recurrence alone has reached its ceiling.
 - The lists share data across readers and draws. Do not treat them as independent trials. The patterns could reflect changes in vocabulary, genres, publication coverage or the other predictors competing for a place in the top 50. They do not establish a change of meaning on their own.
 
-**How well do the readers rank pages?** [Mean average precision](data/v5_20261221/common.csv) over the 19 decades from the 1830s through the 2010s, with 3,000 selected training volumes per draw for every target. Take means within decade, then weight decades equally. The prevalence column is also an equal-decade mean.
+**How well do the readers rank pages?** [Mean average precision](data/corrected_20261222/common.csv) over the 19 decades from the 1830s through the 2010s, with 3,000 selected training volumes per draw for every target. Take means within decade, then weight decades equally. The prevalence column is also an equal-decade mean.
 
 | Target | Positive rate | Elastic net | Linear SVM | Naïve Bayes | XGBoost |
 |---|---:|---:|---:|---:|---:|
-| Democracy | 2.03% | .2578 | .2584 | .1598 | .2700 |
-| Liberty | 2.87% | .2032 | .1908 | .1619 | .2024 |
-| Freedom | 2.84% | .1985 | .1924 | .1624 | .1976 |
+| Democracy | 2.03% | .2642 | .2584 | .1598 | .2700 |
+| Liberty | 2.87% | .2043 | .1908 | .1619 | .2024 |
+| Freedom | 2.84% | .2001 | .1924 | .1624 | .1976 |
 
-XGBoost leads on average precision in 14 of 19 democracy decades. Elastic net leads in nine liberty decades and eleven freedom decades. Its mean advantage over XGBoost is below .001 on each new target. Treat these as near ties without a paired uncertainty analysis. Elastic net has the highest mean ROC AUC on all three.
+XGBoost leads on average precision in 10 of 19 democracy decades. Elastic net leads in ten liberty decades and eleven freedom decades. Its mean advantage over XGBoost is below .003 on each new target. Treat these as near ties without a paired uncertainty analysis. Elastic net has the highest mean ROC AUC on all three.
 
 **All-period sample counts.** Count each target–decade test set once. The original democracy study has 4,821 contributing test volumes, with 26,108 positives among 1,657,275 pages. Liberty has 6,238 volumes and 71,947 positives among 1,913,688 pages. Freedom has 6,043 volumes and 46,140 positives among 1,856,653 pages. The full 3,000-volume training cap applies in 19, 23 and 22 decades respectively. In the common 19 decades, actual contributing volumes per draw range from 2,949 to 2,999 for liberty and 2,973 to 3,000 for freedom.
 
 ## Worked example for checking the 1830s
 
-Use the [coverage](data/v5_20261221/coverage.csv), [draws](data/v5_20261221/samples.csv), [holdout results](data/v5_20261221/performance.csv) and [overlap](data/v5_20261221/overlap.csv) tables. The units change at each step.
+Use the [coverage](data/v5_20261221/coverage.csv), [draws](data/v5_20261221/samples.csv), [holdout results](data/corrected_20261222/performance.csv) and [overlap](data/v5_20261221/overlap.csv) tables. The units change at each step.
 
 | Stage | Liberty | Freedom |
 |---|---:|---:|

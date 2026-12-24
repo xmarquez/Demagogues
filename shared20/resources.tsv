@@ -1,0 +1,6 @@
+stage	cpus	limit	gib	minutes	partition
+pilot	2	20	12	60	parallel
+design	2	1	7	180	parallel
+extract	2	36	3	50	parallel
+pack	2	7	10	75	parallel
+fit	2	32	14	110	parallel

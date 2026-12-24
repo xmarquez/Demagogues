@@ -2,7 +2,7 @@
 
 20 December 2026 · HathiTrust Extracted Features · [Study design](confirm/protocol.md) · [Reproduction guide](confirm/README.md)
 
-**The larger model improved average precision in every sampled decade.** On the ten decades that could supply 3,000 training volumes, the average rose from .221 to .276. Removing all predictors beginning with *democra* left .251. The richer result for a history of concepts is that this broader vocabulary travels less well across centuries.
+**The larger model improved average precision in every sampled decade.** On the ten decades that could supply 3,000 training volumes, the average rose from .221 to .279. Removing all predictors beginning with *democra* left .252. The richer result for a history of concepts is that this broader vocabulary travels less well across centuries.
 
 ## What the classifier learned
 
@@ -10,39 +10,43 @@ We predicted the presence of the noun *democracy* from the other words on a page
 
 The fresh draw excludes all pilot IDs and bibliographic keys globally. There is one volume per key, with 200 test and 120 calibration books per decade. The pilot had used all available 1790s keys. Separate keys may still represent related editions. The models are PPMI elastic nets using only training vocabulary and marginals. Calibration chooses the regularization penalty and F1 threshold and supplies a logistic probability correction.
 
+The first search tried 35 penalties and often stopped at the weakest one, including in all 13 full models. The results here come from a [longer search](penalty/README.md) that adds 30 weaker penalties. None of its 62 fits stopped at the new end. The books, splits and settings are otherwise the same, so this is a correction on the same test books, not a new confirmation. The original tables remain in `data/confirm_20261220/`.
+
 | Training volume cap | Other pages per positive, up to | Removed | Mean average precision | Mean F1 |
 |---:|---:|---|---:|---:|
 | 500 | 1 | democracy | .221 | .285 |
 | 2,000 | 1 | democracy | .256 | .316 |
-| 3,000 | 1 | democracy | .263 | .319 |
-| 3,000 | 3 | democracy | .276 | .328 |
-| 3,000 | 3 | democra* | .251 | .306 |
+| 3,000 | 1 | democracy | .263 | .318 |
+| 3,000 | 3 | democracy | .279 | .333 |
+| 3,000 | 3 | democra* | .252 | .304 |
 
-Each of the ten decades has equal weight. Average precision (AP) describes how well the ranked list concentrates positive pages near the top. Mean page prevalence was 2.19%. At the chosen threshold the full model's mean precision was 31.1% and recall was 36.6%. These scores warrant caution when interpreting individual pages.
+Each of the ten decades has equal weight. Average precision (AP) describes how well the ranked list concentrates positive pages near the top. Mean page prevalence was 2.19%. At the chosen threshold the full model's mean precision was 31.4% and recall was 37.7%. These scores warrant caution when interpreting individual pages.
 
-The combined AP gain was **.0552** with a 95% paired book bootstrap interval of **.0490 to .0614**. Increasing the volume cap at one negative added .0418. Sampling extra negatives at 3,000 added .0135. Increasing from 2,000 to 3,000 at one negative added only .0064. This favours expanding coverage across decades before doubling the volume cap again.
+The combined AP gain was **.0583** with a 95% paired book bootstrap interval of **.0516 to .0651**. Increasing the volume cap at one negative added .0420. Sampling extra negatives at 3,000 added .0163. Increasing from 2,000 to 3,000 at one negative added only .0067. This favours expanding coverage across decades before doubling the volume cap again.
 
-The chart includes the smaller 1800s, 1820s and 1830s pools. Volume counts are requested caps. Actual contributing counts at 3,000 ranged from 2,975 to 2,993. The 999 bootstrap resamples reuse identical test-book weights within each decade across models. Intervals are conditional on this training draw, calibration and workset. They exclude training-sample uncertainty. The decade-specific intervals are descriptive.
+The chart includes the smaller 1800s, 1820s and 1830s pools. Volume counts are requested caps. Actual contributing counts at 3,000 ranged from 2,975 to 2,993. The 999 bootstrap resamples reuse identical test-book weights within each decade across models. Intervals are conditional on this training draw, calibration and workset. They exclude training-sample uncertainty. The decade-specific intervals are descriptive. The one for the 1800s, with only 800 training volumes, includes zero.
 
-![Positive paired gains in all thirteen decades, with conditional book bootstrap intervals.](data/confirm_20261220/gains.png)
+![Positive paired gains in all thirteen decades, with conditional book bootstrap intervals. The interval for the 1800s includes zero.](data/corrected_20261222/confirm/gains.png)
 
-[Sampling audit](data/confirm_20261220/audit.csv) · [All 62 fits](data/confirm_20261220/metrics.csv) · [Paired intervals](data/confirm_20261220/intervals.csv) · [Ranked predictors](data/confirm_20261220/terms.csv)
+[Sampling audit](data/confirm_20261220/audit.csv) · [All 62 fits](data/corrected_20261222/confirm/metrics.csv) · [Paired intervals](data/corrected_20261222/confirm/intervals.csv) · [Ranked predictors](data/corrected_20261222/confirm/terms.csv)
 
 ## What changes over time?
 
-Within a decade, the family-masked model retained **91%** of the full model's mean AP in the ten-decade comparison. To test how portable that vocabulary is, each source model read exactly the same destination books as its competitors. Divide each score by the corresponding destination model's own AP. Both models in each ratio use the same masking rule.
+Within a decade, the family-masked model retained **90%** of the full model's mean AP in the ten-decade comparison. To test how portable that vocabulary is, each source model read exactly the same destination books as its competitors. Divide each score by the corresponding destination model's own AP. Both models in each ratio use the same masking rule.
 
 | Distance between decades | Directed pairs | Exact word removed | Whole family removed |
 |---|---:|---:|---:|
-| 10–20 years | 20 | 92.6% | 89.9% |
-| 30–90 years | 44 | 79.9% | 72.4% |
-| 100–160 years | 26 | 66.4% | 54.1% |
+| 10–20 years | 20 | 92.2% | 89.6% |
+| 30–90 years | 44 | 78.5% | 71.8% |
+| 100–160 years | 26 | 63.2% | 53.1% |
+
+The longer search widens the drop with distance slightly. For the full models, average AP rose from .276 to .279 on a decade's own books and fell from .219 to .217 on other decades' books. The weaker penalties add detail that helps mainly within the decade.
 
 These summaries use only the ten equal-cap decades. Pairs share sources and destinations. The distance bands are exploratory. For example, the masked 1860s model scored .120 on the 1990s books, compared with .287 for the masked 1990s model. Within-decade vocabulary remains informative after masking, yet transferring across long periods is harder. Genre, OCR, serials and shifting collections are plausible explanations alongside conceptual change.
 
-![Across 338 comparisons, long-distance transfer generally weakens more when the democracy family is excluded.](data/confirm_20261220/transfer.png)
+![Across 338 comparisons, long-distance transfer generally weakens more when the democracy family is excluded.](data/corrected_20261222/confirm/transfer.png)
 
-[All transfer scores](data/confirm_20261220/transfer.csv) · [Distance summaries](data/confirm_20261220/distance.csv)
+[All transfer scores](data/corrected_20261222/confirm/transfer.csv) · [Distance summaries](data/corrected_20261222/confirm/distance.csv)
 
 ## Which books put democracy in different company?
 
@@ -65,6 +69,8 @@ For the paper, show the recurring terms alongside the sensitivity results. Next 
 All 102 Slurm jobs and array tasks completed. They used 3.10 of 4.02 allocated CPU-hours (77.1%), including the probes. The extraction probe received two CPUs per one-CPU request, using 39.3%. Pairing two single-threaded processes increased utilization to 79.0% in the next batch and 81.7% in the main extraction. Matrix assembly used 90.5%, fitting 75.3% and clustering 74.2%. The initial transfer tests used 38.7%. Restricting element-wise calculations to nonzero coefficients while retaining all predictors in the denominator gave 74.6% in the next pair and 68.4% in the remaining batch. All 26 diagonal AP checks passed.
 
 No more than 12 CPUs were allocated concurrently. These are standalone jobs. Short jobs can finish between Slurm memory samples. The small observed resident sizes do not establish safe limits for production DFM workers or Quarto. Neither the production store nor the paper was rebuilt. [Accounting](data/confirm_20261220/accounting.csv)
+
+The longer search was a separate run of 26 tasks. It used 0.85 of 1.03 allocated CPU-hours (83%).
 
 
 ## SOLR and additional worksets

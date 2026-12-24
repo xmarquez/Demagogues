@@ -1,0 +1,241 @@
+---
+title: "The company *democracy* keeps"
+pagetitle: "Democracy, liberty, freedom and authority, 1700-2019"
+page-layout: full
+toc: false
+search: false
+include-after-body:
+  - text: |
+      <script src="data/defaults.js"></script>
+      <script src="data/explorer.js"></script>
+      <script src="js/common.js"></script>
+      <script src="js/explorer.js"></script>
+---
+
+<!-- Words in {braces} are filled in by the charts. Move or delete them freely, but keep their spelling. -->
+
+::: {#intro .template .lead}
+If we hide the word *{word}*, which words on the page give it away? Four classifiers read the same books from the *{word}* workset.
+:::
+
+```{=html}
+<div class="controls">
+<span>Predict</span>
+<div id="targetButtons" role="group" aria-label="Word to predict"></div>
+<label>Related words <select id="family" class="form-select form-select-sm">
+<option value="visible">Visible</option>
+<option value="hidden">Hidden</option>
+</select></label>
+<span id="scope" class="template note" aria-live="polite">{available} of {decades} decades · {volumes} test volumes</span>
+</div>
+```
+
+## How well can we predict the word?
+
+```{=html}
+<div class="controls">
+<label>Measure <select id="metric" class="form-select form-select-sm">
+<option value="ap">Average precision</option>
+<option value="f1">F1 score</option>
+<option value="roc">ROC AUC</option>
+<option value="loss">Log loss</option>
+</select></label>
+</div>
+<div class="perf">
+<div>
+<div id="plot" class="chart"></div>
+<div class="legend note">
+<span><i class="swatch square limited"></i>Fewer than 3,000 training volumes</span>
+<span id="gapLegend" hidden><i class="swatch square gap"></i>Unavailable decades</span>
+<span>Select a decade on the chart</span>
+</div>
+</div>
+<div>
+<div class="stepper">
+<button type="button" id="prev" class="btn btn-sm btn-outline-secondary" aria-label="Previous decade">←</button>
+<select id="year" class="form-select form-select-sm" aria-label="Selected decade"></select>
+<button type="button" id="next" class="btn btn-sm btn-outline-secondary" aria-label="Next decade">→</button>
+</div>
+<div id="scores" class="scores"></div>
+<p id="sample" class="template note mt-2">Up to {cap} training volumes per draw. {hits} of {pages} pages in {books} test books contained <em>{word}</em> as {kind} ({rate}).</p>
+</div>
+</div>
+```
+
+::: {#metricnote .note}
+:::
+
+::: {.callout-note collapse="true" appearance="simple"}
+## Compare the three worksets
+
+In this chart each word has its own sample of books. To compare *democracy*, *liberty* and *freedom* on the same pages, explore [Shared books](shared-books.qmd).
+
+Each word has its own sample of volumes. The positive rate is the share of test pages containing that word. Differences in prevalence and book selection affect these scores.
+
+::: {#comparison .scroll}
+:::
+
+**When does one word help predict another?** [ ]{#pairNote}
+
+```{=html}
+<div class="scroll"><div id="pairs" class="tiles"></div></div>
+```
+
+Each number counts draws in the top 50 across all parts of speech. A blank means zero. Select a tile to see the corresponding workset and decade. Read rows in both directions, since the samples and labels change.
+:::
+
+## [{reader} · {decade}]{#assocTitle .template}
+
+::: {#why .note}
+:::
+
+```{=html}
+<div class="controls">
+<label>Reader <select id="reader" class="form-select form-select-sm"></select></label>
+<label>Words <select id="pos" class="form-select form-select-sm">
+<option value="all">All types</option>
+<option value="nn">Nouns</option>
+<option value="jj">Adjectives</option>
+<option value="vb">Verbs</option>
+<option value="ism">-isms</option>
+</select></label>
+<label>Rows <select id="rows" class="form-select form-select-sm">
+<option value="decade">Selected decade</option>
+<option value="peaks">Historical peaks, latest first</option>
+<option value="peaks-early">Historical peaks, earliest first</option>
+<option value="consistent">Most recurrent</option>
+</select></label>
+<label>Colour <select id="colour" class="form-select form-select-sm">
+<option value="support">Draws in top 50</option>
+<option value="mass">Weight share</option>
+<option value="readers" hidden>Readers listing it</option>
+</select></label>
+<form id="query">
+<label>Follow a word <input type="search" id="search" class="form-control form-control-sm" placeholder="e.g. liberty" list="suggest" maxlength="64" autocomplete="off"></label>
+<datalist id="suggest"></datalist>
+<button class="btn btn-sm btn-primary">Find</button>
+</form>
+</div>
+<div class="controls"><div id="pins"></div><div class="legend"><span id="key"></span></div><span id="notice" class="note" role="status"></span></div>
+<div class="scroll"><div id="heat" class="tiles"></div></div>
+<div id="hover" class="note"></div>
+<div class="controls">
+<button type="button" id="more" class="btn btn-sm btn-outline-secondary">Show more words</button>
+<button type="button" id="download" class="btn btn-sm btn-outline-secondary">Download these rows as CSV</button>
+</div>
+```
+
+## [Leading words in the {decade}]{#compareTitle .template}
+
+::: {#lists .cards}
+:::
+
+::: {.note}
+Each entry shows appearances in the top 50 across five training draws. Select a word to follow it in the chart. Check [Methods](methods.qmd) before comparing weights across models.
+:::
+
+## How far do the readers agree?
+
+::: {#agreeIntro .template}
+How many of the top {k} words for **{reader}** also make each other reader's top {k}? The dashed line compares {reader} with itself, trained on different samples of books. We can't expect much more agreement with another reader than that.
+:::
+
+```{=html}
+<div class="controls">
+<label>Compare the top <select id="depth" class="form-select form-select-sm">
+<option value="10">10 words</option>
+<option value="25">25 words</option>
+<option value="50" selected>50 words</option>
+</select></label>
+</div>
+<div class="perf">
+<div>
+<div id="agreePlot" class="chart"></div>
+<div class="legend note">
+<span><i class="swatch square limited"></i>Fewer than 3,000 training volumes</span>
+<span>Select a decade on the chart</span>
+</div>
+</div>
+<div>
+<p id="agreeTitle" class="template mb-2">Words shared with {reader}, {decade}</p>
+<div id="agreeScores" class="scores"></div>
+<p class="note mt-2">Select a reader to compare it with the others.</p>
+</div>
+</div>
+```
+
+::: {#agreeNote .note}
+:::
+
+### [Shared and unshared words in the {decade}]{#sharedTitle .template}
+
+::: {#sharedNote .template .note}
+A reader lists a word if it reaches the top {k} in at least three of the five draws. Dots show which readers list it. XGBoost's gain has no sign, so a word on its list may point away from *{word}*. Select a word to follow it in the chart above.
+:::
+
+```{=html}
+<div id="sharedWords" class="groups"></div>
+```
+
+<!--
+Sentences that appear only in some states of the page. Edit the text inside the square brackets. The `key` says when
+each one is used, so leave it alone.
+-->
+
+::: {.messages}
+[Average precision rewards ranking pages with {word} near the top.]{key="metric-ap"}
+[F1 balances precision and recall at a threshold chosen on calibration books.]{key="metric-f1"}
+[ROC AUC measures how often a positive page outranks a negative page.]{key="metric-roc"}
+[Log loss measures the quality of probability estimates. Lower is better.]{key="metric-loss"}
+[Each value averages five draws.]{key="metric-average"}
+[{reader} ranged from {low} to {high} in the {decade}.]{key="metric-range"}
+
+[Positive elastic-net coefficients.]{key="reader-elastic"}
+[Positive SVM weights.]{key="reader-svm"}
+[Positive differences in word probabilities between pages with and without {word}.]{key="reader-bayes"}
+[Tree split gain in either direction.]{key="reader-tree"}
+[All readers]{key="all-readers"}
+[How many of the four readers list each word, meaning it reaches their top 50 in at least three of five draws. Their weights are on different scales, so we count readers and don't average weights. XGBoost's list can include words that point away from *{word}*.]{key="reader-all"}
+[Darker tiles show more appearances in the top 50.]{key="tiles-support"}
+[Darker tiles show larger shares on a square-root scale.]{key="tiles-mass"}
+[Darker tiles show more readers.]{key="tiles-readers"}
+[A blank means the word missed the top 50 in every draw.]{key="tiles-blank"}
+[A blank means no reader lists it.]{key="tiles-blank-all"}
+[Here the top 50 counts only words ending in *-ism*. There are often fewer than 50 with any weight, so the list also takes in weak clues.]{key="tiles-ism"}
+[Colour by weight share to see which ones matter.]{key="tiles-ism-share"}
+[{word} · {decade} · {draws}/5 draws in the top 50 · Median rank {rank} when listed · Mean share {share}]{key="tile-listed"}
+[{word} · {decade} · Outside the top 50 in all five draws]{key="tile-unlisted"}
+[{word} · {decade} · Listed by {n} of 4 readers ({readers}), in {draws} of their draws]{key="tile-listed-all"}
+[{word} · {decade} · Not listed by any reader]{key="tile-unlisted-all"}
+[Hover or focus a tile for details. Select a column to change decade. Select a word to pin it.]{key="hover-help"}
+[◆ marks each unpinned word's peak share.]{key="hover-peaks"}
+[◆ marks the decade when most readers list the word. Draws, then average rank, settle ties.]{key="hover-peaks-all"}
+
+[Words that start with *democra-* are hidden from the readers here, so they can't be clues.]{key="family-democracy"}
+[*Liberties* and words that start with *libertarian-* are hidden from the readers here, so they can't be clues.]{key="family-liberty"}
+[*Free*, *frees*, *freed*, *freer*, *freest*, *freeing* and words that start with *freedom-* are hidden from the readers here, so they can't be clues.]{key="family-freedom"}
+[Words that start with *authorit-* are hidden from the readers here, so they can't be clues.]{key="family-authority"}
+[The results with related words hidden did not load. Check your connection and try again.]{key="family-failed"}
+[These three words are relatives of one another, so there is nothing to show while related words are hidden.]{key="pairs-hidden"}
+[{reader}. Only positive weights count. Choose a single reader to change this.]{key="pairs-linear"}
+[{reader}. Split gain can indicate either a positive or a negative association. Choose a single reader to change this.]{key="pairs-tree"}
+
+[Each value averages pairs of different training draws, which can share books.]{key="agree-average"}
+[Lists get steadier as training samples grow, so the rise up to the 1830s says little about the concept itself.]{key="agree-size"}
+[The elastic net and SVM use the same word weighting, so agreement between them is the least surprising.]{key="agree-linear"}
+[Only {type}, as chosen in the word map above.]{key="agree-type"}
+[Some {decade} lists have fewer than {k} words, which lowers the counts. The shortest: {lists}. A reader with a short list can match another's longer list better than it matches itself.]{key="agree-short"}
+[Comparing the top 10 is fairer here.]{key="agree-top10"}
+[{decade} · {reader} and {other}: {n} of {k}]{key="agree-tip"}
+[itself {n}]{key="agree-self"}
+[All four readers]{key="shared-4"}
+[Three readers]{key="shared-3"}
+[Two readers]{key="shared-2"}
+[{reader} only]{key="shared-1"}
+[None]{key="shared-none"}
+
+[{Word} is unavailable in the {decade}. Showing the {nearest}.]{key="unavailable"}
+[Following {word} across decades.]{key="pin-found"}
+[No top-50 entries for {word} under the current reader and word type.]{key="pin-missing"}
+[Enter one word using letters only.]{key="one-word"}
+:::
