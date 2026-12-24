@@ -175,6 +175,19 @@ The new studies run separately from the main `targets` pipeline, and the paper h
 
 These are improvements, but they change functions the pipeline depends on. Expect the next full run to refit the predictive models, and expect some July results to change.
 
+## For the next refit
+
+**Save signed values from XGBoost.** Its word lists use gain, which shows how much the model relies on a word but not whether the word points towards or away from the target. The fits behind the website saved only gain, so adding a direction means refitting. It isn't worth a refit on its own, unless the paper comes to lean on XGBoost's individual words. When those models are next refitted for another reason:
+
+1. **Keep gain** as the measure of reliance, so the new lists can be compared with the current ones.
+2. **Add SHAP values.** These split a page's score into a positive or negative contribution from each word, and the contributions add up to the score. Use pages from books the model wasn't trained on. For each word, save the average contribution over the pages where it appears, the number of those pages, and the share of them where the contribution is positive. The share matters because the same word can point both ways in different company.
+3. **Report absent words separately.** XGBoost also gives credit for words that are *not* on the page.
+4. **Save the fitted models** in `exports/`, so that later questions don't need another refit.
+
+`fit_tree()` in `diversity/evidence.R` already calculates SHAP values and checks that they add up to the score. Put the new version in a new folder and leave `v4/tree.R` as it is, because finished studies depend on it.
+
+**How much this matters now:** probably little for *democracy*. In five decades checked (1830s, 1860s, 1900s, 1950s and 2000s), about 3 to 6 of XGBoost's top 50 words had negative weights in both the SVM and naïve Bayes. They held about 3.5% of the top 50's gain, and most were forms of *to be*. This is a rough check, since XGBoost may use those words differently.
+
 ## Before using this in the paper
 
 1. Decide how to describe the nineteenth-century link between *liberty* and *democracy*, since the elastic net doesn't support it on v6's books.
