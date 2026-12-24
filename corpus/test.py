@@ -14,6 +14,7 @@ from dates import best_year, imprint_years, is_open, label_years
 try:
     import duckdb
     import index
+    import search
     import volumes
 except ImportError:
     duckdb = None
@@ -178,6 +179,116 @@ class Table(unittest.TestCase):
             (3, "a.1947", "main", "repeating set", 1947, 1850, 3), (4, "a.1", "main", "book", 1900, 1900, 1),
             (5, "a.2", "supplement", "serial", 1900, None, None), (6, "a.3", "not in release", "book", 1900, None, None)])
         self.assertEqual(got[0][7], 'A "title')
+
+
+@unittest.skipIf(duckdb is None, "needs the container")
+class LongS(unittest.TestCase):
+    def test_forms(self):
+        self.assertEqual(search.long_s_forms("democracy"), [])
+        self.assertEqual(search.long_s_forms("laws"), [])  # a last s was never long
+        self.assertEqual(sorted(search.long_s_forms("sins")), ["fins", "\u017fins"])
+        forms = search.long_s_forms("despotism")
+        self.assertEqual(len(forms), 8)
+        self.assertLessEqual({"defpotifm", "de\u017fpoti\u017fm", "defpotism"}, set(forms))
+        self.assertRaises(SystemExit, search.long_s_forms, "s" * 9)
+
+    def tiny(self, volumes_, rows):
+        """Make a small index in the current folder. volumes_: (vol, year, record, random key). rows: (word, vol, pages, occurrences)."""
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        os.makedirs("tiny/postings")
+        Path("tiny/cuts.json").write_text('["m"]')
+        for k, some in enumerate(([r for r in rows if r[0] < "m"], [r for r in rows if r[0] >= "m"])):
+            table = {"word": pa.array([r[0] for r in some], pa.string()), "vol": pa.array([r[1] for r in some], pa.int32())}
+            table.update({c: pa.array([r[3 if c == "occurrences" else 2] for r in some], pa.int32()) for c in COUNTS})
+            pq.write_table(pa.table(table), "tiny/postings/%03d.parquet" % k)
+        same = lambda x: [x] * len(volumes_)
+        pq.write_table(pa.table({
+            "vol": pa.array([v[0] for v in volumes_], pa.int32()), "best_year": [v[1] for v in volumes_], "htid": ["a.%d" % v[0] for v in volumes_],
+            "bib": [v[2] for v in volumes_], "status": same("read"), "part": same("main"), "serial_type": same("book"),
+            "date_confidence": same("high"), "date_flag": same(""), "random_key": [v[3] for v in volumes_], "words": same(1000000),
+            "english_pages": same(10), "usable_pages": same(8), "late_year_pages": same(0), "year_pages": same(0), "rights_year": same(1),
+            "title": same("T"), "author": same("A"), "imprint": same(""), "label": same("")}), "tiny/volumes.parquet")
+
+    def setUp(self):
+        folder, home, run = tempfile.TemporaryDirectory(), os.getcwd(), search.RUN
+        os.chdir(folder.name)
+        search.RUN = "tiny"
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(setattr, search, "RUN", run)
+        self.addCleanup(os.chdir, home)
+
+    def ask(self, kind, words, **more):
+        con = duckdb.connect()
+        request = dict(words=words if isinstance(words, list) else [words], **more)
+        search.chosen(con, request)
+        got = getattr(search, kind)(con, dict(request, every=5000) if kind == "history" else request)
+        names = [d[0] for d in got.description]
+        return [dict(zip(names, r)) for r in got.fetchall()]
+
+    def found(self, words, **more):
+        return [(int(r["htid"][2:]), r["occurrences"]) for r in self.ask("books", words, **more)]
+
+    def test_search(self):
+        # 1 and 2 are old, 3 is after the cut-off, 4 is modern.
+        self.tiny([(1, 1750, "r1", 1), (2, 1819, "r2", 2), (3, 1820, "r3", 3), (4, 1950, "r4", 4)], [
+            ("wise", 1, 2, 5), ("wife", 1, 3, 9), ("wi\u017fe", 1, 9, 4), ("wi\u017fe", 2, 1, 1), ("wi\u017fe", 3, 1, 1), ("wise", 4, 1, 30),
+            ("wife", 4, 1, 90), ("de\u017fpotifm", 1, 1, 2), ("defpotifm", 2, 1, 3), ("defpotifm", 3, 1, 7), ("despotism", 4, 1, 50)])
+        self.assertEqual(self.found("wise", long_s=True), [(1, 9), (2, 1), (4, 30)])  # not wife, and not 1820
+        first = self.ask("books", "wise", long_s=True)[0]
+        self.assertEqual((first["match_pages"], first["usable_pages"]), (10, 8))  # 2 + 9 pages in a book of 10
+        total = self.ask("history", "wise", long_s=True)[0]
+        self.assertEqual((total["volumes"], total["occurrences"], total["all_volumes"]), (3, 40, 4))
+        self.assertEqual(self.found("wise"), [(1, 5), (4, 30)])
+        self.assertEqual(self.ask("history", "wise")[0]["occurrences"], 35)
+        self.assertEqual(self.found("despotism", long_s=True), [(1, 2), (2, 3), (4, 50)])
+        self.assertEqual([r["htid"] for r in self.ask("books", ["wise", "despotism"], long_s=True)], ["a.1", "a.2", "a.4"])
+        self.assertEqual([r["occurrences"] for r in self.ask("history", ["wise", "despotism"], long_s=True)], [40, 55])
+
+    def test_misread_real_words(self):
+        # An old forest can be read as fore\u017ft or foreft. Neither is sorest, whichever word is asked for first.
+        self.tiny([(1, 1750, "r1", 1), (2, 1950, "r2", 2)], [
+            ("sorest", 1, 1, 1), ("\u017fore\u017ft", 1, 1, 2), ("forest", 1, 1, 4), ("fore\u017ft", 1, 1, 8), ("foreft", 1, 1, 16), ("soreft", 1, 1, 32),
+            ("forest", 2, 1, 90), ("sorest", 2, 1, 9)])
+        self.assertEqual(self.found("sorest", long_s=True), [(1, 35), (2, 9)])
+        self.assertEqual(self.found("forest", long_s=True), [(1, 28), (2, 90)])
+        for words in (["sorest", "forest"], ["forest", "sorest"]):
+            got = {r["word"]: r["occurrences"] for r in self.ask("history", words, long_s=True)}
+            self.assertEqual(got, {"sorest": 44, "forest": 118})
+
+    def test_rare_words_asked_together(self):
+        # Neither word is modern, so only asking for both shows that they are different words.
+        self.tiny([(1, 1750, "r1", 1)], [("sables", 1, 1, 1), ("fables", 1, 1, 2), ("sasto", 1, 1, 1), ("fasto", 1, 1, 2), ("fafto", 1, 1, 4)])
+        for words in (["sasto", "fasto"], ["fasto", "sasto"]):
+            got = {r["word"]: r["occurrences"] for r in self.ask("history", words, long_s=True)}
+            self.assertEqual(got, {"sasto": 1, "fasto": 6})
+
+    def test_nothing_asked_for(self):
+        self.tiny([(i, 1900, "r%d" % i, i) for i in range(1, 6)], [("liberty", i, 1, 1) for i in range(1, 6)])
+        self.assertEqual(len(self.found("liberty")), 5)
+        self.assertEqual(len(self.found("liberty", within=None, limit=None)), 5)
+        self.assertEqual(self.found("liberty", within=[]), [])  # an empty list is not the same as no list
+        self.assertEqual(self.ask("history", "liberty", within=[]), [])
+        self.assertEqual(self.found("liberty", within=[], long_s=True), [])
+        self.assertEqual(self.found("liberty", within=["a.2", "a.4"]), [(2, 1), (4, 1)])
+        self.assertEqual(self.found("liberty", limit=0), [])
+        self.assertEqual(len(self.found("liberty", limit=2)), 2)
+        self.assertRaises(SystemExit, self.found, "liberty", limit=-1)
+
+    def test_random(self):
+        # One set of 60 volumes and 40 single ones. The set has the lowest record key, so it used to fill every small sample.
+        self.tiny([(i, 1900, "set" if i <= 60 else "r%d" % i, 1 if i <= 60 else i) for i in range(1, 101)], [("liberty", i, 1, 1) for i in range(1, 101)])
+        sample = self.ask("books", "liberty", order="random", limit=50)
+        inside = sum(r["record"] == "set" for r in sample)
+        self.assertEqual(len({r["htid"] for r in sample}), 50)
+        self.assertTrue(20 <= inside <= 40, inside)  # 30 expected
+        self.assertEqual(sample, self.ask("books", "liberty", order="random", limit=50))  # the same every time
+        self.assertEqual(sample[:10], self.ask("books", "liberty", order="random", limit=10))
+        whole = self.ask("books", "liberty", order="records", limit=3)
+        self.assertEqual(len(whole), 62)  # three records: the set, uncut, and two single volumes
+        self.assertEqual(len({r["record"] for r in whole}), 3)
+        self.assertEqual(self.ask("books", "liberty", order="records", limit=0), [])
+        self.assertEqual(len(self.ask("books", "liberty", order="records")), 100)
 
 
 if __name__ == "__main__":

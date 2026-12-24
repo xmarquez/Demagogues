@@ -296,3 +296,49 @@ the volumes and the index until it is enlarged.
 | Page index | Leave out |
 | When to build | After the scan and the first backup, and not while the influence study is using many CPUs |
 | Where the code goes | A new `corpus/` folder, with output in a new dated folder on scratch |
+
+## French and German
+
+Added 24 December 2026. The files are [being downloaded](../authority/README.md#french-and-german). Make a separate index for each language, and leave the English one alone.
+
+**First look.** Up to 60 volumes per language and half-century (646 in all) from the first 6,000 downloaded. They come from a few libraries, so they are not a random sample.
+Before 1750 there were only 22 French and 3 German volumes.
+
+| | Found | So |
+|---|---|---|
+| Grammar tags | Both languages have them: `NC`, `ADJ`, `V` in French; `NN`, `NE`, `ADJA`, `VVFIN` in German | Noun, adjective and verb counts are possible, with a list of tags for each language |
+| Elision | French *l'*, *d'* and *qu'* are nearly always split off | *l'autorité* can be found as *autorité* |
+| Long *s*, kept as `ſ` | The usual form in German before 1850. *Geſellſchaft* was all 393 uses found in 1750-99 | Turn `ſ` into `s` when building. It is always an *s* |
+| Long *s*, read as *f* | The usual form in French before 1800 (*eft* for *est*), and common in German from 1850 to 1949: *Herrfchaft* is 42% of uses in 1900-49 | Keep it as it is, and search for the variants. *f* can be right: *fein* and *font* are real words |
+
+Only these variants were counted. Words scrambled in other ways are missed, and still need measuring.
+
+**Searches need variants.** The English search does this now, with [`long_s`](../corpus/README.md#searching-it). French and German can use the same code with their own cut-off
+years, roughly 1800 and 1950, and their own test for real words. With `ſ` already turned into `s`, only the *f* spellings are left to try.
+
+**Changes to the code**
+
+- `count.py` and `search.py`: the page language, now fixed to `en`; the tags; `ſ`. `lower_noun_pages` means nothing in German, where every noun has a capital.
+- `volumes.py`: the catalogue language, and these volumes have no frozen order.
+- `dates.py`: test the label rules on *Bd.*, *Jahrg.*, *t.* and *année*.
+- `build.sh`: run two readers in each job. The cluster reserves two CPUs for a one-CPU job, which wasted most of the English build's reservation.
+
+### After Astra's review
+
+[Astra's review](CORPUS_INDEX_REVIEW.md) of 24 December found no reason to rebuild the English index. I reproduced its search and date findings.
+
+| Finding | Answer |
+|---|---|
+| An empty `within` searched everything, and `limit = 0` removed the limit | Fixed. Both now find nothing. `word_history()` also failed on an empty answer, and that is fixed too |
+| Random draws favoured long sets | Fixed. `order = "random"` draws volumes, and `"records"` draws whole records. A random 2,000 volumes with *democracy* now span 1,996 records, not 1,391. **Draws made before this fix can't be repeated with the new code** |
+| Long-*s* spellings could take in another word | Fixed. *Sorest* before 1820 had counted about 70,000 uses of *forest*. The other 28 words tested, *despotism* among them, had none |
+| Added page counts can be too high | Not changed. The guide says so. No page was counted twice in two checks of 300 volumes each |
+| Loose date rules | Real but rare: 453 volumes have a label year after the imprint's span, and 34 have an imprint later than the label year used. Correct the rules for the new builds, once the author has checked the 54 dates |
+| Coverage of the language filter | Steady in English: 81 to 92% of pages in every decade from the 1700s to the 2000s, and at most 1.4% of books with no English page (main set, books only) |
+
+**For French and German,** follow the review's seven checks in a pilot for each language before the full build. Three decisions so far:
+
+- **A default search must work.** `part = "main"` means the frozen English order, which these volumes don't have, so a default search would find nothing. Use all released volumes, and compare
+  them with the English main set and supplement together.
+- **Merge `ſ` into `s` on each page, before counting pages.** Add one column with the number of uses that had `ſ`, instead of a separate table of original forms.
+- **Treat 1800 and 1950 as guesses** until they are measured on a fresh random sample.

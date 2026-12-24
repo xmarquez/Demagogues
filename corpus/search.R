@@ -26,13 +26,15 @@ ask_index <- function(request, quiet = FALSE) {
     "srun --quiet -J search -p %s -c %d --mem=%dG -t %d apptainer exec --bind /nfs/scratch corpus.sif python3 search/search.py"),
     use$gib - 2L, use$partition, use$cpus, use$gib, use$minutes)
   status <- system2("ssh", c("-o", "BatchMode=yes", host, shQuote(command)), stdin = files[1], stdout = files[2], stderr = files[3])
-  said <- readLines(files[3], warn = FALSE)
+  said <- readLines(files[3], warn = FALSE, encoding = "UTF-8")
   if (status != 0) stop("The search failed:\n", paste(utils::tail(said, 5), collapse = "\n"), call. = FALSE)
   if (!quiet && length(said)) message(paste(said, collapse = "\n"))
   text <- c("word", "htid", "record", "label", "title", "author", "imprint", "date_warning", "date_confidence", "serial_type", "part")
   text <- intersect(text, names(readr::read_csv(files[2], n_max = 0, show_col_types = FALSE)))
   types <- do.call(readr::cols, c(setNames(as.list(rep("c", length(text))), text), .default = "?"))
-  readr::read_csv(files[2], col_types = types, na = "", guess_max = 1e5, progress = FALSE)
+  found <- readr::read_csv(files[2], col_types = types, na = "", guess_max = 1e5, progress = FALSE)
+  # With no rows to go by, readr would call every other column text, and sums on them would fail
+  if (nrow(found)) found else mutate(found, across(!any_of(text), as.numeric))
 }
 
 #' Which books contain a word?
@@ -42,13 +44,18 @@ ask_index <- function(request, quiet = FALSE) {
 #' @param serials "exclude" keeps volumes marked as books. "include" adds serials and repeating sets, and "only" keeps just those.
 #' @param part "main" is the set the finished studies draw on. "all" adds volumes their date filter left out.
 #' @param min_date_confidence "low" keeps everything. "medium" and "high" drop doubtful dates.
-#' @param within Search only these HathiTrust volume IDs, or a saved list such as "democracy-2026-07".
-#' @param limit,order Return at most this many, by "year" or in a fixed "random" order.
+#' @param within Search only these HathiTrust volume IDs, or a saved list such as "democracy-2026-07". An empty vector finds nothing.
+#' @param limit,order Return at most this many volumes, by "year" or in a fixed "random" order. With order "records", `limit` counts catalogue
+#'   records instead, drawn at random, and returns every matching volume of each.
+#' @param long_s Also count misread spellings in volumes from before 1820? Scanners often read the long s as f ("defpotifm") or kept the old
+#'   letter. Spellings that are real words, such as "wife" for "wise", are left out. A message lists what was added. Counts of pages can be
+#'   slightly high, because two spellings can share a page.
 #' @return One row per volume: ID, year, date details, catalogue details, and pages and occurrences of each word.
 find_books <- function(words, from = NULL, to = NULL, serials = "exclude", part = "main", min_date_confidence = "low", within = NULL,
-                       limit = NULL, order = "year") {
+                       limit = NULL, order = "year", long_s = FALSE) {
   ask_index(list(ask = "books", words = words, from = from, to = to, serials = serials, part = part,
-                 min_date_confidence = min_date_confidence, within = within, limit = limit, order = order)) |>
+                 min_date_confidence = min_date_confidence, within = within, limit = limit, order = order,
+                 long_s = long_s)) |>
     mutate(link = paste0("https://babel.hathitrust.org/cgi/pt?id=", htid), .after = htid)
 }
 
@@ -60,9 +67,9 @@ find_books <- function(words, from = NULL, to = NULL, serials = "exclude", part 
 #' @return One row per word and period: counts, totals (`all_*`), `share_volumes`, `share_records`, `share_pages`, `per_million` words and
 #'   `per_volume`, the average number of uses in the volumes that have the word.
 word_history <- function(words, from = 1700, to = 2019, every = 1, serials = "exclude", part = "main", min_date_confidence = "low",
-                         within = NULL) {
+                         within = NULL, long_s = FALSE) {
   ask_index(list(ask = "history", words = words, from = from, to = to, serials = serials, part = part,
-                 min_date_confidence = min_date_confidence, within = within, every = every)) |>
+                 min_date_confidence = min_date_confidence, within = within, every = every, long_s = long_s)) |>
     mutate(share_volumes = volumes / all_volumes, share_records = records / all_records, share_pages = match_pages / all_english_pages,
          per_million = 1e6 * occurrences / all_words, per_volume = if_else(volumes > 0, occurrences / volumes, NA_real_))
 }
@@ -73,8 +80,9 @@ word_history <- function(words, from = 1700, to = 2019, every = 1, serials = "ex
 #' @inheritParams find_books
 #' @param n How many volumes.
 #' @return As [find_books()], earliest first, with `doubtful` TRUE if the date has a warning or low confidence.
-first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "main", min_date_confidence = "low") {
-  find_books(words, from = from, serials = serials, part = part, min_date_confidence = min_date_confidence, limit = n) |>
+first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "main", min_date_confidence = "low", long_s = FALSE) {
+  find_books(words, from = from, serials = serials, part = part, min_date_confidence = min_date_confidence, limit = n,
+             long_s = long_s) |>
     mutate(doubtful = date_confidence == "low" | !is.na(date_warning), .after = year)
 }
 
@@ -83,13 +91,15 @@ first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "
 #' Finds the volumes in the index, then opens their files. Each volume takes a fraction of a second, so set `limit` for common words:
 #' it takes a random sample.
 #' @inheritParams find_books
-#' @param limit Most volumes to open.
+#' @param limit,order Open at most this many volumes, drawn at "random". With order "records", at most this many catalogue records, with every
+#'   matching volume of each.
 #' @return One row per page: volume, year, title, page number in the scan (`seq`), whether it has at least three sentences (`usable`), the count of
 #'   each word, and a link to the page.
 find_pages <- function(words, from = NULL, to = NULL, limit = 2000, serials = "exclude", part = "main", min_date_confidence = "low",
-                       within = NULL) {
+                       within = NULL, long_s = FALSE, order = "random") {
   ask_index(list(ask = "pages", words = words, from = from, to = to, serials = serials, part = part,
-                 min_date_confidence = min_date_confidence, within = within, limit = limit, order = "random")) |>
+                 min_date_confidence = min_date_confidence, within = within, limit = limit, order = order,
+                 long_s = long_s)) |>
     mutate(link = paste0("https://babel.hathitrust.org/cgi/pt?id=", htid, "&seq=", seq))
 }
 

@@ -28,7 +28,25 @@ unless you change `limit`.
 | `serials` | `"exclude"`, `"include"`, `"only"`. Repeating sets count as serials here, because they are often misdated |
 | `part` | `"main"`, or `"all"` to add the 1.9 million volumes the finished studies' date filter left out |
 | `min_date_confidence` | `"low"` (everything), `"medium"`, `"high"` |
-| `within` | A vector of volume IDs, or a saved list. `"democracy-2026-07"` is the workset the *democracy* studies drew on (1,560,224 volumes) |
+| `within` | A vector of volume IDs, or a saved list. `"democracy-2026-07"` is the workset the *democracy* studies drew on (1,560,224 volumes). An empty vector finds nothing |
+| `order` | For `find_books()` and `find_pages()`. `"random"` draws volumes. `"records"` draws whole catalogue records, and `limit` then counts records |
+
+| `long_s` | `TRUE` also counts misread spellings from before 1820. See below |
+
+**Old spellings of *s*.** Before about 1820 many books print a long *s* (ſ) inside words, and the scans often have *deſpotiſm* or *defpotifm* for *despotism*. In the
+1700s to 1790s these make up 55 to 70% of all uses of *justice*. **For any word with an *s* that isn't its last letter, use `long_s = TRUE` if your search goes back before 1820:**
+
+```r
+word_history("despotism", from = 1700, to = 1849, long_s = TRUE)
+```
+
+- It tries *s*, *ſ* and *f* in every such place, adds up the uses in each volume, and says which spellings it added. Volumes from 1820 on are counted as before.
+- **Spellings with *f* that are real words are left out,** such as *wife* for *wise*. A spelling counts as real if modern books (1900–2009) use it more than 0.4 times per
+  million words, or more than 0.05 times and over 1% as often as the right one. This was tuned on 54 pairs. It is cautious: it also leaves out *fo* for *so*. A misread real word is left out
+  too: *foreſt* is a *forest*, not a *sorest*. The same goes for any other word in the same search.
+- **The reverse isn't fixed.** Before 1820, counts of *wife*, *found* or *fame* include misread *wise*, *sound* and *same*.
+- Use volumes, occurrences and pages. **Don't use the noun, adjective and verb columns** with this setting, because misread words are often tagged wrongly.
+- Other scanning errors are still missed.
 
 **Measures in `word_history()`**
 
