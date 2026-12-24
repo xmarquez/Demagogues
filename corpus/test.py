@@ -275,6 +275,31 @@ class LongS(unittest.TestCase):
         self.assertEqual(len(self.found("liberty", limit=2)), 2)
         self.assertRaises(SystemExit, self.found, "liberty", limit=-1)
 
+    def test_date_fixes(self):
+        # Volume 1 is labelled 1841, but its text is older. The tiny index gives every volume the catalogue year 1.
+        self.tiny([(1, 1841, "r1", 1), (2, 1841, "r2", 2), (3, 1900, "r3", 3)],
+                  [("despotism", 1, 1, 1), ("defpotifm", 1, 1, 6), ("despotism", 2, 1, 1), ("defpotifm", 2, 1, 6), ("despotism", 3, 1, 1)])
+        self.addCleanup(setattr, search, "FIXES", search.FIXES)
+        search.FIXES = Path("fixes.csv")
+        # A fix applies only while the index still has the label's year, so volume 3 is left alone.
+        search.FIXES.write_text('htid,catalogue_year,label_year,label\na.1,1,1841,"v. 1, (1841)"\na.3,1,1841,x\n', encoding="utf-8")
+        got = {r["htid"]: r for r in self.ask("books", "despotism")}
+        self.assertEqual({h: (r["year"], r["date_confidence"]) for h, r in got.items()}, {"a.1": (1, "low"), "a.2": (1841, "high"), "a.3": (1900, "high")})
+        self.assertIn("not supported", got["a.1"]["date_warning"])
+        self.assertEqual(got["a.2"]["date_warning"], "")
+        self.assertEqual(self.found("despotism", **{"from": 1700}), [(2, 1), (3, 1)])
+        self.assertEqual(self.found("despotism", to=1700), [(1, 1)])
+        self.assertEqual(self.found("despotism", min_date_confidence="medium"), [(2, 1), (3, 1)])
+        self.assertEqual(self.found("despotism", long_s=True), [(1, 7), (2, 1), (3, 1)])  # misread spellings count once it is dated early
+        self.assertEqual([r["volumes"] for r in self.ask("history", "despotism")], [3])
+
+    def test_real_date_fixes(self):
+        import csv
+        with open(search.FIXES, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len({r["htid"] for r in rows}), len(rows))
+        self.assertTrue(rows and all(int(r["label_year"]) - int(r["catalogue_year"]) > 15 for r in rows))
+
     def test_random(self):
         # One set of 60 volumes and 40 single ones. The set has the lowest record key, so it used to fill every small sample.
         self.tiny([(i, 1900, "set" if i <= 60 else "r%d" % i, 1 if i <= 60 else i) for i in range(1, 101)], [("liberty", i, 1, 1) for i in range(1, 101)])

@@ -120,8 +120,26 @@ A label gives the year a volume *covers*, which is nearly always close to when i
 **High confidence isn't proof.** It means the catalogue agrees with itself. Some files hold a different book altogether: the 1834 book on
 teeth contains text from the 1970s or later. Years printed in the text will flag some of these once the index is built.
 
-**Still to check by hand:** `exports/corpus-20261223/dates_to_check.csv` has 54 volumes whose decade changed, all out of copyright, with links to the
-page images.
+**Checked against title pages.** [Astra compared 54 volumes](../notes/CORPUS_TITLE_PAGE_CHECK.md) whose decade had changed, all out of copyright,
+with their scans. Of the 46 with a usable date, the new year has the right decade in 39 and the catalogue in 4. Three of the misses are 20th-century reprints
+that the new year dates by their first issue. For the history of a text, that is the better date.
+
+| Catalogue year | Checked | Right decade | Counting reprints by first issue |
+|---|---:|---:|---:|
+| 1700-1849 | 16 | 11 | 12 |
+| 1850-1926 | 30 | 28 | 30 |
+
+So **changed dates are least reliable before 1850.** The sample was drawn from changed volumes only, and covers none catalogued after 1926.
+
+**Searches correct 105 doubtful labels.** Some labels give the wrong century: a dictionary of 1735-41 is labelled "1835" and "1841". Others hold a donor's
+name and date ("Tilden 1895"). A volume really printed that late nearly always mentions a year near the label's. Of 3,432 volumes moved more than 15 years later, with
+years on at least five pages, 105 never do, and have years between the two dates on under 5% of those pages. They include both wrong labels in Astra's sample
+and none of the right ones, though the 5% limit was set after seeing them. Read one by one, they look like
+wrong labels or reprints, and for both the catalogue's year is better.
+
+[date_fixes.csv](date_fixes.csv) lists them. Searches give them the catalogue's year and low confidence, with the warning "label year not supported by the text".
+The index files still hold the label's year. A fix stops applying if a rebuilt index gives the volume another year. To add a volume, add a line and copy the
+file to the cluster beside `search.py`. Smaller errors remain, because only moves of more than 15 years were checked.
 
 ## Trial of the word index
 

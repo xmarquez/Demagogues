@@ -28,6 +28,8 @@ import duckdb
 import files
 
 RUN = os.environ.get("INDEX", "full")
+# Volumes whose label gave a year that nothing in the text supports. See "How good are the dates?" in corpus/README.md
+FIXES = Path(__file__).resolve().with_name("date_fixes.csv")
 CONFIDENCE = ["low", "medium", "high"]
 COUNTS = ["match_pages", "usable_pages", "noun_pages", "adjective_pages", "verb_pages", "noun_or_adjective_pages", "lower_noun_pages",
           "occurrences"]
@@ -117,11 +119,20 @@ def report(word, found, real):
     print(word + ": " + note + ("; left out as real words: " + ", ".join(real) if real else ""), file=sys.stderr)
 
 
+def dated():
+    """The table of volumes, with the catalogue's year and low confidence for those in date_fixes.csv. The index files keep the label's year."""
+    return ("(SELECT i.* REPLACE (CASE WHEN f.htid IS NULL THEN i.best_year ELSE i.rights_year END AS best_year, "
+            "CASE WHEN f.htid IS NULL THEN i.date_confidence ELSE 'low' END AS date_confidence, "
+            "CASE WHEN f.htid IS NULL THEN i.date_flag ELSE 'label year not supported by the text' END AS date_flag) "
+            "FROM read_parquet('%s/volumes.parquet') i LEFT JOIN (SELECT htid, label_year::INTEGER AS label_year FROM read_csv(%s, header=true, "
+            "all_varchar=true)) f ON f.htid = i.htid AND f.label_year = i.best_year)" % (RUN, quoted(FIXES)))
+
+
 def uses(con, request, words):
     """For each word, a table of counts by volume. With long_s, misread spellings in old volumes are added to the word's own counts."""
     if not request.get("long_s"):
         return {w: postings(w) for w in words}, {}
-    con.execute("CREATE TEMP VIEW volumes AS SELECT * FROM read_parquet('%s/volumes.parquet')" % RUN)
+    con.execute("CREATE TEMP VIEW volumes AS SELECT * FROM %s" % dated())
     tables, added = {}, {}
     for i, word in enumerate(words):
         forms, real = misreadings(con, word, words)
@@ -159,7 +170,7 @@ def chosen(con, request):
         import pyarrow as pa
         con.register("ids", pa.table({"htid": pa.array(sorted({i for i in within if i}), pa.string())}))
         where.append("htid IN (SELECT htid FROM ids)")
-    con.execute("CREATE TEMP TABLE v AS SELECT * FROM read_parquet('%s/volumes.parquet') WHERE %s" % (RUN, " AND ".join(where)))
+    con.execute("CREATE TEMP TABLE v AS SELECT * FROM %s WHERE %s" % (dated(), " AND ".join(where)))
 
 
 DETAILS = ("v.htid, v.best_year AS year, v.date_confidence, concat_ws('; ', nullif(v.date_flag, ''), CASE WHEN %s THEN "

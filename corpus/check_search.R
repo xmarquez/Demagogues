@@ -47,6 +47,12 @@ checks <- list(
       same("no such word", nrow(find_books("zzqxv")), 0L), same("two words refused", grepl("single words", bad), TRUE),
       same("an empty list of volumes finds nothing", c(nrow(find_books("liberty", within = character())),
         nrow(find_pages("liberty", within = character())), nrow(word_history("liberty", within = character()))), c(0L, 0L, 0L)),
+      {
+        fixes <- readr::read_csv(here::here("corpus", "date_fixes.csv"), col_types = "ciic")
+        fixed <- find_books("the", within = fixes$htid, serials = "include", part = "all")
+        year <- fixes$catalogue_year[match(fixed$htid, fixes$htid)]
+        same("doubtful labels use the catalogue's year", list(fixed$year, unique(fixed$date_confidence), nrow(fixed) > 90), list(year, "low", TRUE))
+      },
       same("a limit of none finds nothing", nrow(find_books("liberty", limit = 0)), 0L))
   },
   # Misread spellings: the index against pages opened from the original files, which also show how far added page counts are out

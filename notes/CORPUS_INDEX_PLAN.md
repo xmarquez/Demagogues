@@ -291,7 +291,7 @@ the volumes and the index until it is enlarged.
 | Decision | Suggestion |
 |---|---|
 | Include serials by default? | Show results both ways |
-| Change dates automatically? | Done by the rules above, once the 54-volume hand check passes |
+| Change dates automatically? | Done by the rules above. The 54-volume check gave the right decade in 39 of 46. Searches now correct 105 wrong labels and reprints (see [corpus/README.md](../corpus/README.md)) |
 | Drop any words? | No |
 | Page index | Leave out |
 | When to build | After the scan and the first backup, and not while the influence study is using many CPUs |
@@ -333,7 +333,7 @@ years, roughly 1800 and 1950, and their own test for real words. With `ſ` alrea
 | Random draws favoured long sets | Fixed. `order = "random"` draws volumes, and `"records"` draws whole records. A random 2,000 volumes with *democracy* now span 1,996 records, not 1,391. **Draws made before this fix can't be repeated with the new code** |
 | Long-*s* spellings could take in another word | Fixed. *Sorest* before 1820 had counted about 70,000 uses of *forest*. The other 28 words tested, *despotism* among them, had none |
 | Added page counts can be too high | Not changed. The guide says so. No page was counted twice in two checks of 300 volumes each |
-| Loose date rules | Real but rare: 453 volumes have a label year after the imprint's span, and 34 have an imprint later than the label year used. Correct the rules for the new builds, once the author has checked the 54 dates |
+| Loose date rules | Real but rare: 453 volumes have a label year after the imprint's span, and 34 have an imprint later than the label year used. Correct the rules for the new builds. Astra has now [checked the 54 dates](CORPUS_TITLE_PAGE_CHECK.md). Also keep the catalogue year when the text never mentions a year near a much later label, call label dates medium confidence at most, and store the first issue's year and the printing year separately when a label says "reprint" |
 | Coverage of the language filter | Steady in English: 81 to 92% of pages in every decade from the 1700s to the 2000s, and at most 1.4% of books with no English page (main set, books only) |
 
 **For French and German,** follow the review's seven checks in a pilot for each language before the full build. Three decisions so far:
