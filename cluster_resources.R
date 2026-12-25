@@ -58,6 +58,13 @@ family_reader_resources <- function() {
   data.frame(stage = c("linear", "tree"), cpus = 2L, limit = c(20, 48), gib = c(12, 8), minutes = c(60, 90))
 }
 
+#' Resources for one search of the corpus index (corpus/search.R).
+#' @return Settings for each kind of search.
+corpus_search_resources <- function() {
+  data.frame(stage = c("books", "history", "pages"), partition = "parallel", cpus = c(4L, 4L, 16L), gib = c(10L, 10L, 24L),
+             minutes = c(10L, 10L, 30L))
+}
+
 #' Resource requests for the independent liberty and freedom worksets.
 #' @return Stage-specific paired task limits, memory and wall time.
 concept_reader_resources <- function() {

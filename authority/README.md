@@ -88,6 +88,19 @@ bash authority/submit.sh extra [serials]                     # list them; links 
 AFTER=JOBID HOW=afterok bash authority/submit.sh sync 3
 ```
 
+### French and German
+
+Queued on 24 December 2026, from `/nfs/scratch/$USER/languages-20261224`, into the same cache. [languages.py](languages.py) lists every volume with either
+catalogue language and a catalogue year from 1700 to 2019: 2,475,354 in the release (1,115,385 French, 1,359,969 German), about 720 GB. Unlike the English list, it
+doesn't filter on the imprint. Books come first (bands 0 to 8), then serials (bands 9 to 12). Each band holds complete records in random order.
+
+```bash
+bash authority/submit.sh languages fre ger                   # eleven minutes
+AFTER=JOBID HOW=afterok bash authority/submit.sh sync 3
+```
+
+The English serials download used 77% of its 8 CPUs and 1.6 of its 6 GB, so `sync` now asks for 3 GB. It keeps 8 CPUs: with 6 on a busy machine it ran at 27 files a second, so it was moved to an idle one (`-w`).
+
 ## Scanning the rest
 
 The first scan reads one volume per record, so it can miss a word that occurs in only one volume of a set. Its 1860s sample

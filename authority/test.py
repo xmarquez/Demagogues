@@ -18,6 +18,7 @@ os.environ.setdefault("USER", "nobody")  # pilot/extract.py asks for it, and Win
 import choose
 import extra
 import files
+import languages
 import order
 import pages
 import rest
@@ -164,6 +165,25 @@ class Test(unittest.TestCase):
         with mock.patch.object(extra, "log"):
             extra.main("serials")
         self.assertEqual([r["htid"] for r in scan.rows("state/missing.tsv")], ["b.2"])
+
+    def test_languages(self):
+        def line(htid, bib, year, lang, form="BK"):
+            f = [b""] * 26
+            f[0], f[3], f[16], f[18], f[19] = htid, bib, year, lang, form.encode()
+            return b"\t".join(f) + b"\n"
+        read = lambda *a: languages.volume(line(*a), {"fre", "ger"})
+        self.assertEqual(read(b"a.1", b"r1", b"1789", b"fre"), ("a.1", "r1", "1789", "fre", "BK"))
+        self.assertIsNone(read(b"a.2", b"r1", b"1789", b"eng"))
+        self.assertIsNone(read(b"a.3", b"r1", b"1699", b"ger"))
+        self.assertIsNone(read(b"a.4", b"r1", b"9999", b"ger"))
+        rows = [("a.%d" % i, "r%d" % (i // 3), "1800", "fre" if i % 2 else "ger", "SE" if i // 3 % 4 == 0 else "BK") for i in range(600)]
+        with mock.patch.object(extra, "BAND", 100):
+            listed = languages.order(rows)
+        self.assertEqual(sorted(h for _, _, h in listed), sorted(r[0] for r in rows))  # everything, once
+        record, form = {r[0]: r[1] for r in rows}, {r[0]: r[4] for r in rows}
+        self.assertEqual([form[h] for _, _, h in listed], ["BK"] * 450 + ["SE"] * 150)  # books first
+        self.assertEqual([b for b, _, _ in listed], sorted(b for b, _, _ in listed))
+        self.assertEqual(len({(record[h], b) for b, _, h in listed}), 200)  # each record in one band
 
     def test_extra_bands(self):
         volumes = [("r%d" % (i // 7), "a.%d" % i) for i in range(700)]

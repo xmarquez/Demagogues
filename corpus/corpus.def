@@ -1,0 +1,11 @@
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%post
+    pip install --no-cache-dir --only-binary=:all: duckdb==2.0.1 pyarrow==27.0.0 orjson==3.13.0
+
+%test
+    python3 -c "import duckdb, pyarrow, orjson; assert duckdb.connect().execute('select 1').fetchall() == [(1,)]"
+
+%labels
+    Purpose Index of the word counts. Separate from the pipeline container, which renv.lock defines.
