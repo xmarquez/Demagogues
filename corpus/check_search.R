@@ -1,10 +1,39 @@
-# Check the search functions against counts made by other programs. Takes about a minute: Rscript corpus/check_search.R [1-5 ...]
+# Check the search functions against counts made by other programs. Takes a few minutes: Rscript corpus/check_search.R [1-7 ...]
+# 6 is French and 7 is German. The numbers can run at the same time.
 suppressPackageStartupMessages(source("corpus/search.R"))
 same <- function(what, got, want) {
   ok <- isTRUE(all.equal(got, want, check.attributes = FALSE))
   cat(if (ok) "same  " else "DIFFER", what, "\n")
   if (!ok) print(list(got = got, want = want))
   ok
+}
+# French and German: totals counted directly from the index files after the build, then pages opened from the original files
+other_language <- function(language, word, volumes, uses, all_volumes, spelling, misread, last_year) {
+  h <- word_history(word, from = NULL, to = NULL, serials = "include", every = 5000, language = language)
+  b <- find_books(word, from = 1780, to = 1849, limit = 150, order = "random", language = language)
+  p <- find_pages(word, from = 1780, to = 1849, limit = 150, language = language)
+  p <- summarise(p, match_pages = n(), usable_pages = sum(usable), occurrences = sum(.data[[word]]), .by = htid)
+  x <- inner_join(b, p, by = "htid")
+  old <- find_books(spelling, from = last_year - 40, to = last_year + 20, limit = 200, order = "random", long_s = TRUE, language = language)
+  seen <- find_pages(spelling, from = last_year - 40, to = last_year + 20, limit = 200, long_s = TRUE, language = language)
+  seen <- summarise(seen, pages = n(), uses = sum(.data[[spelling]]), .by = htid)
+  y <- inner_join(old, seen, by = "htid")
+  said <- character()
+  long <- withCallingHandlers(word_history(spelling, 1700, 2009, 10, long_s = TRUE, language = language),
+                              message = \(m) said <<- c(said, conditionMessage(m)))
+  plain <- word_history(spelling, 1700, 2009, 10, language = language)
+  f <- first_uses(word, n = 5, language = language)
+  cat("     ", said)
+  c(same(paste(language, "volumes, uses and all volumes"), c(h$volumes, h$occurrences, h$all_volumes), c(volumes, uses, all_volumes)),
+    same("share of pages", h$share_pages, h$match_pages / h$all_language_pages),
+    same("volumes opened", nrow(p), nrow(b)), same("pages, usable pages and occurrences in each volume",
+      c(x$match_pages.x, x$usable_pages.x, x$occurrences.x), c(x$match_pages.y, x$usable_pages.y, x$occurrences.y)),
+    same("with misread spellings, volumes and occurrences", c(nrow(y), y$occurrences), c(nrow(old), y$uses)),
+    same("the expected misreading is added", any(grepl(misread, said)), TRUE),
+    same("misread spellings only change years before the limit", c(all(long$occurrences >= plain$occurrences),
+      sum(long$occurrences) > sum(plain$occurrences), identical(long$occurrences[long$year >= last_year], plain$occurrences[plain$year >= last_year])),
+      c(TRUE, TRUE, TRUE)),
+    same("first uses are in order", c(nrow(f), is.unsorted(f$year)), c(5, FALSE)))
 }
 checks <- list(
   # Volume counts from the authority scans, as printed by corpus/check.py
@@ -69,7 +98,10 @@ checks <- list(
              max(b$year[!b$htid %in% plain$htid]) < 1820, TRUE),
       same("misread forests aren't counted as sorest", sum(find_books("sorest", to = 1819, long_s = TRUE)$occurrences) < 10000, TRUE),
       same("no change to a word without an s", word_history("democracy", 1780, 1829, 10, long_s = TRUE), word_history("democracy", 1780, 1829, 10)))
-  }
+  },
+  \() c(other_language("fr", "libert\u00e9", 912262, 27461428, 1115385, "despotisme", "defpotifme", 1820),
+        same("an unknown language is refused", grepl("language must be", tryCatch(find_books("a", language = "it"), error = conditionMessage)), TRUE)),
+  \() other_language("de", "freiheit", 915800, 17409799, 1359969, "herrschaft", "herrschast", 1950)
 )
 run <- as.integer(commandArgs(TRUE))
 ok <- unlist(lapply(checks[if (length(run)) run else seq_along(checks)], \(f) f()))

@@ -10,10 +10,13 @@ YEAR = re.compile(r"(?<!\d)(?:1[5-9]\d\d|20[012]\d)(?!\d)")
 # "1968-72", "1904-5", "1999/00". A second number of four digits is found by YEAR itself.
 SHORT = re.compile(r"(?<!\d)(1[5-9]\d\d|20[012]\d)\s?[-/]\s?(\d\d?)(?!\d)")
 # Volume, issue, part and page numbers, which can look like years: "no.2016-2019", "v.4pp.1643-1949".
-NUMBERED = re.compile(r"(?<![a-z])(?:vols?|v|nos?|nr|pp?|pg|pts?|bd|ser|reel|ch|sec|items?)\.?\s?(\d+)"
+# Not in "2.Bd. 1907", where the volume number comes first and 1907 is a year.
+NUMBERED = re.compile(r"(?<![a-z])(?<!\d\.)(?<!\d\. )(?:vols?|v|nos?|nr|pp?|pg|pts?|bd|ser|reel|ch|sec|items?)\.?\s?(\d+)"
                       r"((?:\s?[-/,&]\s?\d+)*)", re.I)
 # "2000-2999": a range that runs past any possible year holds page or item numbers.
 PAGES = re.compile(r"(?<!\d)\d{4}\s?-\s?(\d{4,})(?!\d)")
+# Kraus and Johnson reprinted many old journals, and the label then gives both years: "v.4 1870 (1965 reprint)".
+REPRINT = re.compile(r"\breprint|\brepr\b|r[e\u00e9]impr|\bneudr|\bnachdr", re.I)
 OPEN = re.compile(r"\d{4}\??\]?\s?-\s*(?:\D*)$")  # "1851-": still being published when catalogued
 
 
@@ -55,6 +58,13 @@ def is_open(imprint):
     return OPEN.search(imprint) is not None
 
 
+def reprint_of(label, rights, year):
+    """The year of the first issue, if the label says that this volume is a reprint and gives an earlier year. Otherwise None."""
+    if REPRINT.search(label):
+        first = min(y for y in (label_years(label)[0], rights) if y)
+        return first if first < year - 2 else None
+
+
 def best_year(rights, serial, label, imprint, still_open=False):
     """(year, source, confidence, flag). `label` and `imprint` are (first, last) pairs of years or None.
 
@@ -64,18 +74,24 @@ def best_year(rights, serial, label, imprint, still_open=False):
       no year, because the catalogue year is then often the one in which the serial began.
     - A set printed over several years is often dated by its last volume. If a book's label gives an earlier year in that span, use
       it. In a test on 104 such volumes, the year printed most often in the text matched the label in 82 and the catalogue in none.
+    - A label's year is never more than medium confidence. Title pages showed some to be wrong (notes/CORPUS_TITLE_PAGE_CHECK.md).
+
+    The English index was built with earlier rules, which are in the history of this file. They let a label outside the imprint's span count,
+    and called some label years high confidence.
     """
     first, last = label
     printed, printed_last = imprint
     if not serial and last and (first > rights or last > rights + 1):
-        return last, "label", "high" if first > rights else "medium", "label later"
+        if printed and printed > last:
+            return printed, "imprint", "low", "label and imprint later"
+        return last, "label", "medium", "label later"
     agrees = last is not None and first - 1 <= rights <= last + 1
     if printed and printed > rights:
         if serial:
             return rights, "catalogue", "low", "imprint later"
         return printed, "imprint", "medium" if printed == printed_last and not agrees else "low", "imprint later"
     if last is not None and not agrees:
-        if not serial and printed and printed <= last:
+        if not serial and printed and printed <= last and (still_open or last <= printed_last):
             return last, "label", "medium", "label earlier"
         # A document or reprint published some time after the year it covers.
         return rights, "catalogue", "medium" if serial else "low", "label earlier"

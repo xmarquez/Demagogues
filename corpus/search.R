@@ -7,13 +7,19 @@ library(dplyr)
 library(ggplot2)
 source(here::here("cluster_resources.R"))
 
-#' Send one request to the index on the cluster.
+# The run folder of each language's index
+index_folders <- c(en = "corpus-20261223", fr = "corpus-20261225-fr", de = "corpus-20261225-de")
+
+#' Send one request to an index on the cluster.
 #'
 #' The answer comes back as a compressed file. Each request runs as a short cluster job.
 #' @param request Named list, as described at the top of corpus/search.py.
+#' @param language Which index: "en", "fr" or "de".
 #' @param quiet Hide the search's own messages?
 #' @return A tibble.
-ask_index <- function(request, quiet = FALSE) {
+ask_index <- function(request, language = "en", quiet = FALSE) {
+  if (!isTRUE(language %in% names(index_folders))) stop('language must be "en", "fr" or "de"', call. = FALSE)
+  code <- Sys.getenv("CORPUS_SEARCH", "search") # the folder of search scripts there, so that new ones can be tested first
   host <- Sys.getenv("CORPUS_HOST", "raapoi.vuw.ac.nz")
   use <- filter(corpus_search_resources(), stage == request$ask)
   request <- request[!vapply(request, is.null, logical(1))]
@@ -22,9 +28,9 @@ ask_index <- function(request, quiet = FALSE) {
   on.exit(unlink(files))
   writeLines(jsonlite::toJSON(request, auto_unbox = TRUE), files[1], useBytes = TRUE)
   command <- sprintf(paste(
-    "cd /nfs/scratch/$USER/corpus-20261223 && PYTHONPATH=search:worksets PYTHONDONTWRITEBYTECODE=1 DUCKDB_MEMORY=%dGB",
-    "srun --quiet -J search -p %s -c %d --mem=%dG -t %d apptainer exec --bind /nfs/scratch corpus.sif python3 search/search.py"),
-    use$gib - 2L, use$partition, use$cpus, use$gib, use$minutes)
+    "cd /nfs/scratch/$USER/%s && CORPUS_LANGUAGE=%s PYTHONPATH=%s:worksets PYTHONDONTWRITEBYTECODE=1 DUCKDB_MEMORY=%dGB",
+    "srun --quiet -J search -p %s -c %d --mem=%dG -t %d apptainer exec --bind /nfs/scratch corpus.sif python3 %s/search.py"),
+    index_folders[[language]], language, code, use$gib - 2L, use$partition, use$cpus, use$gib, use$minutes, code)
   status <- system2("ssh", c("-o", "BatchMode=yes", host, shQuote(command)), stdin = files[1], stdout = files[2], stderr = files[3])
   said <- readLines(files[3], warn = FALSE, encoding = "UTF-8")
   if (status != 0) stop("The search failed:\n", paste(utils::tail(said, 5), collapse = "\n"), call. = FALSE)
@@ -47,15 +53,16 @@ ask_index <- function(request, quiet = FALSE) {
 #' @param within Search only these HathiTrust volume IDs, or a saved list such as "democracy-2026-07". An empty vector finds nothing.
 #' @param limit,order Return at most this many volumes, by "year" or in a fixed "random" order. With order "records", `limit` counts catalogue
 #'   records instead, drawn at random, and returns every matching volume of each.
-#' @param long_s Also count misread spellings in volumes from before 1820? Scanners often read the long s as f ("defpotifm") or kept the old
-#'   letter. Spellings that are real words, such as "wife" for "wise", are left out. A message lists what was added. Counts of pages can be
+#' @param long_s Also count misread spellings in volumes from before 1820 (1950 in German)? Scanners often read the long s as f ("defpotifm") or kept the old
+#'   letter. In German, s for f is tried too. Spellings that are real words, such as "wife" for "wise", are left out. A message lists what was added. Counts of pages can be
 #'   slightly high, because two spellings can share a page.
+#' @param language "en", "fr" or "de". Only the English index has a supplement and saved lists, so `part` makes no difference in the others.
 #' @return One row per volume: ID, year, date details, catalogue details, and pages and occurrences of each word.
 find_books <- function(words, from = NULL, to = NULL, serials = "exclude", part = "main", min_date_confidence = "low", within = NULL,
-                       limit = NULL, order = "year", long_s = FALSE) {
+                       limit = NULL, order = "year", long_s = FALSE, language = "en") {
   ask_index(list(ask = "books", words = words, from = from, to = to, serials = serials, part = part,
                  min_date_confidence = min_date_confidence, within = within, limit = limit, order = order,
-                 long_s = long_s)) |>
+                 long_s = long_s), language) |>
     mutate(link = paste0("https://babel.hathitrust.org/cgi/pt?id=", htid), .after = htid)
 }
 
@@ -64,14 +71,15 @@ find_books <- function(words, from = NULL, to = NULL, serials = "exclude", part 
 #' Every share is out of the same filtered volumes that the word was counted in. A record counts once in each period.
 #' @inheritParams find_books
 #' @param every Years to group together, starting from years divisible by it.
-#' @return One row per word and period: counts, totals (`all_*`), `share_volumes`, `share_records`, `share_pages`, `per_million` words and
+#' @return One row per word and period: counts, totals (`all_*`, where `all_language_pages` are the pages in that language), `share_volumes`, `share_records`, `share_pages`, `per_million` words and
 #'   `per_volume`, the average number of uses in the volumes that have the word.
 word_history <- function(words, from = 1700, to = 2019, every = 1, serials = "exclude", part = "main", min_date_confidence = "low",
-                         within = NULL, long_s = FALSE) {
+                         within = NULL, long_s = FALSE, language = "en") {
   ask_index(list(ask = "history", words = words, from = from, to = to, serials = serials, part = part,
-                 min_date_confidence = min_date_confidence, within = within, every = every, long_s = long_s)) |>
-    mutate(share_volumes = volumes / all_volumes, share_records = records / all_records, share_pages = match_pages / all_english_pages,
-         per_million = 1e6 * occurrences / all_words, per_volume = if_else(volumes > 0, occurrences / volumes, NA_real_))
+                 min_date_confidence = min_date_confidence, within = within, every = every, long_s = long_s), language) |>
+    rename(any_of(c(all_language_pages = "all_english_pages"))) |>
+    mutate(share_volumes = volumes / all_volumes, share_records = records / all_records, share_pages = match_pages / all_language_pages,
+           per_million = 1e6 * occurrences / all_words, per_volume = if_else(volumes > 0, occurrences / volumes, NA_real_))
 }
 
 #' Earliest recorded uses in this collection.
@@ -80,9 +88,10 @@ word_history <- function(words, from = 1700, to = 2019, every = 1, serials = "ex
 #' @inheritParams find_books
 #' @param n How many volumes.
 #' @return As [find_books()], earliest first, with `doubtful` TRUE if the date has a warning or low confidence.
-first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "main", min_date_confidence = "low", long_s = FALSE) {
+first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "main", min_date_confidence = "low", long_s = FALSE,
+                       language = "en") {
   find_books(words, from = from, serials = serials, part = part, min_date_confidence = min_date_confidence, limit = n,
-             long_s = long_s) |>
+             long_s = long_s, language = language) |>
     mutate(doubtful = date_confidence == "low" | !is.na(date_warning), .after = year)
 }
 
@@ -96,10 +105,10 @@ first_uses <- function(words, n = 20, from = 1700, serials = "exclude", part = "
 #' @return One row per page: volume, year, title, page number in the scan (`seq`), whether it has at least three sentences (`usable`), the count of
 #'   each word, and a link to the page.
 find_pages <- function(words, from = NULL, to = NULL, limit = 2000, serials = "exclude", part = "main", min_date_confidence = "low",
-                       within = NULL, long_s = FALSE, order = "random") {
+                       within = NULL, long_s = FALSE, order = "random", language = "en") {
   ask_index(list(ask = "pages", words = words, from = from, to = to, serials = serials, part = part,
                  min_date_confidence = min_date_confidence, within = within, limit = limit, order = order,
-                 long_s = long_s)) |>
+                 long_s = long_s), language) |>
     mutate(link = paste0("https://babel.hathitrust.org/cgi/pt?id=", htid, "&seq=", seq))
 }
 
@@ -113,7 +122,7 @@ find_pages <- function(words, from = NULL, to = NULL, limit = 2000, serials = "e
 plot_history <- function(x, from = 1800, to = 2009, measures = c("volumes/all_volumes" = "Share of volumes with the word (%)",
                                                                  "occurrences/all_words" = "Uses per million words")) {
   if (!"series" %in% names(x)) x <- mutate(x, series = factor(word, unique(word)))
-  scale <- c("volumes/all_volumes" = 100, "records/all_records" = 100, "match_pages/all_english_pages" = 100, "occurrences/all_words" = 1e6)
+  scale <- c("volumes/all_volumes" = 100, "records/all_records" = 100, "match_pages/all_language_pages" = 100, "occurrences/all_words" = 1e6)
   five <- function(v, year) vapply(year, \(y) sum(v[abs(year - y) <= 2]), numeric(1))
   long <- lapply(names(measures), \(m) {
     part <- strsplit(m, "/")[[1]]

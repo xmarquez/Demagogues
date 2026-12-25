@@ -1,5 +1,9 @@
 # Corpus index
 
+**French and German:** [full indexes](../notes/CORPUS_LANGUAGE_TRIALS.md) were built on 25 December 2026, in `corpus-20261225-fr` and `corpus-20261225-de`.
+Use `language = "fr"` or `"de"` in any search.
+The same scripts serve all three languages. A file called `LANGUAGE` in the run folder, holding `fr` or `de`, chooses one.
+
 A searchable index of the whole corpus, following [the plan](../notes/CORPUS_INDEX_PLAN.md). [The full build](#the-full-build) finished on
 24 December 2026 and passed its checks. [Search it from R](#searching-it).
 
@@ -16,6 +20,7 @@ find_books("despotism", from = 1790, to = 1799)                        # one row
 word_history(c("despotism", "autocracy")) |> plot_history()            # over time
 first_uses("authoritarianism", n = 20)                                 # earliest, with doubtful dates marked
 find_pages(c("authority", "liberty"), from = 1860, to = 1869)          # both words on one page, with links
+word_history(c("freiheit", "freyheit"), language = "de")                  # German. French is "fr"
 ```
 
 Each search runs as a short cluster job and takes about 10 to 30 seconds. `find_pages()` opens the original files, so it takes a random 2,000 volumes
@@ -29,9 +34,9 @@ unless you change `limit`.
 | `part` | `"main"`, or `"all"` to add the 1.9 million volumes the finished studies' date filter left out |
 | `min_date_confidence` | `"low"` (everything), `"medium"`, `"high"` |
 | `within` | A vector of volume IDs, or a saved list. `"democracy-2026-07"` is the workset the *democracy* studies drew on (1,560,224 volumes). An empty vector finds nothing |
+| `language` | `"en"`, `"fr"` or `"de"`. See [French and German](#french-and-german) |
 | `order` | For `find_books()` and `find_pages()`. `"random"` draws volumes. `"records"` draws whole catalogue records, and `limit` then counts records |
-
-| `long_s` | `TRUE` also counts misread spellings from before 1820. See below |
+| `long_s` | `TRUE` also counts misread spellings from before 1820 (1950 in German). See below |
 
 **Old spellings of *s*.** Before about 1820 many books print a long *s* (ſ) inside words, and the scans often have *deſpotiſm* or *defpotifm* for *despotism*. In the
 1700s to 1790s these make up 55 to 70% of all uses of *justice*. **For any word with an *s* that isn't its last letter, use `long_s = TRUE` if your search goes back before 1820:**
@@ -48,12 +53,26 @@ word_history("despotism", from = 1700, to = 1849, long_s = TRUE)
 - Use volumes, occurrences and pages. **Don't use the noun, adjective and verb columns** with this setting, because misread words are often tagged wrongly.
 - Other scanning errors are still missed.
 
+### French and German
+
+```r
+word_history("verfassung", language = "de", long_s = TRUE)
+find_books(c("liberté", "égalité"), from = 1789, to = 1799, language = "fr")
+```
+
+- **Use `long_s = TRUE` for German words with an *s* or *f*, up to 1949.** It adds 22% to *Verfassung* in 1850-1899 and 11% in 1900-1949, but under 1% to *Freiheit* and *Staat*. For French it matters before 1800.
+- **Add older spellings yourself.** *Freyheit* has 762,701 uses, and is a different word from *Freiheit* here. The same goes for *theil* and *Teil*, and for French capitals without accents (*Etat*, *État*).
+- German scans mix up *s* and *f* both ways, so the search tries *herrschast* as well as *herrfchaft*. Pairs of real words, such as *sein* and *fein*, can't be separated.
+- `part` makes no difference: there is one set of volumes. Compare it with English `part = "all"`. There are no saved lists.
+- `old_s` counts the uses printed with *ſ* that the scan kept. They are already in `occurrences`. German has no `lower_noun_pages`, because all its nouns have capitals.
+- There are few early books. The German index has 1,153 volumes marked as books for 1700-1749, and the French one 8,898.
+
 **Measures in `word_history()`**
 
 | Column | Question |
 |---|---|
 | `share_volumes`, `share_records` | How widely was it used? |
-| `share_pages` | On how many English pages? |
+| `share_pages` | On how many of the pages in that language? |
 | `per_million` | How often? "Words" here include numbers and punctuation |
 | `per_volume` | How heavily, in the volumes that use it? |
 
@@ -69,7 +88,7 @@ word_history("despotism", from = 1700, to = 1849, long_s = TRUE)
 **Example:** [frequency.R](frequency.R) redraws the paper's *democracy* figures ([note](../notes/FREQUENCY_NOTE.md)).
 
 [check_search.R](check_search.R) compares the searches with the scan and with the original files. [search.py](search.py) does the work on the cluster. After changing it, copy
-it to `search/` in the run folder.
+it to a new folder in all three run folders, with `language.py`, `count.py` and `date_fixes.csv`. Set `CORPUS_SEARCH` to that folder's name to test it, then rename the folder to `search`.
 
 ## The table of volumes
 
@@ -196,7 +215,8 @@ leaves that tag out, so the index does too. Those pages still count in `match_pa
 ## The full build
 
 Finished on 24 December 2026 with [build.sh](build.sh). It covers 8,730,417 volumes: 6,825,063 main and 1,905,354 in the supplement. None was missing or
-damaged. It is in `full/`, made by a frozen copy of the scripts in `code-full/`, which are the same as these.
+damaged. It is in `full/`, made by a frozen copy of the scripts in `code-full/`, from before
+the French and German changes.
 
 | | |
 |---|---:|

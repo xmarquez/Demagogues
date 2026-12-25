@@ -299,6 +299,8 @@ the volumes and the index until it is enlarged.
 
 ## French and German
 
+**Trials finished on 25 December 2026:** [results](CORPUS_LANGUAGE_TRIALS.md). They replace the guesses below.
+
 Added 24 December 2026. The files are [being downloaded](../authority/README.md#french-and-german). Make a separate index for each language, and leave the English one alone.
 
 **First look.** Up to 60 volumes per language and half-century (646 in all) from the first 6,000 downloaded. They come from a few libraries, so they are not a random sample.

@@ -9,7 +9,7 @@ Runs in the container, from the run folder on scratch. corpus/search.R sends the
 Filters, all optional: from, to, serials (exclude, include, only), part (main, all), min_date_confidence (low, medium, high),
 within (volume IDs, or the name of a list in lists/; an empty list matches nothing), limit, order (year, random or records). History also takes
 every, the years to group.
-long_s (true or false) also counts misread spellings, such as defpotifm, in volumes from before 1820.
+long_s (true or false) also counts misread spellings, such as defpotifm, in volumes from before 1820 (other years in French and German).
 """
 import bisect
 import bz2
@@ -26,22 +26,28 @@ from pathlib import Path
 import duckdb
 
 import files
+from count import COUNTS, FOLDS, PAGE_LANGUAGE, PAGES
+from language import folded
 
 RUN = os.environ.get("INDEX", "full")
 # Volumes whose label gave a year that nothing in the text supports. See "How good are the dates?" in corpus/README.md
 FIXES = Path(__file__).resolve().with_name("date_fixes.csv")
 CONFIDENCE = ["low", "medium", "high"]
-COUNTS = ["match_pages", "usable_pages", "noun_pages", "adjective_pages", "verb_pages", "noun_or_adjective_pages", "lower_noun_pages",
-          "occurrences"]
 # Many pages mention years well after the catalogue date: see "Dates" in notes/CORPUS_INDEX_PLAN.md
 LATE_TEXT = "(v.late_year_pages >= 3 AND v.late_year_pages >= 0.2 * v.year_pages)"
 
 # Measured on 24 December 2026 for 24 misreadings and 30 pairs of real words. Before 1800 the long s was usually read as the old letter or as f.
 # Misread spellings are 3 to 7% of uses in the 1810s and under 1% in the 1820s. In modern books they are almost gone: at most 0.25 uses per
 # million words, and 0.3% of the right spelling. The rarest real words were fong (0.57 per million) and rife (1.1, or 1.5% of rise).
-LONG_S_BEFORE = 1820
-MODERN = "status = 'read' AND part = 'main' AND serial_type = 'book' AND best_year BETWEEN 1900 AND 2009"
+# Measured on 25 December 2026 in the French and German trials. French misreadings end like the English ones: 2 to 15% of uses before 1800, about 1%
+# in the 1800s, and almost none from 1820. German ones are 1 to 3% from 1750 to 1849, 5 to 13% from 1850 to 1919, and almost none from 1950.
+# Blackletter f and long s look alike, so German scans also have s for a real f: herrschast, versassung.
+LONG_S_BEFORE = {"en": 1820, "fr": 1820, "de": 1950}[PAGE_LANGUAGE]
+BOTH_WAYS = PAGE_LANGUAGE == "de"
+MODERN = "status = 'read' AND part = 'main' AND serial_type = 'book' AND best_year BETWEEN %d AND 2009" % (1960 if PAGE_LANGUAGE == "de" else 1900)
 REAL_RATE, RARE_RATE, REAL_SHARE = 0.4, 0.05, 0.01
+# Very common words have a few misreadings even in modern books: fich is 0.05% of sich. So a spelling this rare beside the right one isn't a word.
+COMMON_SHARE = 0 if PAGE_LANGUAGE == "en" else 0.003
 MOST_S = 6
 
 
@@ -64,12 +70,15 @@ def postings(word):
 
 
 def long_s_forms(word):
-    """Every way the long s could have been read: each s except the last letter as s, the old letter or f."""
-    places = [i for i, c in enumerate(word[:-1]) if c == "s"]
+    """Every way the long s could have been read: each s except the last letter as s, the old letter or f. The French and German indexes have
+    no old letters. In German an f could also have been read as s.
+    """
+    places = [i for i, c in enumerate(word) if c == "s" and i < len(word) - 1 or c == "f" and BOTH_WAYS]
     if len(places) > MOST_S:
         raise SystemExit("%s has too many spellings to search with long_s" % word)
     forms = []
-    for letters in itertools.product("s\u017ff", repeat=len(places)):
+    choices = {"s": "sf" if FOLDS else "s\u017ff", "f": "fs"}
+    for letters in itertools.product(*(choices[word[i]] for i in places)):
         form = list(word)
         for i, letter in zip(places, letters):
             form[i] = letter
@@ -87,9 +96,9 @@ def postings_of(forms):
 
 
 def other_words(word, form):
-    """The words that a misread form could be instead: those with some of its f's right and every other changed letter an s."""
-    places = [i for i, c in enumerate(form) if c == "f" and word[i] == "s"]
-    return {"".join("f" if i in some else c for i, c in enumerate(word))
+    """The words that a misread form could be instead: those with some of its changed letters right."""
+    places = [i for i, c in enumerate(form) if c != word[i] and c != "\u017f"]
+    return {"".join(form[i] if i in some else c for i, c in enumerate(word))
             for n in range(1, len(places) + 1) for some in itertools.combinations(places, n)}
 
 
@@ -105,7 +114,7 @@ def misreadings(con, word, asked):
                             "WHERE %s GROUP BY word" % (MODERN, postings_of([word] + forms), MODERN)).fetchall())
     right = float(rate.get(word, 0))
     real = {f for f in forms if "\u017f" not in f and (
-        f in asked or rate.get(f, 0) > REAL_RATE or rate.get(f, 0) > RARE_RATE and rate[f] > REAL_SHARE * right)}
+        f in asked or rate.get(f, 0) > max(REAL_RATE, COMMON_SHARE * right) or rate.get(f, 0) > RARE_RATE and rate[f] > REAL_SHARE * right)}
     return [f for f in forms if not other_words(word, f) & real], sorted(real)
 
 
@@ -121,6 +130,8 @@ def report(word, found, real):
 
 def dated():
     """The table of volumes, with the catalogue's year and low confidence for those in date_fixes.csv. The index files keep the label's year."""
+    if PAGE_LANGUAGE != "en":  # these were built with the fixes in
+        return "read_parquet('%s/volumes.parquet')" % RUN
     return ("(SELECT i.* REPLACE (CASE WHEN f.htid IS NULL THEN i.best_year ELSE i.rights_year END AS best_year, "
             "CASE WHEN f.htid IS NULL THEN i.date_confidence ELSE 'low' END AS date_confidence, "
             "CASE WHEN f.htid IS NULL THEN i.date_flag ELSE 'label year not supported by the text' END AS date_flag) "
@@ -137,7 +148,7 @@ def uses(con, request, words):
     for i, word in enumerate(words):
         forms, real = misreadings(con, word, words)
         # Two spellings can share a page, so added page counts are a little high. They can't exceed the pages there are.
-        limits = {c: "any_value(v.%s)" % ("english_pages" if c == "match_pages" else "usable_pages") for c in COUNTS if c != "occurrences"}
+        limits = {c: "any_value(v.%s)" % (PAGES if c == "match_pages" else "usable_pages") for c in COUNTS if c.endswith("_pages")}
         con.execute("CREATE TEMP TABLE r%d AS SELECT p.*, v.best_year FROM %s p JOIN v USING (vol) WHERE p.word = %s OR v.best_year < %d" % (
             i, postings_of([word] + forms), quoted(word), LONG_S_BEFORE))
         con.execute("CREATE TEMP TABLE u%d AS SELECT vol, %s FROM r%d p JOIN v USING (vol) GROUP BY vol" % (i, ", ".join(
@@ -209,13 +220,13 @@ def history(con, request):
     if every < 1:
         raise SystemExit("every must be at least 1")
     con.execute("CREATE TEMP TABLE t AS SELECT %d * (best_year // %d) AS year, count(*) AS all_volumes, count(DISTINCT bib) AS all_records, "
-                "sum(english_pages) AS all_english_pages, sum(usable_pages) AS all_usable_pages, sum(words) AS all_words FROM v GROUP BY 1" % (every, every))
+                "sum({0}) AS all_{0}, sum(usable_pages) AS all_usable_pages, sum(words) AS all_words FROM v GROUP BY 1".replace("{0}", PAGES) % (every, every))
     parts, words = [], words_of(request)
     tables, _ = uses(con, request, words)
     for i, word in enumerate(words):
         con.execute("CREATE TEMP TABLE h%d AS SELECT %d * (v.best_year // %d) AS year, count(*) AS volumes, count(DISTINCT v.bib) AS records, "
                     "%s FROM %s p JOIN v USING (vol) GROUP BY 1" % (i, every, every, ", ".join("sum(p.%s) AS %s" % (c, c) for c in COUNTS), tables[word]))
-        counts = ", ".join("coalesce(h.%s, 0)::BIGINT AS %s" % (c, c) for c in ["volumes", "records"] + COUNTS)
+        counts = ", ".join("coalesce(h.%s, 0)::BIGINT AS %s" % (c, c) for c in ("volumes", "records") + COUNTS)
         parts.append("SELECT %d AS place, %s AS word, t.year, %s, t.* EXCLUDE (year) FROM t LEFT JOIN h%d h USING (year)" % (
             i, quoted(word), counts, i))
     return con.execute("SELECT * EXCLUDE (place) FROM (%s) ORDER BY place, year" % " UNION ALL ".join(parts))
@@ -230,11 +241,11 @@ def open_volume(job):
     found = []
     for page in json.loads(bz2.decompress(path.read_bytes()).decode("utf-8"))["features"]["pages"]:
         tokens = (page.get("body") or {}).get("tokenPosCount")
-        if page["calculatedLanguage"] != "en" or not tokens:
+        if page["calculatedLanguage"] != PAGE_LANGUAGE or not tokens:
             continue
         counts = dict.fromkeys(words, 0)
         for token, tags in tokens.items():
-            word = spelling.get(token.lower())
+            word = spelling.get(folded(token.lower()) if FOLDS else token.lower())
             if word:
                 counts[word] += sum(tags.values())
         if all(counts.values()):

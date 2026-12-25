@@ -1,17 +1,20 @@
 """Build the word index. Run each step in the container, from the run folder on scratch.
 
     index.py sample RUN main|serials N [HTID ...]   choose random volumes for a trial
+    index.py strata RUN N [HTID ...]                or up to N books and N serials from every decade, with weights
     index.py everything RUN                         or list every volume in the release, main and supplement
     index.py stretches RUN HOW_MANY                 divide the alphabet into stretches with similar numbers of rows
     index.py read RUN PART PARTS                    count every word in this part's volumes
+    index.py settle RUN                             join the facts found in the files to the list, and withdraw new years that the text rules out
     index.py sort RUN STRETCH PARTS                 collect one stretch from every part, sorted by word and volume, and list its words
-    index.py finish RUN                             check the totals and write volumes, totals and manifest
+    index.py finish RUN                             check the totals and write totals and manifest
 
 RUN is a folder. Finished pieces are skipped, so any step can be repeated. Everything it writes is private.
 """
 import array
 import bisect
 import bz2
+import hashlib
 import json
 import os
 import re
@@ -28,11 +31,12 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 import files
-from count import COUNTS, WIDTH, count
+import language
+from count import COUNTS, FACTS, PAGES, WIDTH, count
 
 POSTINGS = pa.schema([("word", pa.string()), ("vol", pa.int32())] + [(c, pa.int32()) for c in COUNTS])
 INFO = pa.schema([("vol", pa.int32()), ("status", pa.string()), ("error", pa.string()), ("features_year", pa.int32())] + [
-    (c, pa.int32()) for c in ("pages", "english_pages", "usable_pages", "year_pages", "late_year_pages", "distinct_words")] + [
+    (c, pa.int32()) for c in FACTS + ("distinct_words",)] + [
     ("words", pa.int64()), ("file_bytes", pa.int64())])
 RUN_ROWS = int(os.environ.get("RUN_ROWS", "8000000"))  # rows sorted in memory at a time
 
@@ -82,12 +86,21 @@ def rows_table(vol, total):
         column(packed[i::len(COUNTS)]) for i in range(len(COUNTS))], schema=POSTINGS)
 
 
+def save_list(run, rows):
+    """rows: (vol, htid, best year, catalogue year, weight). The weight is how many volumes in the release each one stands for."""
+    columns = list(zip(*rows))
+    types = dict(vol=pa.int32(), htid=pa.string(), best_year=pa.int32(), rights_year=pa.int32(), weight=pa.float64())
+    pq.write_table(pa.table({"place": pa.array(range(1, len(rows) + 1), pa.int32()), **{
+        name: pa.array(values, t) for (name, t), values in zip(types.items(), columns)}}), run + "/list.parquet")
+    print("listed", len(rows))
+
+
 def sample(run, group, n, *named):
     """Random volumes, plus any named ones at the end for checks."""
     os.makedirs(run, exist_ok=True)
     con = database()
     where = {"main": "part = 'main'", "serials": "part = 'supplement' AND serial_type = 'serial'"}[group]
-    base = "SELECT vol, htid, best_year FROM read_parquet('volumes.parquet') WHERE "
+    base = "SELECT vol, htid, best_year, rights_year, NULL FROM read_parquet('volumes.parquet') WHERE "
     chosen = []
     for r in con.execute(base + where + " ORDER BY md5(htid || 'corpus trial')").fetchall():
         if group == "main" or find(r[1]):  # serials are still arriving, in random order
@@ -96,9 +109,23 @@ def sample(run, group, n, *named):
             break
     for htid in named:
         chosen += [r for r in con.execute(base + "htid = ?", [htid]).fetchall() if r not in chosen]
-    pq.write_table(pa.table({"place": pa.array(range(1, len(chosen) + 1), pa.int32()), "vol": pa.array([r[0] for r in chosen], pa.int32()),
-                             "htid": [r[1] for r in chosen], "best_year": pa.array([r[2] for r in chosen], pa.int32())}), run + "/list.parquet")
-    print("listed", len(chosen))
+    save_list(run, chosen)
+
+
+def strata(run, n, *named):
+    """Up to n volumes marked as books and n others from every decade of catalogue years, plus any named ones, which get no weight."""
+    os.makedirs(run, exist_ok=True)
+    con = database()
+    chosen = con.execute("""
+        SELECT vol, htid, best_year, rights_year, count(*) OVER cell / least(count(*) OVER cell, %d) FROM read_parquet('volumes.parquet')
+        WHERE part <> 'not in release' WINDOW cell AS (PARTITION BY rights_year // 10, serial_type = 'book')
+        QUALIFY row_number() OVER (PARTITION BY rights_year // 10, serial_type = 'book' ORDER BY md5(htid || 'corpus trial')) <= %d
+        ORDER BY md5(htid || 'corpus trial')""" % (int(n), int(n))).fetchall()
+    have = {r[0] for r in chosen}
+    for htid in named:
+        chosen += [r for r in con.execute("SELECT vol, htid, best_year, rights_year, NULL FROM read_parquet('volumes.parquet') WHERE htid = ?",
+                                          [htid]).fetchall() if r[0] not in have]
+    save_list(run, chosen)
 
 
 def everything(run):
@@ -108,7 +135,7 @@ def everything(run):
         return
     con = database()
     con.execute("COPY (SELECT row_number() OVER (ORDER BY md5(htid || 'corpus full'))::INTEGER AS place, vol, htid, best_year::INTEGER AS "
-                "best_year FROM read_parquet('volumes.parquet') WHERE part <> 'not in release' ORDER BY place) TO '%s/list.part' "
+                "best_year, rights_year::INTEGER AS rights_year, 1.0::DOUBLE AS weight FROM read_parquet('volumes.parquet') WHERE part <> 'not in release' ORDER BY place) TO '%s/list.part' "
                 "(FORMAT parquet, COMPRESSION zstd)" % run)
     os.replace(run + "/list.part", run + "/list.parquet")
     print("listed", pq.read_metadata(run + "/list.parquet").num_rows)
@@ -117,7 +144,7 @@ def everything(run):
 def listed(run, part=0, parts=1):
     """This part's volumes. The full list is too long for every task to hold."""
     con = database()
-    todo = ask(con, "SELECT vol, htid, best_year FROM read_parquet('%s/list.parquet') WHERE (place - 1) %% %d = %d ORDER BY place" % (
+    todo = ask(con, "SELECT vol, htid, best_year, rights_year FROM read_parquet('%s/list.parquet') WHERE (place - 1) %% %d = %d ORDER BY place" % (
         run, parts, part))
     con.close()
     return todo
@@ -126,7 +153,7 @@ def listed(run, part=0, parts=1):
 def stretches(run, how_many, volumes=200):
     volumes = int(volumes)
     n, rows = pq.read_metadata(run + "/list.parquet").num_rows, Counter()
-    for vol, htid, year in listed(run, 0, max(1, n // volumes)):
+    for vol, htid, year, catalogue in listed(run, 0, max(1, n // volumes)):
         rows.update(count(load(bz2.decompress(find(htid).read_bytes())), year)[1].keys())
     share, reached, cuts = sum(rows.values()) / int(how_many), 0, []
     for word in sorted(rows):
@@ -171,7 +198,7 @@ def read(run, part, parts):
         lap("sort and write")
 
     todo = listed(run, int(part), int(parts))
-    for vol, htid, year in todo:
+    for vol, htid, year, catalogue in todo:
         path = find(htid)
         if path is None:
             info.append({"vol": vol, "status": "missing"})
@@ -186,7 +213,7 @@ def read(run, part, parts):
             if book["htid"] != htid:
                 raise ValueError("holds another volume")
             lap("parse")
-            facts, total = count(book, year)
+            facts, total = count(book, year, catalogue)
             published = re.search(r"\d{4}", str(book["metadata"].get("pubDate") or ""))
             del book
             lap("count")
@@ -215,6 +242,33 @@ def read(run, part, parts):
           "peak MB", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
 
 
+# When the rules in dates.py move a volume more than two years later, the text can overrule them. See notes/CORPUS_LANGUAGE_TRIALS.md.
+# Either the first pages have the catalogue's year and not the new one, unless many other pages mention years in between, or the new year is much
+# later and nothing in the text comes near it. A book's first pages say little about moves to an earlier year, which come from its label.
+UNSUPPORTED = ("best_year - rights_year > 2 AND (front_catalogue > front_year AND NOT (between_year_pages >= 3 AND between_year_pages > 0.1 * year_pages) "
+               "OR best_year - rights_year > 15 AND year_pages >= 5 AND near_year_pages = 0 AND between_year_pages < 0.05 * year_pages)")
+
+
+def settle(run):
+    """Join what reading found to the table of volumes. A new year that fits the text worse than the catalogue's gives way to it."""
+    con = database()
+    con.execute("CREATE TABLE info AS SELECT * FROM read_parquet('%s/read/[0-9][0-9][0-9][0-9]/info.parquet')" % run)
+    rows, repeated = ask(con, "SELECT count(*), count(*) - count(DISTINCT vol) FROM info")[0]
+    wanted = ask(con, "SELECT count(DISTINCT vol) FROM read_parquet('%s/list.parquet')" % run)[0][0]
+    if rows != wanted or repeated:
+        raise ValueError("Volumes %s of %s, repeated %s" % (rows, wanted, repeated))
+    con.execute("CREATE TABLE settled AS SELECT v.*, l.weight, i.* EXCLUDE (vol), coalesce(%s, false) AS unsupported FROM "
+                "read_parquet('volumes.parquet') v JOIN info i USING (vol) JOIN read_parquet('%s/list.parquet') l USING (vol)" % (
+                    UNSUPPORTED.replace("best_year", "v.best_year").replace("rights_year", "v.rights_year"), run))
+    con.execute("COPY (SELECT * EXCLUDE (unsupported) REPLACE (CASE WHEN unsupported THEN rights_year ELSE best_year END AS best_year, "
+                "CASE WHEN unsupported THEN 'catalogue' ELSE date_source END AS date_source, "
+                "CASE WHEN unsupported THEN 'low' ELSE date_confidence END AS date_confidence, "
+                "CASE WHEN unsupported THEN date_source || ' year not supported by the text' ELSE date_flag END AS date_flag) FROM settled ORDER BY vol) "
+                "TO '%s/volumes.part' (FORMAT parquet, COMPRESSION zstd)" % run)
+    os.replace(run + "/volumes.part", run + "/volumes.parquet")
+    print("volumes", rows, "new years withdrawn", ask(con, "SELECT count(*) FROM settled WHERE unsupported")[0][0])
+
+
 def sort(run, stretch, parts):
     k = int(stretch)
     files.space()
@@ -238,8 +292,8 @@ def sort(run, stretch, parts):
     con.execute("CREATE TABLE many AS SELECT word FROM p GROUP BY word HAVING count(*) >= 5")
     con.execute("COPY (SELECT word, count(*) AS volumes, count(DISTINCT random_key) AS records, sum(match_pages)::BIGINT AS match_pages, "
                 "sum(occurrences)::BIGINT AS occurrences, min(best_year) AS first_year, max(best_year) AS last_year FROM p SEMI JOIN many "
-                "USING (word) JOIN read_parquet('volumes.parquet') USING (vol) GROUP BY word ORDER BY word) "
-                "TO '%s/words/%03d.parquet' (FORMAT parquet, COMPRESSION zstd)" % (run, k))
+                "USING (word) JOIN read_parquet('%s/volumes.parquet') USING (vol) GROUP BY word ORDER BY word) "
+                "TO '%s/words/%03d.parquet' (FORMAT parquet, COMPRESSION zstd)" % (run, run, k))
     Path(run, "postings", "%03d.json" % k).write_text(json.dumps({"rows": after[0], "words": int(after[1] or 0)}))
     os.replace(part, out)
     print("stretch", k, "rows", after[0], "MB", out.stat().st_size // 10**6, "seconds", round(time.monotonic() - began), "peak MB",
@@ -248,27 +302,27 @@ def sort(run, stretch, parts):
 
 def finish(run):
     con, began = database(), time.monotonic()
-    con.execute("CREATE TABLE info AS SELECT * FROM read_parquet('%s/read/[0-9][0-9][0-9][0-9]/info.parquet')" % run)
-    con.execute("CREATE VIEW listed AS SELECT * FROM read_parquet('%s/list.parquet')" % run)
-    rows, repeated = ask(con, "SELECT count(*), count(*) - count(DISTINCT vol) FROM info")[0]
-    wanted = ask(con, "SELECT count(DISTINCT vol) FROM listed")[0][0]
-    expected = ask(con, "SELECT sum(distinct_words), sum(words) FROM info")[0]
+    con.execute("CREATE VIEW volumes AS SELECT * FROM read_parquet('%s/volumes.parquet')" % run)
+    rows, expected = ask(con, "SELECT count(*) FROM volumes")[0][0], ask(con, "SELECT sum(distinct_words), sum(words) FROM volumes")[0]
     done = [json.loads(p.with_suffix(".json").read_text()) for p in sorted(Path(run, "postings").glob("*.parquet"))]
     got = sum(d["rows"] for d in done), sum(d["words"] for d in done)
-    if rows != wanted or repeated or expected != got:
-        raise ValueError("Volumes %s of %s, repeated %s; rows and words expected %s, got %s" % (rows, wanted, repeated, expected, got))
+    if expected != got:
+        raise ValueError("Rows and words expected %s, got %s" % (expected, got))
     copy = lambda sql, name: con.execute("COPY (%s) TO '%s/%s.parquet' (FORMAT parquet, COMPRESSION zstd)" % (sql, run, name))
-    copy("SELECT v.*, i.* EXCLUDE (vol) FROM read_parquet('volumes.parquet') v JOIN info i USING (vol) ORDER BY vol", "volumes")
     copy("SELECT best_year, serial_type, date_confidence, count(*) FILTER (status = 'read') AS volumes, "
-         "count(DISTINCT bib) FILTER (status = 'read') AS records, sum(english_pages)::BIGINT AS english_pages, sum(usable_pages)::BIGINT "
+         "count(DISTINCT bib) FILTER (status = 'read') AS records, sum({0})::BIGINT AS {0}, sum(usable_pages)::BIGINT "
          "AS usable_pages, sum(words)::BIGINT AS words, count(*) FILTER (status = 'missing') AS missing, count(*) FILTER (status = 'damaged') "
-         "AS damaged FROM read_parquet('%s/volumes.parquet') GROUP BY ALL ORDER BY ALL" % run, "totals")
+         "AS damaged FROM volumes GROUP BY ALL ORDER BY ALL".replace("{0}", PAGES), "totals")
     Path(run, "manifest.json").write_text(json.dumps({
         "built": time.strftime("%Y-%m-%d"), "features": "HTRC Extracted Features 2020.03", "catalogue": "hathi_full_20230101",
-        "rules": sys.modules["count"].__doc__, "status": dict(ask(con, "SELECT status, count(*) FROM info GROUP BY 1")),
+        "language": language.CODE, "tags": language.LANGUAGE.tags, "folded": language.FOLD if language.LANGUAGE.fold else None,
+        "scripts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path(__file__).parent.glob("*.py"))},
+        "list": hashlib.sha256(Path(run, "list.parquet").read_bytes()).hexdigest(), "container": os.environ.get("APPTAINER_CONTAINER"),
+        "packages": {m.__name__: m.__version__ for m in (duckdb, pa, orjson)},
+        "rules": sys.modules["count"].__doc__, "status": dict(ask(con, "SELECT status, count(*) FROM volumes GROUP BY 1")),
         "rows": got[0], "words": int(got[1])}, indent=1))
     print("rows", got[0], "volumes", rows, "seconds", round(time.monotonic() - began))
 
 
 if __name__ == "__main__":
-    {f.__name__: f for f in (sample, everything, stretches, read, sort, finish)}[sys.argv[1]](*sys.argv[2:])
+    {f.__name__: f for f in (sample, strata, everything, stretches, read, settle, sort, finish)}[sys.argv[1]](*sys.argv[2:])
