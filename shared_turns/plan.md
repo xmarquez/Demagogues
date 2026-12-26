@@ -1,0 +1,10 @@
+# Why the 1910s and 1940s? Exploratory checks
+
+The decades were chosen after seeing the twenty-decade results. Compare 1910s with 1900s and 1940s with 1930s. Use 1920s and 1950s to distinguish a persistent rise from a local peak. Known top-50 examples informed the lists below. These are sensitivity checks, with no claim to confirm a historical explanation.
+
+1. Split the exact matched-draw gap into word contributions for each pair. Show increases and offsets, recurrence across draws, strict word families and the two other samples. Compare changes on either side of each focal decade.
+2. On the same books matching all searches, refit all three elastic nets for every draw. Always hide the three spellings. Additional variants exclude everything except catalogue BK volumes with the US government flag off, hide the war list, hide the formula list, or apply all three restrictions together. Lists in [terms.tsv](terms.tsv) are exact lowercase spellings under all tags. Formula includes some words in political slogans and named objects. These are broad proxies. Counts cannot establish phrases or distinguish senses. Format is a proxy for publication type, with no general subject or genre field in this catalogue.
+3. Keep the original role assignments, subsampled training background and calibration procedure. For format restrictions remove volumes from all roles without replacement. Report the smaller counts. Recompute training marginals, vocabulary and penalty choice. Compare the two changes in gap with the frozen baseline. Include the two following decades even if the pattern reverses.
+4. In held-out books compare how well the freedom and liberty models rank democracy pages, including a common subset containing neither other noun. Compare within books giving each eligible book equal weight. Check for concentration in individual books, and show the effect of holding publication type fixed.
+
+Only aggregates leave the private working directories for the research notes. No changes to the earlier models or the concurrent studies.

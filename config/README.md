@@ -21,6 +21,10 @@ Run specs can set `worksets.method`:
 - `solr`: require the legacy HTRC Solr workset builder.
 - `bookworm`: use HathiTrust+Bookworm `search_results` directly.
 
+**None of these works at the moment** (checked 26 December 2026). HTRC's search and Bookworm both fail, so
+the run stops with an error. See the pipeline status in [HPC.md](../HPC.md) before running anything. A fourth method,
+`snapshot`, reads [saved lists](../worksets/README.md#read-tables-offline) and doesn't need either service.
+
 Feature specs can set report-only graph metadata:
 
 - `graphs.tracked_terms`: named terms to include in the report's term-weight

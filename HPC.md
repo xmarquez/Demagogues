@@ -8,12 +8,22 @@ container, built from `renv.lock`.
 | **Pipeline** | the `targets` pipeline (`_targets.R`) | `slurm/deploy.ps1` | the scratch clone, `/nfs/scratch/marquexa/Demagogues` |
 | **Standalone study** | `v*/`, `penalty/` and the other study folders | that folder's own scripts | its own dated scratch folder |
 
+Searches of the [corpus index](corpus/README.md#searching-it) need neither. `corpus/search.R` sends each one from R as a short
+job: 4 CPUs and 10 GB, or 16 CPUs and 24 GB for `find_pages()`. The indexes are on scratch, in the `corpus-*` folders.
+
 All recent work has used the second route: see [Running a standalone study](#running-a-standalone-study) and
 [What the runs have used](#what-the-runs-have-used). Most of the rest of this file is about the pipeline.
 
 > **Pipeline status.** The full loop from `deploy.ps1` to local `tar_read()` was verified on 7 July 2026, and a full
 > democracy run followed. The container runtime, worker counts and partitions were changed in December 2026 and have
-> **not been tested end to end**. Run the [smoke test](#smoke-test) before the next full build.
+> **not been tested end to end**.
+>
+> **The pipeline and its smoke test can't run on HathiTrust books for now** (checked 26 December 2026). The code for finding
+> books has changed since July, so `targets` would rebuild the stored worksets, including all 32 decades of *democracy*. Both
+> sources have failed: HTRC's search returns error 503 and Bookworm error 500. The run now stops there and keeps the stored
+> worksets. **Versions of `R/workset_functions.R` from before 26 December replace them with empty ones, so don't deploy those.**
+> To run it again, get worksets from the saved lists (`method = "snapshot"`, see [worksets/](worksets/README.md)) or the
+> [corpus index](corpus/README.md). Then run the [smoke test](#smoke-test) before the next full build.
 
 The July image is still the one in use. Keep a copy under its own name before pulling a replacement, because the
 December studies depend on it.
@@ -172,6 +182,8 @@ becomes the source of truth for the bundled targets).
 .\slurm\deploy.ps1 -Smoke     # submits slurm/smoke.sh
 ```
 
+**Not usable at the moment:** this run gets its books from Bookworm (see the pipeline status at the top).
+
 Runs `TARGET_RUN=auth_glmnet_40 TARGET_PROFILE=explore` on the `quicktest`
 partition (4 h cap) with a small worker fan-out (4 std / 1 bigmem). Use this
 to validate the whole chain (image, shims, worker re-exec, data paths, bundle)
@@ -240,6 +252,7 @@ The next table is by run, and weights jobs by the CPU time they reserved. Failed
 | v6 | 11.0 | 87% |
 | Penalty check | 20.2 | 79% |
 | v6 refit | 25.0 | 94% |
+| Diversity trial, 1860s | 1.0 | 91% |
 
 **What made the difference**
 

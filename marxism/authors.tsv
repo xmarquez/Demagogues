@@ -1,0 +1,176 @@
+author	heading	ruler	english	list
+Marx, Karl	^Marx, Karl(, 1818|\.?$)	0	0	first
+Engels, Friedrich	^Engels, Friedrich	0	0	first
+Lenin, V. I.	^Lenin, Vladimir	1	0	first
+Trotsky, Leon	^Trotsky, Leon	0	0	first
+Stalin, Joseph	^Stalin, Joseph	1	0	first
+Mao Zedong	^Mao, Zedong	1	0	first
+Kautsky, Karl	^Kautsky, Karl	0	0	first
+Luxemburg, Rosa	^Luxemburg, Rosa	0	0	first
+Bernstein, Eduard	^Bernstein, Eduard, 1850	0	0	first
+Bebel, August	^Bebel, August	0	0	first
+Liebknecht, Wilhelm	^Liebknecht, Wilhelm, 1826	0	0	first
+Liebknecht, Karl	^Liebknecht, Karl.*1871	0	0	first
+Plekhanov, G. V.	^Plekhanov, Georg	0	0	first
+Bukharin, Nikolai	^Bukharin, Nikola	0	0	first
+Zinoviev, Grigory	^Zinov.*1883	0	0	first
+Radek, Karl	^Radek, Karl	0	0	first
+Kollontai, Alexandra	^Kollonta.*1872	0	0	first
+Dimitrov, Georgi	^Dimitrov, Georgi	1	0	first
+Mehring, Franz	^Mehring, Franz	0	0	first
+Hilferding, Rudolf	^Hilferding, Rudolf	0	0	first
+Bauer, Otto	^Bauer, Otto, 1881	0	0	first
+Pannekoek, Anton	^Pannekoek, Anton	0	0	first
+Labriola, Antonio	^Labriola, Antonio, 1843	0	0	first
+Lafargue, Paul	^Lafargue, Paul	0	0	first
+Dietzgen, Joseph	^Dietzgen, Joseph	0	0	first
+Aveling, Edward	^Aveling, Edward B	0	1	first
+Hyndman, H. M.	^Hyndman, H(\. M|enry Mayers)	0	1	first
+De Leon, Daniel	^De Leon, Daniel, 1852	0	1	first
+Connolly, James	^Connolly, James, 18(68|70)-1916	0	1	first
+Gramsci, Antonio	^Gramsci, Antonio	0	0	first
+Lukács, György	^Luk[aá]cs, G.*1885	0	0	first
+Korsch, Karl	^Korsch, Karl	0	0	first
+Lefebvre, Henri	^Lefebvre, Henri, 1901	0	0	first
+Marcuse, Herbert	^Marcuse, Herbert	0	1	first
+Althusser, Louis	^Althusser, Louis	0	0	first
+Poulantzas, Nicos	^Poulantzas, Nicos	0	0	first
+Miliband, Ralph	^Miliband, Ralph	0	1	first
+Anderson, Perry	^Anderson, Perry	0	1	first
+Dutt, R. Palme	^Dutt, R\. Palme	0	1	first
+Strachey, John	^Strachey, John, 1901	0	1	first
+Dobb, Maurice	^Dobb, Maurice	0	1	first
+Cornforth, Maurice	^Cornforth, Maurice	0	1	first
+Foster, William Z.	^Foster, William Z	0	1	first
+Browder, Earl	^Browder, Earl, 1891	0	1	first
+Cannon, James P.	^Cannon, James Patrick	0	1	first
+Shachtman, Max	^Shachtman, Max	0	1	first
+Draper, Hal	^Draper, Hal	0	1	first
+James, C. L. R.	^James, C\. L\. R	0	1	first
+Dunayevskaya, Raya	^Dunayevskaya, Raya	0	1	first
+Deutscher, Isaac	^Deutscher, Isaac	0	1	first
+Sweezy, Paul M.	^Sweezy, Paul M	0	1	first
+Mandel, Ernest	^Mandel, Ernest	0	0	first
+Cliff, Tony	^Cliff, Tony	0	1	first
+Harman, Chris	^Harman, Chris	0	1	first
+Khrushchev, Nikita	^Khrushchev, Nikita	1	0	first
+Brezhnev, Leonid	^Brezhnev, Leonid	1	0	first
+Castro, Fidel	^Castro, Fidel, 192	1	0	first
+Guevara, Che	^Guevara, (Che|Ernesto)	0	0	first
+Tito, Josip Broz	^Tito, Josip	1	0	first
+Kim Il-sung	^Kim, Il-s.*1912	1	0	added
+Kim Jong-il	^Kim, Ch[oŏ]ng-il, 194	1	0	added
+Andropov, Yuri	^Andropov, I	1	0	added
+Chernenko, Konstantin	^Chernenko, K.*191	1	0	added
+Kosygin, Aleksei	^Kosygin, A	1	0	added
+Suslov, Mikhail	^Suslov, M.*1902	1	0	added
+Gromyko, Andrei	^Gromyko, Andre	1	0	added
+Ponomarev, Boris	^Ponomarev, B(\. N|oris)	1	0	added
+Molotov, Vyacheslav	^Molotov, V	1	0	added
+Vyshinsky, Andrei	^Vyshinsk	1	0	added
+Litvinov, Maksim	^Litvinov, M.*1876	1	0	added
+Chicherin, Georgy	^Chicherin, G.*1872	1	0	added
+Kalinin, Mikhail	^Kalinin, M.*1875	1	0	added
+Zhdanov, Andrei	^Zhdanov, A.*1896	1	0	added
+Malenkov, Georgy	^Malenkov, G	1	0	added
+Mikoyan, Anastas	^Miko[iy]a.*1895	1	0	added
+Kirov, Sergei	^Kirov, S.*1886	1	0	added
+Lunacharsky, Anatoly	^Lunachars	0	0	added
+Krupskaya, Nadezhda	^Krupska	0	0	added
+Kardelj, Edvard	^Kardelj, E	1	0	added
+Hoxha, Enver	^Hoxha, E	1	0	added
+Ceausescu, Nicolae	^Ceau[sșş]escu, N	1	0	added
+Zhivkov, Todor	^Zhivkov, T	1	0	added
+Kadar, Janos	^K[aá]d[aá]r, J.*1912	1	0	added
+Honecker, Erich	^Honecker, E	1	0	added
+Ulbricht, Walter	^Ulbricht, W	1	0	added
+Gomulka, Wladyslaw	^Gomu.{1,8}ka, W	1	0	added
+Gierek, Edward	^Gierek, E	1	0	added
+Husak, Gustav	^Hus[aá]k, G	1	0	added
+Rakosi, Matyas	^R[aá]kosi, M	1	0	added
+Zhou Enlai	^(Zhou, Enlai|Chou, En-lai)	1	0	added
+Deng Xiaoping	^(Deng, Xiaoping|Teng, Hsiao-p)	1	0	added
+Liu Shaoqi	^(Liu, Shaoqi|Liu, Shao-)	1	0	added
+Lin Biao	^(Lin, Biao|Lin, Piao)	1	0	added
+Hua Guofeng	^(Hua, Guofeng|Hua, Kuo-f)	1	0	added
+Chen Boda	^(Chen, Boda|Ch.en, Po-ta)	1	0	added
+Ho Chi Minh	^H[oồ].?,? Ch[ií] Minh	1	0	added
+Le Duan	^L[eê], Du[aâẩ]n	1	0	added
+Truong Chinh	^Tr[uư][oơờ]ng[ -]Chinh	1	0	added
+Vo Nguyen Giap	^V[oõ], Nguy[eê]n Gi[aá]p	1	0	added
+Pham Van Dong	^Ph[aạ]m, V[aă]n [DĐ][oồ]ng	1	0	added
+Aidit, D. N.	^Aidit, D	0	0	added
+Tan Malaka	^(Tan Malaka|Malaka, Tan)	0	0	added
+Namboodiripad, E. M. S.	^Namboodiripad, E	0	1	added
+Dange, S. A.	^Dange, S.*1899	0	1	added
+Ranadive, B. T.	^Ranadive, B	0	1	added
+Joshi, P. C.	^Joshi, P(\. C|uran).*1907	0	1	added
+Adhikari, G.	^Adhikari, Gangadhar	0	1	added
+Cunhal, Alvaro	^Cunhal, A	0	0	added
+Togliatti, Palmiro	^Togliatti, P	0	0	added
+Berlinguer, Enrico	^Berlinguer, E	0	0	added
+Carrillo, Santiago	^Carrillo, Santiago	0	0	added
+Ibarruri, Dolores	^Ib[aá]rruri, D	0	0	added
+Thorez, Maurice	^Thorez, M	0	0	added
+Marchais, Georges	^Marchais, G	0	0	added
+Thalmann, Ernst	^Th[aä]lmann, E	0	0	added
+Zetkin, Clara	^Zetkin, [CK]lara	0	0	added
+Pollitt, Harry	^Pollitt, H.*1890	0	1	added
+Gallacher, William	^Gallacher, W.*1881	0	1	added
+Gollan, John	^Gollan, John	0	1	added
+Klugmann, James	^Klugmann, J	0	1	added
+Buck, Tim	^Buck, Tim(\.|, 1891|$)	0	1	added
+Hall, Gus	^Hall, Gus	0	1	added
+Dennis, Eugene	^Dennis, Eugene, 190	0	1	added
+Flynn, Elizabeth Gurley	^Flynn, Elizabeth Gurley	0	1	added
+Ford, James W.	^Ford, James W.*1893	0	1	added
+Haywood, Harry	^Haywood, Harry, 1898	0	1	added
+Winston, Henry	^Winston, Henry, 1911	0	1	added
+Davis, Angela	^Davis, Angela Y	0	1	added
+Bittelman, Alexander	^Bittelman, A	0	1	added
+Olgin, Moissaye	^Olgin, M	0	1	added
+Minor, Robert	^Minor, Robert, 1884	0	1	added
+Jerome, V. J.	^Jerome, V\. J	0	1	added
+Aptheker, Herbert	^Aptheker, H	0	1	added
+Foner, Philip S.	^Foner, Philip S	0	1	added
+Novack, George	^Novack, G	0	1	added
+Hansen, Joseph	^Hansen, Joseph, 1910	0	1	added
+Allen, James S.	^Allen, James S.*1906	0	1	added
+Perlo, Victor	^Perlo, V	0	1	added
+Lumer, Hyman	^Lumer, H	0	1	added
+Baran, Paul A.	^Baran, Paul A	0	1	added
+Braverman, Harry	^Braverman, Harry	0	1	added
+Magdoff, Harry	^Magdoff, H	0	1	added
+Amin, Samir	^Amin, Samir	0	0	added
+Machel, Samora	^Machel, S	1	0	added
+Neto, Agostinho	^Neto, Agostinho	1	0	added
+Garaudy, Roger	^Garaudy, R	0	0	added
+Colletti, Lucio	^Colletti, L	0	0	added
+Hobsbawm, E. J.	^Hobsbawm, E	0	1	added
+Hill, Christopher	^Hill, Christopher, 1912	0	1	added
+Thompson, E. P.	^Thompson, E(\. P\.|dward P).*192[34]	0	1	added
+Williams, Raymond	^Williams, Raymond(\.?$|, 1921)	0	1	added
+Eagleton, Terry	^Eagleton, T	0	1	added
+Jameson, Fredric	^Jameson, F	0	1	added
+Caudwell, Christopher	^Caudwell, C	0	1	added
+Thomson, George	^Thomson, George(, 1903| Derwent)	0	1	added
+Bloch, Ernst	^Bloch, Ernst, 1885	0	0	added
+Adler, Max	^Adler, Max, 1873	0	0	added
+Untermann, Ernest	^Untermann, E	0	1	added
+Boudin, Louis	^Boudin, Louis B	0	1	added
+Bax, Ernest Belfort	^Bax, E.*1854	0	1	added
+Maclean, John	^Maclean, John, 1879	0	1	added
+Guesde, Jules	^Guesde, J	0	0	added
+Bulganin, Nikolai	^Bulganin, N	1	0	added
+Voroshilov, Kliment	^Voroshilov, K	1	0	added
+Podgorny, Nikolai	^Podgorny	1	0	added
+Ligachev, Yegor	^Ligachev	1	0	added
+Maisky, Ivan	^Ma[iĭ]ski[iĭ], I	1	0	added
+Gottwald, Klement	^Gottwald, K	1	0	added
+Pieck, Wilhelm	^Pieck, W	1	0	added
+Kun, Bela	^Kun, B	0	0	added
+Zhu De	^(Zhu, De|Chu, Te)	1	0	added
+Katayama, Sen	^Katayama, Sen	0	0	added
+Morris, George	^Morris, George, 1903	0	1	added
+Trory, Ernie	^Trory, Ernie	0	1	added
+Trachtenberg, Alexander	^Trachtenberg, Alexander, 188	0	1	added

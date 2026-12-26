@@ -137,7 +137,7 @@ In random samples of changed volumes, the year printed most often in the text wa
 A label gives the year a volume *covers*, which is nearly always close to when it was printed, but not for later reprints.
 
 **High confidence isn't proof.** It means the catalogue agrees with itself. Some files hold a different book altogether: the 1834 book on
-teeth contains text from the 1970s or later. Years printed in the text will flag some of these once the index is built.
+teeth contains text from the 1970s or later. Years printed in the text can flag some of these.
 
 **Checked against title pages.** [Astra compared 54 volumes](../notes/CORPUS_TITLE_PAGE_CHECK.md) whose decade had changed, all out of copyright,
 with their scans. Of the 46 with a usable date, the new year has the right decade in 39 and the catalogue in 4. Three of the misses are 20th-century reprints

@@ -120,7 +120,8 @@ read_ef_workset <- function(term, period, root = Sys.getenv("HTRC_WORKSET_ROOT")
 #' Build a workset from HathiTrust+Bookworm search results
 #'
 #' Queries Bookworm once per term for the supplied publication-year range, then
-#' unions or intersects the HTIDs according to `token_join`.
+#' unions or intersects the HTIDs according to `token_join`. Stops if any query
+#' fails, so that a service fault can't pass for a word that no book contains.
 #'
 #' @param token Character vector of terms to search.
 #' @param pub_date Numeric vector of publication years.
@@ -156,12 +157,12 @@ bookworm_workset_builder <- function(token,
         ignore_case = TRUE
       ),
       error = function(e) {
-        warning(
-          "Bookworm query failed for term `", term, "`: ",
+        # Never return an empty workset here: it would replace a stored one.
+        stop(
+          "Bookworm query failed for term `", term, "` (", lims[1], "-", lims[2], "): ",
           conditionMessage(e),
           call. = FALSE
         )
-        tibble::tibble(htid = character(), title = character(), url = character())
       }
     )
   })

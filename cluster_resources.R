@@ -45,6 +45,19 @@ shared20_resources <- function() {
              partition = "parallel")
 }
 
+#' Resources for the diversity and clustering study. One evidence job covers a decade.
+#' @return Settings per stage, written to diversity/resources.tsv by diversity/schedule.R.
+diversity_resources <- function() {
+  data.frame(stage = c("evidence", "background"), partition = "parallel", cpus = c(4L, 2L), gib = c(20L, 10L),
+             minutes = c(120L, 20L))
+}
+
+#' Resources for the breadth study (breadth/). Each stage is one job for all decades.
+#' @return Settings per stage, copied to breadth/resources.tsv.
+breadth_resources <- function() {
+  data.frame(stage = c("select", "extract", "run"), partition = "parallel", cpus = c(8L, 32L, 20L), gib = c(20L, 40L, 60L), minutes = c(15L, 60L, 90L))
+}
+
 #' Resources for fitting authority, authoritarian and authoritarianism.
 #' @return Settings per stage, copied to authority/fit_resources.tsv. `limit` is paired tasks at once.
 authority_reader_resources <- function() {

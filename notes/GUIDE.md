@@ -39,6 +39,16 @@ That share changes from decade to decade, and the score moves with it. Compare m
 | Naïve Bayes | Words more common on *democracy* pages than on other pages |
 | XGBoost (decision trees) | Words that help sort the pages **in either direction**, so a high-ranking word may signal that *democracy* is absent |
 
+### Where the books come from now
+
+HathiTrust's research centre is closing, and its search no longer works. In its place there is a [corpus index](../corpus/README.md) of every word in 8.7 million English volumes, with separate indexes for French and German. It can say:
+
+- which books contain a word, so a study of any word can now be set up
+- how common the word is in each year, among all the books and not only those that mention *democracy*
+- where the word first turns up in the collection, with doubtful dates marked.
+
+The index counts words. It doesn't train or test any model, and the studies below don't depend on it. Its first use was to [redraw the paper's frequency figures](FREQUENCY_NOTE.md): the draft's figures counted books in every language, so its percentages are too low and its growth is exaggerated.
+
 ## What the studies found
 
 ### *Liberty* fades and *freedom* stays alongside *democracy*
@@ -92,6 +102,8 @@ Removing every word beginning *democra-* gives the same picture (23 of 59, avera
 ### Different uses of *democracy* coexist, but the groups are fuzzy
 
 Grouping books by the words around *democracy* gives recognisable clusters. In the 1860s, one is about Athens and Sparta and another is about American party politics. The clusters shift noticeably when some books are left out, so treat them as illustrations, not as a count of distinct meanings.
+
+A later [trial on the 1860s](../diversity/README.md) grouped pages by the words that led each model to recognise *democracy*. Four different models found similar groups, including these two. But the groups depend on a few strong clue words, and nobody has read the pages yet, so they aren't established usages.
 
 ### Which model is best?
 
@@ -171,7 +183,8 @@ The new studies run separately from the main `targets` pipeline, and the paper h
 - **Log loss was calculated backwards** for yes/no predictions. This is fixed, so log-loss figures from the July run are wrong.
 - **Word selection could see the test pages.** It now uses training pages only.
 - **Word weights at test time** now use the same vocabulary as the trained model.
-- **Rāpoi settings** now use Apptainer, 8 standard workers instead of 25, and the `parallel` partition for large jobs. These haven't been tested end to end, so run the smoke test before a full build.
+- **Rāpoi settings** now use Apptainer, 8 standard workers instead of 25, and the `parallel` partition for large jobs. These haven't been tested end to end.
+- **The pipeline can't be run on HathiTrust books for now.** It still looks for books through the closed services, so it stops with an error. [HPC.md](../HPC.md) says what to change first.
 
 These are improvements, but they change functions the pipeline depends on. Expect the next full run to refit the predictive models, and expect some July results to change.
 
@@ -192,6 +205,7 @@ These are improvements, but they change functions the pipeline depends on. Expec
 
 1. Decide how to describe the nineteenth-century link between *liberty* and *democracy*, since the elastic net doesn't support it on v6's books.
 2. Decide what to do about "degrees of freedom", "Statue of Liberty" and similar phrases.
-3. Compare similar kinds of books across decades, for example by leaving out serials.
+3. Compare similar kinds of books across decades, for example by leaving out serials. The corpus index marks them.
 4. Read some of the actual pages behind the decline of *liberty* and the rise of *freedom*.
 5. Replace any July figures affected by the fixes above.
+6. Decide whether to use the [redrawn frequency figures and revised passage](FREQUENCY_NOTE.md).

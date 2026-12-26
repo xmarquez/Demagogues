@@ -1,0 +1,4 @@
+stage	partition	cpus	gib	minutes
+select	parallel	8	20	15
+extract	parallel	32	40	60
+run	parallel	20	60	90
